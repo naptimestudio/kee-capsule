@@ -1,4 +1,76 @@
-.idea/
+# Ignore all .idea files...
+.idea/*
+# ...but keep only the shared project settings
+!.idea/codeStyles
+!.idea/inspectionProfiles
+!.idea/modules.xml
+!.idea/vcs.xml
+
+# ==========================================
+# Gradle
+# ==========================================
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration file (contains SDK path, etc.)
+local.properties
+
+# ==========================================
+# Android/Java/Kotlin specific
+# ==========================================
+*.iml
+*.apk
+*.ap_
+*.aab
+
+# Keystore files (keep these private!)
+*.jks
+*.keystore
+
+# ==========================================
+# Log & Temp files
+# ==========================================
+*.log
+*.tmp
+*.temp
+
+# ==========================================
+# OS-specific junk
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ==========================================
+# IDE caches
+# ==========================================
+# IntelliJ
+out/
+
+# VSCode (if using alongside Android Studio)
+.vscode/
+
+# ==========================================
+# Misc
+# ==========================================
+# Gradle Daemon logs
+gradle-app.setting
+
+# Crashlytics and Firebase
+fabric.properties
+crashlytics-build.properties
+
 
 # All files containing environment variables.
 .env
