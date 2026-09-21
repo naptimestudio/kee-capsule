@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <resources>
-    <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/capsule_blue_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/capsule_cyan_light</item>
+        <item name="colorOnPrimaryContainer">@color/capsule_blue_dark</item>
+        <item name="colorSecondary">@color/capsule_cyan_accent</item>
+        <item name="colorTertiary">@color/capsule_dragon_amber</item>
+        <item name="android:statusBarColor">@color/capsule_blue_dark</item>
+    </style>
 </resources>

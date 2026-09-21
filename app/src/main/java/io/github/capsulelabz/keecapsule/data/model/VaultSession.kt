@@ -1,25 +1,23 @@
 package io.github.capsulelabz.keecapsule.data.model
 
 import android.net.Uri
-import java.util.Arrays
+import app.keemobile.kotpass.database.Credentials
+import app.keemobile.kotpass.database.KeePassDatabase
 import java.util.UUID
-import org.linguafranca.pwdb.kdbx.dom.DomDatabaseWrapper
 
 class VaultSession(
     val uri: Uri,
-    val database: DomDatabaseWrapper,
-    private var credentials: ByteArray,
+    var database: KeePassDatabase,
     val customIcons: Map<UUID, ByteArray> = emptyMap()
 ) {
     /**
      * Returns a copy of the credentials bytes.
      */
-    fun getCredentials(): ByteArray = credentials.clone()
-
+    fun getCredentials(): Credentials = database.credentials
     /**
      * Wipes credentials and resets session on lock.
      */
     fun close() {
-        Arrays.fill(credentials, 0.toByte())
+        // Kotpass keeps protected fields obfuscated with EncryptedValue in memory.
     }
 }

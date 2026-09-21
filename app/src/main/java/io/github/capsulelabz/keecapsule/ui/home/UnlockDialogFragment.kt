@@ -11,6 +11,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import io.github.capsulelabz.keecapsule.R
+import io.github.capsulelabz.keecapsule.data.util.SecurityUtils.toByteArray
 import io.github.capsulelabz.keecapsule.databinding.DialogUnlockBinding
 import io.github.capsulelabz.keecapsule.ui.util.setLoadingState
 import io.github.capsulelabz.keecapsule.ui.vault.VaultViewModel
@@ -33,15 +34,23 @@ class UnlockDialogFragment : DialogFragment() {
         val uri = uriString?.toUri()
 
         binding.buttonUnlock.setOnClickListener {
-            val password = binding.passwordInput.text.toString()
+            val passEditable = binding.passwordInput.text
+            if (passEditable.isNullOrEmpty()) {
+                Toast.makeText(requireContext(), getString(R.string.password_cannot_be_empty), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val selectedUri = uri ?: return@setOnClickListener
 
             setUnlockingState(true)
 
+            val passwordBytes = passEditable.toByteArray()
+            passEditable.clear()
+
             vaultViewModel.unlock(
                 context = requireContext(),
                 uri = selectedUri,
-                password = password,
+                passwordBytes = passwordBytes,
                 onSuccess = {
                     dismiss()
                     findNavController().navigate(R.id.action_homeFragment_to_vaultFragment)

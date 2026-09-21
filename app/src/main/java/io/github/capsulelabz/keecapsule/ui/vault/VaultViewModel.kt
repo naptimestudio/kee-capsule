@@ -6,6 +6,18 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.keemobile.kotpass.constants.BasicField
+import app.keemobile.kotpass.cryptography.EncryptedValue
+import app.keemobile.kotpass.database.getGroupBy
+import app.keemobile.kotpass.database.modifiers.modifyContent
+import app.keemobile.kotpass.database.modifiers.modifyEntry
+import app.keemobile.kotpass.database.modifiers.modifyGroup
+import app.keemobile.kotpass.database.modifiers.removeEntry
+import app.keemobile.kotpass.database.modifiers.removeGroup
+import app.keemobile.kotpass.models.Entry
+import app.keemobile.kotpass.models.EntryFields
+import app.keemobile.kotpass.models.EntryValue
+import app.keemobile.kotpass.models.Group
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
 import io.github.capsulelabz.keecapsule.data.model.VaultSession
@@ -15,8 +27,6 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.linguafranca.pwdb.kdbx.dom.DomEntryWrapper
-import org.linguafranca.pwdb.kdbx.dom.DomGroupWrapper
 
 class VaultViewModel : ViewModel() {
     private var session: VaultSession? = null
@@ -40,24 +50,22 @@ class VaultViewModel : ViewModel() {
     /**
      * Unlocks the KDBX database, initializes the session, and prepares UI models.
      */
-    fun unlock(context: Context, uri: Uri, password: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun unlock(context: Context, uri: Uri, passwordBytes: ByteArray, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val repository = KdbxRepository(context)
-                val passwordBytes = password.toByteArray(Charsets.UTF_8)
-                val database = repository.openDatabase(uri, passwordBytes.clone())
+                val database = repository.openDatabase(uri, passwordBytes)
 
                 val customIcons = KdbxIconHelper.getCustomIcons(database)
                 session =
                     VaultSession(
                         uri = uri,
                         database = database,
-                        credentials = passwordBytes,
                         customIcons = customIcons
                     )
 
                 navigationHistory.clear()
-                val rootGroupModel = mapGroup(database.rootGroup, customIcons)
+                val rootGroupModel = mapGroup(database.content.group, customIcons)
 
                 // Save to recent vaults using actual file name
                 val fileName =
@@ -82,23 +90,38 @@ class VaultViewModel : ViewModel() {
     /**
      * Creates a new KDBX database at the specified Uri, initializes session, and saves to recent.
      */
-    fun createVault(context: Context, uri: Uri, databaseName: String, password: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun createVault(
+        context: Context,
+        uri: Uri,
+        databaseName: String,
+        passwordBytes: ByteArray,
+        memoryInMb: Int = 32,
+        iterations: Int = 2,
+        parallelism: Int = 2,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val repository = KdbxRepository(context)
-                val passwordBytes = password.toByteArray(Charsets.UTF_8)
-                val database = repository.createDatabase(uri, databaseName, passwordBytes.clone())
+                val database = repository.createDatabase(
+                    fileUri = uri,
+                    databaseName = databaseName,
+                    passwordBytes = passwordBytes,
+                    memoryInMb = memoryInMb,
+                    iterations = iterations,
+                    parallelism = parallelism
+                )
 
                 session =
                     VaultSession(
                         uri = uri,
                         database = database,
-                        credentials = passwordBytes,
                         customIcons = emptyMap()
                     )
 
                 navigationHistory.clear()
-                val rootGroupModel = mapGroup(database.rootGroup, emptyMap())
+                val rootGroupModel = mapGroup(database.content.group, emptyMap())
 
                 val fileName =
                     io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences
@@ -132,10 +155,10 @@ class VaultViewModel : ViewModel() {
     fun goBack(): Boolean {
         if (navigationHistory.isNotEmpty()) {
             val previousUuid = navigationHistory.removeAt(navigationHistory.size - 1)
-            val currentRoot = session?.database?.rootGroup ?: return false
-            val customIcons = session?.customIcons ?: emptyMap()
+            val currentSession = session ?: return false
+            val customIcons = currentSession.customIcons
 
-            val foundGroup = findGroupInTree(currentRoot, previousUuid)
+            val foundGroup = currentSession.database.getGroupBy { uuid.toString() == previousUuid }
             if (foundGroup != null) {
                 _currentGroup.value = mapGroup(foundGroup, customIcons)
                 _canGoBack.value = navigationHistory.isNotEmpty()
@@ -159,49 +182,64 @@ class VaultViewModel : ViewModel() {
         onComplete: (Boolean) -> Unit = {}
     ) {
         val currentSession = session ?: return
-        val currentGroupUuid = _currentGroup.value?.uuid ?: return
+        val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
 
         _isSaving.value = true
         viewModelScope.launch(Dispatchers.IO) {
             var success = false
             try {
-                val entry: DomEntryWrapper
-                if (uuidString.isNullOrEmpty()) {
+                val groupUuid = UUID.fromString(currentGroupUuidStr)
+                val entryUuid = if (uuidString.isNullOrEmpty()) UUID.randomUUID() else UUID.fromString(uuidString)
+
+                val updatedDatabase = if (uuidString.isNullOrEmpty()) {
                     // Create new entry in current group
-                    val group =
-                        findGroupInTree(currentSession.database.rootGroup, currentGroupUuid)
-                            ?: throw IllegalArgumentException("Target group not found")
-                    entry = currentSession.database.newEntry(newTitle)
-                    group.addEntry(entry)
+                    val newEntry = Entry(
+                        uuid = entryUuid,
+                        fields = EntryFields.createDefault() + listOf(
+                            BasicField.Title() to EntryValue.Plain(newTitle),
+                            BasicField.UserName() to EntryValue.Plain(newUsername),
+                            BasicField.Password() to EntryValue.Encrypted(EncryptedValue.fromString(newPassword)),
+                            BasicField.Url() to EntryValue.Plain(newUrl),
+                            BasicField.Notes() to EntryValue.Plain(newNotes)
+                        )
+                    )
+                    currentSession.database.modifyGroup(groupUuid) {
+                        copy(entries = entries + newEntry)
+                    }
                 } else {
                     // Update existing entry
-                    val entryUuid = UUID.fromString(uuidString)
-                    entry = findEntryByUuid(currentSession.database.rootGroup, entryUuid)
-                        ?: throw IllegalArgumentException("Entry not found")
-                    entry.title = newTitle
+                    currentSession.database.modifyEntry(entryUuid) {
+                        copy(
+                            fields = fields + listOf(
+                                BasicField.Title() to EntryValue.Plain(newTitle),
+                                BasicField.UserName() to EntryValue.Plain(newUsername),
+                                BasicField.Password() to EntryValue.Encrypted(EncryptedValue.fromString(newPassword)),
+                                BasicField.Url() to EntryValue.Plain(newUrl),
+                                BasicField.Notes() to EntryValue.Plain(newNotes)
+                            )
+                        )
+                    }
                 }
-
-                entry.username = newUsername
-                entry.password = newPassword
-                entry.url = newUrl
-                entry.notes = newNotes
 
                 // Save to file
                 val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, currentSession.database, currentSession.getCredentials())
+                repository.saveDatabase(currentSession.uri, updatedDatabase)
+                currentSession.database = updatedDatabase
 
                 refreshCurrentView()
                 success = true
                 withContext(Dispatchers.Main) {
+                    val savedEntry = updatedDatabase.getGroupBy { uuid == groupUuid }
+                        ?.entries?.find { it.uuid == entryUuid }
                     _selectedEntry.value =
                         KeePassEntry(
-                            uuid = entry.uuid.toString(),
+                            uuid = entryUuid.toString(),
                             title = newTitle,
                             username = newUsername,
                             password = newPassword,
                             url = newUrl,
                             notes = newNotes,
-                            iconIndex = entry.icon.index
+                            iconIndex = savedEntry?.icon?.ordinal ?: 0
                         )
                     _statusMessage.value = if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
                 }
@@ -246,21 +284,25 @@ class VaultViewModel : ViewModel() {
      */
     fun addGroup(context: Context, name: String, onComplete: (Boolean) -> Unit = {}) {
         val currentSession = session ?: return
-        val currentGroupUuid = _currentGroup.value?.uuid ?: return
+        val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
 
         _isSaving.value = true
         viewModelScope.launch(Dispatchers.IO) {
             var success = false
             try {
-                val parentGroup =
-                    findGroupInTree(currentSession.database.rootGroup, currentGroupUuid)
-                        ?: throw IllegalArgumentException("Parent group not found")
+                val parentGroupUuid = UUID.fromString(currentGroupUuidStr)
+                val newGroup = Group(
+                    uuid = UUID.randomUUID(),
+                    name = name
+                )
 
-                val newGroup: DomGroupWrapper = currentSession.database.newGroup(name)
-                parentGroup.addGroup(newGroup)
+                val updatedDatabase = currentSession.database.modifyGroup(parentGroupUuid) {
+                    copy(groups = groups + newGroup)
+                }
 
                 val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, currentSession.database, currentSession.getCredentials())
+                repository.saveDatabase(currentSession.uri, updatedDatabase)
+                currentSession.database = updatedDatabase
 
                 refreshCurrentView()
                 success = true
@@ -285,25 +327,27 @@ class VaultViewModel : ViewModel() {
      */
     fun renameCurrentGroup(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
         val currentSession = session ?: return
-        val currentGroupUuid = _currentGroup.value?.uuid ?: return
+        val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
 
         _isSaving.value = true
         viewModelScope.launch(Dispatchers.IO) {
             var success = false
             try {
-                val group =
-                    findGroupInTree(currentSession.database.rootGroup, currentGroupUuid)
-                        ?: throw IllegalArgumentException("Group not found")
-
-                group.name = newName
+                val groupUuid = UUID.fromString(currentGroupUuidStr)
+                var updatedDatabase = currentSession.database.modifyGroup(groupUuid) {
+                    copy(name = newName)
+                }
 
                 // If renaming the root group, update the database name property too
-                if (group.isRootGroup) {
-                    currentSession.database.name = newName
+                if (groupUuid == currentSession.database.content.group.uuid) {
+                    updatedDatabase = updatedDatabase.modifyContent {
+                        copy(meta = meta.copy(name = newName))
+                    }
                 }
 
                 val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, currentSession.database, currentSession.getCredentials())
+                repository.saveDatabase(currentSession.uri, updatedDatabase)
+                currentSession.database = updatedDatabase
 
                 refreshCurrentView()
                 success = true
@@ -333,15 +377,11 @@ class VaultViewModel : ViewModel() {
             var success = false
             try {
                 val entryUuid = UUID.fromString(uuidString)
-                val entry =
-                    findEntryByUuid(currentSession.database.rootGroup, entryUuid)
-                        ?: throw IllegalArgumentException("Entry not found")
-
-                val parent = entry.parent
-                parent?.removeEntry(entry)
+                val updatedDatabase = currentSession.database.removeEntry(entryUuid)
 
                 val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, currentSession.database, currentSession.getCredentials())
+                repository.saveDatabase(currentSession.uri, updatedDatabase)
+                currentSession.database = updatedDatabase
 
                 refreshCurrentView()
                 success = true
@@ -370,19 +410,16 @@ class VaultViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             var success = false
             try {
-                val group =
-                    findGroupInTree(currentSession.database.rootGroup, uuidString)
-                        ?: throw IllegalArgumentException("Group not found")
-
-                if (group.isRootGroup) {
+                val groupUuid = UUID.fromString(uuidString)
+                if (groupUuid == currentSession.database.content.group.uuid) {
                     throw IllegalArgumentException("Cannot delete root group")
                 }
 
-                val parent = group.parent
-                parent?.removeGroup(group)
+                val updatedDatabase = currentSession.database.removeGroup(groupUuid)
 
                 val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, currentSession.database, currentSession.getCredentials())
+                repository.saveDatabase(currentSession.uri, updatedDatabase)
+                currentSession.database = updatedDatabase
 
                 refreshCurrentView()
                 success = true
@@ -406,8 +443,8 @@ class VaultViewModel : ViewModel() {
         val currentSession = session ?: return
         val currentUuid = _currentGroup.value?.uuid ?: return
         val currentGroupNode =
-            findGroupInTree(currentSession.database.rootGroup, currentUuid)
-                ?: currentSession.database.rootGroup
+            currentSession.database.getGroupBy { uuid.toString() == currentUuid }
+                ?: currentSession.database.content.group
 
         val mapped = mapGroup(currentGroupNode, currentSession.customIcons)
         _currentGroup.postValue(mapped)
@@ -427,49 +464,41 @@ class VaultViewModel : ViewModel() {
         session?.close()
     }
 
-    // --- Helpers using concrete DomGroupWrapper & DomEntryWrapper ---
+    // --- Helpers using concrete Kotpass Group & Entry ---
 
-    private fun mapGroup(domGroup: DomGroupWrapper, customIcons: Map<UUID, ByteArray>): KeePassGroup {
-        val groupCustomIcon = KdbxIconHelper.getGroupIconUuid(domGroup)?.let { customIcons[it] }
+    private fun mapGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup {
+        val groupCustomIcon = KdbxIconHelper.getGroupIconUuid(group)?.let { customIcons[it] }
         return KeePassGroup(
-            uuid = domGroup.uuid.toString(),
-            name = domGroup.name ?: "Unnamed Group",
-            iconIndex = domGroup.icon.index,
+            uuid = group.uuid.toString(),
+            name = group.name.ifEmpty { "Unnamed Group" },
+            iconIndex = group.icon.ordinal,
             customIcon = groupCustomIcon,
             entries =
-            domGroup.entries.map { domEntry ->
+            group.entries.map { entry ->
                 KeePassEntry(
-                    uuid = domEntry.uuid.toString(),
-                    title = domEntry.title ?: "Untitled",
-                    username = domEntry.username ?: "",
-                    password = domEntry.password ?: "",
-                    url = domEntry.url ?: "",
-                    notes = domEntry.notes ?: "",
-                    iconIndex = domEntry.icon.index,
-                    customIcon = KdbxIconHelper.getEntryIconUuid(domEntry)?.let { customIcons[it] }
+                    uuid = entry.uuid.toString(),
+                    title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
+                    username = entry.fields.userName?.content ?: "",
+                    password = entry.fields.password?.content ?: "",
+                    url = entry.fields.url?.content ?: "",
+                    notes = entry.fields.notes?.content ?: "",
+                    lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,
+                    iconIndex = entry.icon.ordinal,
+                    customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] }
                 )
             },
-            subGroups = domGroup.groups.map { subGroup -> mapGroup(subGroup, customIcons) }
+            subGroups = group.groups.map { subGroup ->
+                val subGroupCustomIcon = KdbxIconHelper.getGroupIconUuid(subGroup)?.let { customIcons[it] }
+                KeePassGroup(
+                    uuid = subGroup.uuid.toString(),
+                    name = subGroup.name.ifEmpty { "Unnamed Group" },
+                    iconIndex = subGroup.icon.ordinal,
+                    customIcon = subGroupCustomIcon,
+                    entries = emptyList(),
+                    subGroups = emptyList()
+                )
+            }
         )
     }
-
-    private fun findGroupInTree(root: DomGroupWrapper, targetUuid: String): DomGroupWrapper? {
-        if (root.uuid.toString() == targetUuid) return root
-        for (subGroup in root.groups) {
-            val found = findGroupInTree(subGroup, targetUuid)
-            if (found != null) return found
-        }
-        return null
-    }
-
-    private fun findEntryByUuid(root: DomGroupWrapper, targetUuid: UUID): DomEntryWrapper? {
-        for (entry in root.entries) {
-            if (entry.uuid == targetUuid) return entry
-        }
-        for (subGroup in root.groups) {
-            val found = findEntryByUuid(subGroup, targetUuid)
-            if (found != null) return found
-        }
-        return null
-    }
 }
+

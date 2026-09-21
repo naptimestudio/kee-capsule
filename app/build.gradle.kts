@@ -87,43 +87,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.appcompat)
     implementation(libs.material)
-    // KeePassJava2 library for KDBX 3/4 support
-    // Using version catalog for better dependency management
-    implementation(libs.keepass.java2) {
-        // Exclude older 'javax' and 'jakarta' modules that KeePass carries transitively
-        // to avoid duplicate class issues on Android
-        exclude(group = "javax.activation", module = "activation")
-        exclude(group = "javax.xml.bind", module = "jaxb-api")
-        exclude(group = "com.sun.xml.bind", module = "jaxb-impl")
-        exclude(group = "jakarta.activation", module = "jakarta.activation-api")
-    }
-
-    // Explicitly add clean, non-conflicting versions from the catalog
-    implementation(libs.jakarta.xml.bind.api)
-    implementation(libs.jakarta.activation.api)
-    implementation(libs.jaxb.impl)
-    implementation(libs.keepass.java2.dom)
-
-    // Woodstox and StAX API required to fix XMLInputFactory errors on Android
-    implementation(libs.woodstox.core)
-    implementation(libs.stax.api)
-}
-
-configurations.all {
-    resolutionStrategy {
-        // This solves the 'javax.activation' duplicate class error
-        dependencySubstitution {
-            substitute(module("com.sun.activation:jakarta.activation"))
-                .using(
-                    module(
-                        libs.jakarta.activation.api
-                            .get()
-                            .run { "$group:$name:$version" }
-                    )
-                )
-        }
-        // Force the project to use consistent versions from the catalog
-        force(libs.jakarta.activation.api)
-        force(libs.jakarta.xml.bind.api)
-    }
+    implementation(libs.kotpass)
 }

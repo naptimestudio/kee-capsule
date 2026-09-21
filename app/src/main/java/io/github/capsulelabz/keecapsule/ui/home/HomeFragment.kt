@@ -49,6 +49,15 @@ class HomeFragment : Fragment() {
         binding.createFileButton.setOnClickListener {
             createFileLauncher.launch("Passwords.kdbx")
         }
+
+        binding.buttonGithub.setOnClickListener {
+            val githubIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com"))
+            try {
+                startActivity(githubIntent)
+            } catch (e: Exception) {
+                Log.w("HomeFragment", "Could not open browser: ${e.message}")
+            }
+        }
     }
 
     override fun onResume() {

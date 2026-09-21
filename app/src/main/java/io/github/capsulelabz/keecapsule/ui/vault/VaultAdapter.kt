@@ -162,13 +162,11 @@ class VaultAdapter(
             val context = binding.root.context
             binding.imageIcon.setImageDrawable(null)
 
-            if (customIcon != null && customIcon.isNotEmpty()) {
-                val bitmap = BitmapFactory.decodeByteArray(customIcon, 0, customIcon.size)
-                if (bitmap != null) {
-                    binding.imageIcon.setImageBitmap(bitmap)
-                    binding.imageIcon.imageTintList = null
-                    return
-                }
+            val bitmap = KeePassIconResolver.getCustomBitmap(customIcon)
+            if (bitmap != null) {
+                binding.imageIcon.setImageBitmap(bitmap)
+                binding.imageIcon.imageTintList = null
+                return
             }
 
             binding.imageIcon.setImageResource(KeePassIconResolver.getIconResource(isGroup))

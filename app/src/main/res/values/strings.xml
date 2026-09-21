@@ -1,6 +1,7 @@
 <resources>
     <string name="add_entry">Add Entry</string>
     <string name="add_group">Add Group</string>
+    <string name="advanced_settings">Advanced Security Settings</string>
     <string name="app_name">Kee Capsule</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
@@ -21,14 +22,19 @@
     <string name="entry_details">Entry Details</string>
     <string name="file_name_display">File: %s</string>
     <string name="group_subtitle">%1$d entries, %2$d groups</string>
+    <string name="invalid_kdf_settings">Memory must be at least 16 MiB, iterations at least 1, and parallelism at least 1</string>
+    <string name="iterations">Transform Rounds (Iterations)</string>
+    <string name="kdf_warning">Higher memory and iteration values increase protection against brute-force cracking, but will increase database opening time on mobile devices.</string>
     <string name="lock_vault">Lock Vault</string>
     <string name="logo">Logo</string>
+    <string name="memory_mb">Memory (MiB)</string>
     <string name="new_entry">New Entry</string>
     <string name="new_group">New Group</string>
     <string name="no_username">No username</string>
     <string name="notes">Notes</string>
     <string name="open_file_button">Open File</string>
     <string name="open_recent">Unlock Recent</string>
+    <string name="parallelism">Parallelism</string>
     <string name="password">Password</string>
     <string name="password_cannot_be_empty">Password cannot be empty</string>
     <string name="passwords_do_not_match">Passwords do not match</string>
@@ -36,6 +42,7 @@
     <string name="rename_database">Rename Database</string>
     <string name="rename_group">Rename Group</string>
     <string name="rename">Rename</string>
+    <string name="reset_defaults">Reset to Defaults</string>
     <string name="save">Save</string>
     <string name="selected_file_none">Selected File: None</string>
     <string name="title">Title</string>
@@ -43,4 +50,8 @@
     <string name="unlock">Unlock</string>
     <string name="url">URL</string>
     <string name="username">Username</string>
+    <string name="tagline">CAPSULE LABZ • SECURE VAULT</string>
+    <string name="github_repository">GitHub Repository</string>
+    <string name="tap_to_unlock">Tap to unlock</string>
+    <string name="security_badge">KDBX 4 • Argon2 • End-to-End Encrypted</string>
 </resources>
