@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.util.SecurityUtils.toByteArray
 import io.github.capsulelabz.keecapsule.databinding.DialogUnlockBinding
+import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
 import io.github.capsulelabz.keecapsule.ui.util.setLoadingState
 import io.github.capsulelabz.keecapsule.ui.vault.VaultViewModel
 
@@ -79,6 +80,7 @@ class UnlockDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.window?.applySecureFlag()
         dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 

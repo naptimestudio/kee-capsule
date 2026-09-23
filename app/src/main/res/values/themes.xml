@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <resources>
-    <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.DayNight.NoActionBar">
+    <!--
+      TODO: dark mode is disabled until the dark palette is tuned.
+       Restore "Theme.Material3.DayNight.NoActionBar" here, and isSystemInDarkTheme()
+       in ui/theme/Theme.kt, to follow the system setting again.
+    -->
+    <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/capsule_blue_primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/capsule_cyan_light</item>
@@ -9,5 +14,22 @@
         <item name="colorSecondary">@color/capsule_cyan_accent</item>
         <item name="colorTertiary">@color/capsule_dragon_amber</item>
         <item name="android:statusBarColor">@color/capsule_blue_dark</item>
+        <item name="bottomSheetDialogTheme">@style/CustomBottomSheetDialogTheme</item>
+    </style>
+
+    <style name="CustomBottomSheetDialogTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
+    </style>
+
+    <style name="CustomBottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/capsule_sheet_background</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.RoundedTop</item>
+    </style>
+
+    <style name="ShapeAppearance.RoundedTop" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
     </style>
 </resources>

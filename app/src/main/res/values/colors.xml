@@ -17,4 +17,31 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Password Strength Palette -->
+    <color name="strength_very_weak">#EF4444</color>
+    <color name="strength_weak">#F97316</color>
+    <color name="strength_fair">#F59E0B</color>
+    <color name="strength_strong">#10B981</color>
+    <color name="strength_very_strong">#059669</color>
+
+    <!-- Close Button Background -->
+    <color name="capsule_grey_button_bg">#E2E8F0</color>
+
+    <!-- Password Sheet Surfaces -->
+    <color name="capsule_sheet_background">#F5F6F8</color>
+    <color name="capsule_input_surface">#D2D6D9</color>
+
+    <!-- Segmented Toggle -->
+    <color name="capsule_segment_track">#F1F5F9</color>
+    <color name="capsule_segment_selected">#FFFFFF</color>
+    <color name="capsule_segment_stroke">#E2E8F0</color>
+
+    <!-- Neutrals -->
+    <color name="capsule_divider">#E9EEF3</color>
+    <color name="capsule_text_muted">#64748B</color>
+
+    <!-- Switches -->
+    <color name="capsule_switch_on">#22C55E</color>
+    <color name="capsule_switch_off">#CBD5E1</color>
 </resources>

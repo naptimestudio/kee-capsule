@@ -103,6 +103,14 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <ImageButton
+                    android:id="@+id/buttonEditPassword"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_edit"
+                    android:contentDescription="@string/edit_password" />
+
+                <ImageButton
                     android:id="@+id/buttonCopyPassword"
                     android:layout_width="48dp"
                     android:layout_height="48dp"

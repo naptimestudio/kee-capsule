@@ -21,6 +21,7 @@
     <string name="enter_master_password">Enter Master Password</string>
     <string name="entry_details">Entry Details</string>
     <string name="file_name_display">File: %s</string>
+    <string name="github_repository">GitHub Repository</string>
     <string name="group_subtitle">%1$d entries, %2$d groups</string>
     <string name="invalid_kdf_settings">Memory must be at least 16 MiB, iterations at least 1, and parallelism at least 1</string>
     <string name="iterations">Transform Rounds (Iterations)</string>
@@ -50,8 +51,33 @@
     <string name="unlock">Unlock</string>
     <string name="url">URL</string>
     <string name="username">Username</string>
-    <string name="tagline">CAPSULE LABZ • SECURE VAULT</string>
-    <string name="github_repository">GitHub Repository</string>
     <string name="tap_to_unlock">Tap to unlock</string>
-    <string name="security_badge">KDBX 4 • Argon2 • End-to-End Encrypted</string>
+    
+    <!-- Password Generator / Editor -->
+    <string name="close">Close</string>
+    <string name="edit_password">Edit Password</string>
+    <string name="generate_password">Generate Password</string>
+    <string name="hide">Hide</string>
+    <string name="lowercase_letters">Lowercase Letters</string>
+    <string name="numbers">Numbers</string>
+    <string name="password_length">Password Length</string>
+    <string name="password_length_value">%1$d</string>
+    <string name="password_strength">Strength</string>
+    <string name="password_strength_summary">%1$s: %2$s</string>
+    <string name="reload_password">Generate new password</string>
+    <string name="select_at_least_one_option">At least one character type must be selected</string>
+    <string name="show">Show</string>
+    <string name="strength_desc_fair">Acceptable, but longer would be safer.</string>
+    <string name="strength_desc_strong">Long, complex, and highly secure.</string>
+    <string name="strength_desc_very_strong">Very long, complex, and practically uncrackable.</string>
+    <string name="strength_desc_very_weak">Too short to protect anything.</string>
+    <string name="strength_desc_weak">Easy to guess — add length and variety.</string>
+    <string name="strength_fair">Fair</string>
+    <string name="strength_strong">Strong</string>
+    <string name="strength_very_strong">Very Strong</string>
+    <string name="strength_weak">Weak</string>
+    <string name="symbols">Symbols</string>
+    <string name="uppercase_letters">Uppercase Letters</string>
+    <string name="use_password">Use Password</string>
+    <string name="strength_very_weak">Very Weak</string>
 </resources>

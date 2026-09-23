@@ -55,6 +55,22 @@ class EntryDetailsFragment : Fragment() {
             copyToClipboard("Username", binding.editUsername.text.toString())
         }
 
+        binding.buttonEditPassword.setOnClickListener {
+            val currentPassword = binding.editPassword.text?.toString().orEmpty()
+            val bottomSheet = PasswordBottomSheetDialogFragment.newInstance(currentPassword)
+            bottomSheet.show(childFragmentManager, "PasswordBottomSheetDialogFragment")
+        }
+
+        childFragmentManager.setFragmentResultListener(
+            PasswordBottomSheetDialogFragment.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val newPassword = bundle.getString(PasswordBottomSheetDialogFragment.RESULT_PASSWORD)
+            if (newPassword != null) {
+                binding.editPassword.setText(newPassword)
+            }
+        }
+
         binding.buttonCopyPassword.setOnClickListener {
             copyToClipboard("Password", binding.editPassword.text.toString())
         }
@@ -97,6 +113,7 @@ class EntryDetailsFragment : Fragment() {
                 binding.editUrl,
                 binding.editNotes,
                 binding.buttonCopyUsername,
+                binding.buttonEditPassword,
                 binding.buttonCopyPassword
             )
         }
