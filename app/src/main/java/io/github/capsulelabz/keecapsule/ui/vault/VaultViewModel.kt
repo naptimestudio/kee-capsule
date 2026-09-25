@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.keemobile.kotpass.constants.BasicField
 import app.keemobile.kotpass.cryptography.EncryptedValue
+import app.keemobile.kotpass.database.KeePassDatabase
 import app.keemobile.kotpass.database.getGroupBy
 import app.keemobile.kotpass.database.modifiers.modifyContent
 import app.keemobile.kotpass.database.modifiers.modifyEntry
@@ -20,11 +21,14 @@ import app.keemobile.kotpass.models.EntryValue
 import app.keemobile.kotpass.models.Group
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
+import io.github.capsulelabz.keecapsule.data.model.SearchResultItem
 import io.github.capsulelabz.keecapsule.data.model.VaultSession
 import io.github.capsulelabz.keecapsule.data.repository.KdbxRepository
 import io.github.capsulelabz.keecapsule.data.util.KdbxIconHelper
+import io.github.capsulelabz.keecapsule.data.util.VaultSearch
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -46,6 +50,102 @@ class VaultViewModel : ViewModel() {
 
     private val _statusMessage = MutableLiveData<String?>()
     val statusMessage: LiveData<String?> get() = _statusMessage
+
+    /** True while a database is open; false before unlocking and after [lockVault]. */
+    val isUnlocked: Boolean get() = session != null
+
+    private val _searchResults = MutableLiveData<List<SearchResultItem>?>(null)
+
+    /** Whole-vault search results, or null when no search is active. */
+    val searchResults: LiveData<List<SearchResultItem>?> get() = _searchResults
+    private var searchJob: Job? = null
+
+    /**
+     * Toolbar title for [group]. At the root this is the database name from the file's
+     * metadata, because some apps (KeePassXC, for one) name the root group literally "Root".
+     */
+    fun titleFor(group: KeePassGroup): String {
+        val content = session?.database?.content ?: return group.name
+        val isRoot = group.uuid == content.group.uuid.toString()
+        return if (isRoot) content.meta.name.ifBlank { group.name } else group.name
+    }
+
+    /**
+     * Searches the whole vault, not just the open group. A blank query ends the search.
+     * Each call cancels the previous one, so results from an older, slower query never
+     * overwrite newer ones.
+     */
+    fun search(query: String) {
+        searchJob?.cancel()
+        val currentSession = session
+        if (currentSession == null || query.isBlank()) {
+            _searchResults.value = null
+            return
+        }
+
+        val content = currentSession.database.content
+        val customIcons = currentSession.customIcons
+        val recycleBin = content.meta.recycleBinUuid.takeIf { content.meta.recycleBinEnabled }
+        val rootTitle = content.meta.name.ifBlank { content.group.name }
+
+        searchJob = viewModelScope.launch {
+            val results = withContext(Dispatchers.Default) {
+                VaultSearch.search(content.group, query, recycleBin).map { hit ->
+                    val path = pathLabel(hit.path, rootTitle)
+                    val group = hit.group
+                    if (group != null) {
+                        SearchResultItem(mapShallowGroup(group, customIcons), group.uuid.toString(), path)
+                    } else {
+                        SearchResultItem(mapEntry(hit.entry!!, customIcons), hit.parentUuid.toString(), path)
+                    }
+                }
+            }
+            _searchResults.value = results
+        }
+    }
+
+    fun clearSearch() {
+        searchJob?.cancel()
+        _searchResults.value = null
+    }
+
+    /**
+     * Opens the group with [groupUuid] from anywhere in the tree. The Back history is rebuilt
+     * from the group's ancestors, so Back goes to its real parent rather than to the group the
+     * user searched from.
+     */
+    fun revealGroup(groupUuid: String) {
+        val currentSession = session ?: return
+        val path = findPath(currentSession.database.content.group, groupUuid) ?: return
+        navigationHistory.clear()
+        navigationHistory.addAll(path.dropLast(1).map { it.uuid.toString() })
+        _currentGroup.value = mapGroup(path.last(), currentSession.customIcons)
+        _canGoBack.value = navigationHistory.isNotEmpty()
+    }
+
+    /**
+     * Where new items will be created: the open group's path, e.g. "Personal › Email", with
+     * the root shown by the database name to match the vault title.
+     */
+    fun currentLocationLabel(): String {
+        val content = session?.database?.content ?: return ""
+        val currentUuid = _currentGroup.value?.uuid ?: return ""
+        val path = findPath(content.group, currentUuid) ?: return ""
+        return pathLabel(path, content.meta.name.ifBlank { content.group.name })
+    }
+
+    /** Joins group names with " › ", naming the root [rootTitle]. */
+    private fun pathLabel(path: List<Group>, rootTitle: String): String =
+        path.mapIndexed { index, group -> if (index == 0) rootTitle else group.name }.joinToString(" › ")
+
+    /** Groups from [root] down to and including the one with [targetUuid], or null if absent. */
+    private fun findPath(root: Group, targetUuid: String): List<Group>? {
+        if (root.uuid.toString() == targetUuid) return listOf(root)
+        for (child in root.groups) {
+            findPath(child, targetUuid)?.let { return listOf(root) + it }
+        }
+        return null
+    }
 
     /**
      * Unlocks the KDBX database, initializes the session, and prepares UI models.
@@ -143,9 +243,13 @@ class VaultViewModel : ViewModel() {
     }
 
     fun navigateToGroup(group: KeePassGroup) {
+        val currentSession = session ?: return
+        // The list's group rows are shallow (no entries or subgroups loaded), so the group has
+        // to be loaded in full from the database before it is shown.
+        val node = currentSession.database.getGroupBy { uuid.toString() == group.uuid } ?: return
         _currentGroup.value?.let { navigationHistory.add(it.uuid) }
         _canGoBack.value = true
-        _currentGroup.value = group
+        _currentGroup.value = mapGroup(node, currentSession.customIcons)
     }
 
     fun selectEntry(entry: KeePassEntry?) {
@@ -231,16 +335,17 @@ class VaultViewModel : ViewModel() {
                 withContext(Dispatchers.Main) {
                     val savedEntry = updatedDatabase.getGroupBy { uuid == groupUuid }
                         ?.entries?.find { it.uuid == entryUuid }
+                    // Mapped like the list does, so the entry keeps its custom icon.
                     _selectedEntry.value =
-                        KeePassEntry(
-                            uuid = entryUuid.toString(),
-                            title = newTitle,
-                            username = newUsername,
-                            password = newPassword,
-                            url = newUrl,
-                            notes = newNotes,
-                            iconIndex = savedEntry?.icon?.ordinal ?: 0
-                        )
+                        savedEntry?.let { mapEntry(it, currentSession.customIcons) }
+                            ?: KeePassEntry(
+                                uuid = entryUuid.toString(),
+                                title = newTitle,
+                                username = newUsername,
+                                password = newPassword,
+                                url = newUrl,
+                                notes = newNotes
+                            )
                     _statusMessage.value = if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
                 }
             } catch (e: Exception) {
@@ -325,25 +430,40 @@ class VaultViewModel : ViewModel() {
     /**
      * Renames the current group (or root group/database name) and saves to disk.
      */
+    /** Renames the open group. At the root this renames only the root folder, never the database. */
     fun renameCurrentGroup(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
-        val currentSession = session ?: return
         val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
+        val groupUuid = UUID.fromString(currentGroupUuidStr)
+        commitRename(context, newName, onComplete) { database ->
+            database.modifyGroup(groupUuid) { copy(name = newName) }
+        }
+    }
+
+    /**
+     * Renames the database itself (the name stored in the file's metadata, shown as the root
+     * title). The root folder keeps its own name, so the two can differ, as they do in files
+     * from KeePassXC, whose root folder is called "Root".
+     */
+    fun renameDatabase(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
+        commitRename(context, newName, onComplete) { database ->
+            database.modifyContent { copy(meta = meta.copy(name = newName)) }
+        }
+    }
+
+    /** Applies [change], saves the file, and refreshes the open group. Shared by both renames. */
+    private fun commitRename(
+        context: Context,
+        newName: String,
+        onComplete: (Boolean) -> Unit,
+        change: (KeePassDatabase) -> KeePassDatabase
+    ) {
+        val currentSession = session ?: return
 
         _isSaving.value = true
         viewModelScope.launch(Dispatchers.IO) {
             var success = false
             try {
-                val groupUuid = UUID.fromString(currentGroupUuidStr)
-                var updatedDatabase = currentSession.database.modifyGroup(groupUuid) {
-                    copy(name = newName)
-                }
-
-                // If renaming the root group, update the database name property too
-                if (groupUuid == currentSession.database.content.group.uuid) {
-                    updatedDatabase = updatedDatabase.modifyContent {
-                        copy(meta = meta.copy(name = newName))
-                    }
-                }
+                val updatedDatabase = change(currentSession.database)
 
                 val repository = KdbxRepository(context)
                 repository.saveDatabase(currentSession.uri, updatedDatabase)
@@ -457,6 +577,7 @@ class VaultViewModel : ViewModel() {
         _currentGroup.value = null
         _selectedEntry.value = null
         _canGoBack.value = false
+        clearSearch()
     }
 
     override fun onCleared() {
@@ -466,39 +587,33 @@ class VaultViewModel : ViewModel() {
 
     // --- Helpers using concrete Kotpass Group & Entry ---
 
-    private fun mapGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup {
-        val groupCustomIcon = KdbxIconHelper.getGroupIconUuid(group)?.let { customIcons[it] }
-        return KeePassGroup(
+    private fun mapGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup =
+        mapShallowGroup(group, customIcons).copy(
+            entries = group.entries.map { mapEntry(it, customIcons) },
+            subGroups = group.groups.map { mapShallowGroup(it, customIcons) }
+        )
+
+    /** A group's own fields only; its entries and subgroups are left empty. */
+    private fun mapShallowGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup =
+        KeePassGroup(
             uuid = group.uuid.toString(),
             name = group.name.ifEmpty { "Unnamed Group" },
             iconIndex = group.icon.ordinal,
-            customIcon = groupCustomIcon,
-            entries =
-            group.entries.map { entry ->
-                KeePassEntry(
-                    uuid = entry.uuid.toString(),
-                    title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
-                    username = entry.fields.userName?.content ?: "",
-                    password = entry.fields.password?.content ?: "",
-                    url = entry.fields.url?.content ?: "",
-                    notes = entry.fields.notes?.content ?: "",
-                    lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,
-                    iconIndex = entry.icon.ordinal,
-                    customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] }
-                )
-            },
-            subGroups = group.groups.map { subGroup ->
-                val subGroupCustomIcon = KdbxIconHelper.getGroupIconUuid(subGroup)?.let { customIcons[it] }
-                KeePassGroup(
-                    uuid = subGroup.uuid.toString(),
-                    name = subGroup.name.ifEmpty { "Unnamed Group" },
-                    iconIndex = subGroup.icon.ordinal,
-                    customIcon = subGroupCustomIcon,
-                    entries = emptyList(),
-                    subGroups = emptyList()
-                )
-            }
+            customIcon = KdbxIconHelper.getGroupIconUuid(group)?.let { customIcons[it] },
+            entryCount = group.entries.size,
+            groupCount = group.groups.size
         )
-    }
-}
 
+    private fun mapEntry(entry: Entry, customIcons: Map<UUID, ByteArray>): KeePassEntry =
+        KeePassEntry(
+            uuid = entry.uuid.toString(),
+            title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
+            username = entry.fields.userName?.content ?: "",
+            password = entry.fields.password?.content ?: "",
+            url = entry.fields.url?.content ?: "",
+            notes = entry.fields.notes?.content ?: "",
+            lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,
+            iconIndex = entry.icon.ordinal,
+            customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] }
+        )
+}

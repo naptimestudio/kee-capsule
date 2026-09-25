@@ -4,8 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -13,6 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
+import io.github.capsulelabz.keecapsule.data.model.SearchResultItem
 import io.github.capsulelabz.keecapsule.databinding.FragmentVaultBinding
 import io.github.capsulelabz.keecapsule.ui.util.setLoadingState
 
@@ -23,6 +28,7 @@ class VaultFragment : Fragment() {
 
     private val viewModel: VaultViewModel by activityViewModels()
     private lateinit var adapter: VaultAdapter
+    private lateinit var searchAdapter: SearchResultsAdapter
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentVaultBinding.inflate(inflater, container, false)
@@ -34,40 +40,9 @@ class VaultFragment : Fragment() {
 
         setupRecyclerView()
         setupToolbar()
+        setupSearch()
         observeViewModel()
         setupBackNavigation()
-
-        binding.fabAdd.setOnClickListener {
-            showAddOptions()
-        }
-    }
-
-    private fun showAddOptions() {
-        val options = arrayOf(getString(R.string.add_group), getString(R.string.add_entry))
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.add_entry)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showInputDialog(R.string.add_group) { name -> viewModel.addGroup(requireContext(), name) }
-                    1 -> {
-                        viewModel.selectEntry(null)
-                        findNavController().navigate(R.id.action_vaultFragment_to_entryDetailsFragment)
-                    }
-                }
-            }.show()
-    }
-
-    private fun showInputDialog(titleRes: Int, onConfirm: (String) -> Unit) {
-        val input = EditText(requireContext())
-        input.setSingleLine()
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(titleRes)
-            .setView(input)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val text = input.text.toString()
-                if (text.isNotBlank()) onConfirm(text)
-            }.setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun setupRecyclerView() {
@@ -85,6 +60,7 @@ class VaultFragment : Fragment() {
                     }
                 }
             )
+        searchAdapter = SearchResultsAdapter(onResultClick = ::openSearchResult)
         binding.recyclerViewVault.adapter = adapter
     }
 
@@ -139,21 +115,19 @@ class VaultFragment : Fragment() {
             }
         }
 
-        binding.toolbar.setNavigationOnClickListener {
-            if (!viewModel.goBack()) {
-                lockAndExit()
-            }
-        }
+        binding.toolbar.setNavigationOnClickListener { navigateUp() }
     }
 
     private fun showRenameDialog() {
         val currentGroup = viewModel.currentGroup.value ?: return
         val isRoot = viewModel.canGoBack.value != true
         val titleRes = if (isRoot) R.string.rename_database else R.string.rename_group
+        // Pre-fill with what the title shows: the database name at the root, else the folder name.
+        val currentName = viewModel.titleFor(currentGroup)
 
         val input =
             EditText(requireContext()).apply {
-                setText(currentGroup.name)
+                setText(currentName)
                 selectAll()
                 setSingleLine()
             }
@@ -163,8 +137,13 @@ class VaultFragment : Fragment() {
             .setView(input)
             .setPositiveButton(R.string.rename) { _, _ ->
                 val newName = input.text.toString().trim()
-                if (newName.isNotBlank() && newName != currentGroup.name) {
-                    viewModel.renameCurrentGroup(requireContext(), newName)
+                if (newName.isNotBlank() && newName != currentName) {
+                    // At the root only the database is renamed; the root folder keeps its name.
+                    if (isRoot) {
+                        viewModel.renameDatabase(requireContext(), newName)
+                    } else {
+                        viewModel.renameCurrentGroup(requireContext(), newName)
+                    }
                 }
             }.setNegativeButton(R.string.cancel, null)
             .show()
@@ -178,18 +157,86 @@ class VaultFragment : Fragment() {
     private fun observeViewModel() {
         viewModel.currentGroup.observe(viewLifecycleOwner) { group ->
             group?.let {
-                binding.toolbar.title = it.name
+                binding.toolbar.title = viewModel.titleFor(it)
                 adapter.setData(it)
             }
         }
 
+        // No arrow at the root: there is nowhere to go up to, and leaving the vault is done with
+        // Lock, the bottom bar, or the system Back gesture.
         viewModel.canGoBack.observe(viewLifecycleOwner) { canGoBack ->
-            binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
+            if (canGoBack) {
+                binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
+            } else {
+                binding.toolbar.navigationIcon = null
+            }
+        }
+
+        viewModel.searchResults.observe(viewLifecycleOwner) { results ->
+            val searching = results != null
+            val listAdapter = if (searching) searchAdapter else adapter
+            if (binding.recyclerViewVault.adapter !== listAdapter) {
+                binding.recyclerViewVault.adapter = listAdapter
+            }
+            searchAdapter.submitList(results.orEmpty())
+            binding.textNoResults.isVisible = searching && results.orEmpty().isEmpty()
         }
 
         viewModel.isSaving.observe(viewLifecycleOwner) { isSaving ->
-            binding.loadingIndicator.progressBar.setLoadingState(isSaving, binding.fabAdd)
+            binding.loadingIndicator.progressBar.setLoadingState(isSaving)
         }
+    }
+
+    private fun setupSearch() {
+        // Results update as the user types; the keyboard's search key just puts the keyboard away.
+        binding.editSearch.doAfterTextChanged { text -> viewModel.search(text?.toString().orEmpty()) }
+        binding.editSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    /**
+     * Opens a result where it lives: the vault first moves to the result's group, so Back leads
+     * to that group's real parent, and an entry edited from here is saved in the right group.
+     */
+    private fun openSearchResult(result: SearchResultItem) {
+        endSearch()
+        viewModel.revealGroup(result.groupUuid)
+        val item = result.item
+        if (item is KeePassEntry) {
+            viewModel.selectEntry(item)
+            findNavController().navigate(R.id.action_vaultFragment_to_entryDetailsFragment)
+        }
+    }
+
+    private fun isSearching(): Boolean =
+        viewModel.searchResults.value != null || !binding.editSearch.text.isNullOrEmpty()
+
+    /** Empties the search field, which returns the list to the open group, and hides the keyboard. */
+    private fun endSearch() {
+        binding.editSearch.setText("")
+        viewModel.clearSearch()
+        binding.editSearch.clearFocus()
+        hideKeyboard()
+    }
+
+    /** Back and the toolbar arrow: end a search first, otherwise go up a group, or lock at the root. */
+    private fun navigateUp() {
+        if (isSearching()) {
+            endSearch()
+        } else if (!viewModel.goBack()) {
+            lockAndExit()
+        }
+    }
+
+    private fun hideKeyboard() {
+        requireContext().getSystemService(InputMethodManager::class.java)
+            ?.hideSoftInputFromWindow(binding.editSearch.windowToken, 0)
     }
 
     private fun setupBackNavigation() {
@@ -198,9 +245,7 @@ class VaultFragment : Fragment() {
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     if (viewModel.isSaving.value == true) return
-                    if (!viewModel.goBack()) {
-                        lockAndExit()
-                    }
+                    navigateUp()
                 }
             }
         )

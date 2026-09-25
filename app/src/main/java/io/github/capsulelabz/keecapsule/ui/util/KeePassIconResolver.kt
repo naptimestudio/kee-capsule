@@ -3,6 +3,7 @@ package io.github.capsulelabz.keecapsule.ui.util
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import android.widget.ImageView
 import io.github.capsulelabz.keecapsule.R
 import java.util.Arrays
 
@@ -29,5 +30,27 @@ object KeePassIconResolver {
             }
         }
         return bitmap
+    }
+}
+
+/**
+ * Shows a list row's icon: the custom icon from the file when there is one, otherwise a
+ * [LetterAvatar] for an entry, or the grey folder for a group.
+ */
+fun ImageView.bindNodeIcon(customIcon: ByteArray?, isGroup: Boolean, title: String) {
+    val bitmap = KeePassIconResolver.getCustomBitmap(customIcon)
+    when {
+        bitmap != null -> {
+            setImageBitmap(bitmap)
+            imageTintList = null
+        }
+        !isGroup -> {
+            setImageDrawable(LetterAvatarDrawable(title))
+            imageTintList = null
+        }
+        else -> {
+            setImageResource(KeePassIconResolver.getIconResource(isGroup = true))
+            imageTintList = context.getColorStateList(android.R.color.darker_gray)
+        }
     }
 }

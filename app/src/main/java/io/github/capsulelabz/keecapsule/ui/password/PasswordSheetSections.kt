@@ -1,4 +1,4 @@
-package io.github.capsulelabz.keecapsule.ui.vault
+package io.github.capsulelabz.keecapsule.ui.password
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -32,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,6 +42,8 @@ import androidx.compose.ui.unit.sp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.data.util.PasswordStrengthCalculator
+import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
+import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
 import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
 import io.github.capsulelabz.keecapsule.ui.theme.SwitchOffTrack
 import io.github.capsulelabz.keecapsule.ui.theme.SwitchOn
@@ -54,10 +53,6 @@ internal const val MAX_LENGTH = 32
 
 /**
  * Type or paste a password by hand.
- *
- * A flat field on a tinted card rather than an outlined box, matching the entry form.
- * BasicTextField is used because Material's TextField always reserves vertical room for a
- * floating label and an indicator line, neither of which this design has.
  */
 @Composable
 internal fun EditPasswordSection(
@@ -67,67 +62,20 @@ internal fun EditPasswordSection(
     onToggleVisibility: () -> Unit
 ) {
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    MaterialTheme.colorScheme.surfaceVariant,
-                    RoundedCornerShape(12.dp)
-                )
-                .padding(start = 16.dp, end = 4.dp)
-        ) {
-            BasicTextField(
-                value = password,
-                onValueChange = onPasswordChange,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                cursorBrush = SolidColor(CapsuleCyanAccent),
-                // Password keyboards suppress suggestion strips, so what is typed here
-                // does not end up in the IME's learned-word dictionary.
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                visualTransformation = if (passwordVisible) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                // Placeholder and field must share one container: decorationBox emits its
-                // content into a single slot, so two siblings would have no defined layout.
-                decorationBox = { innerTextField ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (password.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.password),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        innerTextField()
-                    }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 18.dp)
-            )
-
-            IconButton(onClick = onToggleVisibility) {
-                Icon(
-                    painter = painterResource(
-                        if (passwordVisible) {
-                            R.drawable.ic_visibility_off
-                        } else {
-                            R.drawable.ic_visibility
-                        }
-                    ),
-                    contentDescription = stringResource(
-                        if (passwordVisible) R.string.hide else R.string.show
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        FlatTextField(
+            value = password,
+            onValueChange = onPasswordChange,
+            placeholder = stringResource(R.string.password),
+            // Password keyboards suppress suggestion strips, so what is typed here
+            // does not end up in the IME's learned-word dictionary.
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = if (passwordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+            trailingContent = { PasswordVisibilityToggle(passwordVisible, onToggleVisibility) }
+        )
 
         Spacer(Modifier.height(8.dp))
         StrengthSummary(password)

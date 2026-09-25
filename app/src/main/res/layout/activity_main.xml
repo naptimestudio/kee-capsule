@@ -8,8 +8,37 @@
         android:id="@+id/nav_host_fragment"
         android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         app:defaultNavHost="true"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
+        app:layout_constraintTop_toTopOf="parent"
         app:navGraph="@navigation/nav_graph" />
+
+    <!--
+      The create drawer and its dimmed backdrop, over the screens but ending at the bar's top
+      edge. The drawer slides up from that edge, so it appears to come out of the bar. Gone
+      while closed, so it never catches touches meant for the screen below.
+    -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/create_drawer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!--
+      App bottom bar. Screens end at its top edge. When MainActivity hides it, it has no
+      content and wraps to zero height, so the screens fill the window.
+    -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/bottom_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

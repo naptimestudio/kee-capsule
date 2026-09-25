@@ -1,4 +1,4 @@
-package io.github.capsulelabz.keecapsule.ui.vault
+package io.github.capsulelabz.keecapsule.ui.password
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,11 +7,9 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.setFragmentResult
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
-import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
+import io.github.capsulelabz.keecapsule.ui.util.secureAndExpand
 
 /**
  * Hosts [PasswordSheet]. The fragment only exists to provide the bottom-sheet window and
@@ -46,17 +44,7 @@ class PasswordBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        dialog?.window?.applySecureFlag()
-
-        val dialog = dialog as? BottomSheetDialog
-        val bottomSheet = dialog?.findViewById<View>(
-            com.google.android.material.R.id.design_bottom_sheet
-        )
-        if (bottomSheet != null) {
-            val behavior = BottomSheetBehavior.from(bottomSheet)
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-        }
+        secureAndExpand()
     }
 
     companion object {

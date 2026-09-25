@@ -105,21 +105,5 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_github"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center"
-                app:icon="@drawable/ic_github"
-                app:iconTint="@null"
-                android:contentDescription="@string/github_repository"/>
-        </FrameLayout>
-
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

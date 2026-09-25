@@ -1,0 +1,220 @@
+package io.github.capsulelabz.keecapsule.ui.entry
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PersistableBundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.github.capsulelabz.keecapsule.R
+import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
+import io.github.capsulelabz.keecapsule.ui.password.PasswordBottomSheetDialogFragment
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
+import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
+import io.github.capsulelabz.keecapsule.ui.vault.VaultViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * Hosts [EntryDetailsScreen] for the selected entry, or for a new one when none is selected.
+ * The screen only draws; this fragment carries out what it asks for.
+ */
+class EntryDetailsFragment : Fragment(), EntryDetailsActions {
+    private val viewModel: VaultViewModel by activityViewModels()
+    private val editor: EntryEditorViewModel by viewModels()
+
+    // The view model's LiveData, mirrored as Compose state for the screen.
+    private var entry by mutableStateOf<KeePassEntry?>(null)
+    private var isSaving by mutableStateOf(false)
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                KeeCapsuleTheme {
+                    EntryDetailsScreen(
+                        entry = entry,
+                        isEditing = editor.isEditing,
+                        draft = editor.draft,
+                        canSave = editor.canSave,
+                        isSaving = isSaving,
+                        actions = this@EntryDetailsFragment
+                    )
+                }
+            }
+        }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Seeded now so the first frame already shows the entry, not an empty screen.
+        entry = viewModel.selectedEntry.value
+        isSaving = viewModel.isSaving.value == true
+        editor.start(entry)
+        viewModel.selectedEntry.observe(viewLifecycleOwner) { entry = it }
+        viewModel.isSaving.observe(viewLifecycleOwner) { isSaving = it == true }
+
+        childFragmentManager.setFragmentResultListener(
+            PasswordBottomSheetDialogFragment.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            bundle.getString(PasswordBottomSheetDialogFragment.RESULT_PASSWORD)?.let {
+                editor.draft = editor.draft.copy(password = it)
+            }
+        }
+
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (editor.isEditing) onCancelEdit() else onBack()
+                }
+            }
+        )
+    }
+
+    override fun onBack() {
+        if (!isSaving) findNavController().popBackStack()
+    }
+
+    override fun onEdit() {
+        editor.beginEditing(entry)
+    }
+
+    override fun onDelete() {
+        val current = entry ?: return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_entry)
+            .setMessage(getString(R.string.confirm_delete_entry, current.title))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                viewModel.deleteEntry(requireContext(), current.uuid) { success ->
+                    if (success && isAdded) findNavController().popBackStack()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .showSecure()
+    }
+
+    /** Leaves edit mode, asking first if something was changed. A new entry leaves the screen. */
+    override fun onCancelEdit() {
+        if (isSaving) return
+        val leave = {
+            if (entry == null) findNavController().popBackStack() else editor.stopEditing()
+        }
+        if (!editor.hasChanges) {
+            leave()
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.discard_changes)
+            .setMessage(R.string.discard_changes_message)
+            .setPositiveButton(R.string.discard) { _, _ -> leave() }
+            .setNegativeButton(R.string.keep_editing, null)
+            .showSecure()
+    }
+
+    /** Saves, then shows the saved entry. A new entry is shown too, rather than leaving. */
+    override fun onSave() {
+        if (!editor.canSave || isSaving) return
+        val draft = editor.draft
+        viewModel.saveEntry(
+            context = requireContext(),
+            uuidString = entry?.uuid,
+            newTitle = draft.title.trim(),
+            newUsername = draft.username,
+            newPassword = draft.password,
+            newUrl = draft.url.trim(),
+            newNotes = draft.notes,
+            onComplete = { success -> if (success) editor.stopEditing() }
+        )
+    }
+
+    override fun onDraftChange(draft: EntryDraft) {
+        editor.draft = draft
+    }
+
+    override fun onGeneratePassword() {
+        PasswordBottomSheetDialogFragment.newInstance(editor.draft.password)
+            .show(childFragmentManager, "PasswordBottomSheetDialogFragment")
+    }
+
+    override fun onOpenUrl(url: String) {
+        // Entries often hold a bare domain ("adobe.com"), which no browser would accept.
+        val uri = Uri.parse(if (url.contains("://")) url else "https://$url")
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(requireContext(), R.string.cannot_open_link, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onCopy(label: String, value: String, sensitive: Boolean) {
+        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(label, value)
+        if (sensitive) {
+            // Keeps the value out of the system's clipboard preview and keyboard suggestions.
+            val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ClipDescription.EXTRA_IS_SENSITIVE
+            } else {
+                "android.content.extra.IS_SENSITIVE"
+            }
+            clip.description.extras = PersistableBundle().apply { putBoolean(key, true) }
+        }
+        clipboard.setPrimaryClip(clip)
+        // Android 13+ shows its own confirmation when something is copied.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(requireContext(), getString(R.string.copied_to_clipboard, label), Toast.LENGTH_SHORT).show()
+        }
+        scheduleClipboardClear()
+    }
+
+    private fun scheduleClipboardClear() {
+        clearClipboardJob?.cancel()
+
+        // Runs on the activity so it still fires after leaving this screen.
+        val activity = activity ?: return
+        val appContext = activity.applicationContext
+        clearClipboardJob =
+            activity.lifecycleScope.launch {
+                delay(CLIPBOARD_CLEAR_DELAY_MS)
+                val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    clipboard.clearPrimaryClip()
+                } else {
+                    clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+                }
+                Toast.makeText(appContext, R.string.clipboard_cleared, Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    /** Dialogs have their own window, so they need the screenshot block set separately. */
+    private fun MaterialAlertDialogBuilder.showSecure() {
+        show().window?.applySecureFlag()
+    }
+
+    companion object {
+        private const val CLIPBOARD_CLEAR_DELAY_MS = 15_000L
+        private var clearClipboardJob: Job? = null
+    }
+}

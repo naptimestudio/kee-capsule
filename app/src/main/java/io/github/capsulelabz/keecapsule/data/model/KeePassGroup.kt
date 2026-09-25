@@ -6,7 +6,11 @@ data class KeePassGroup(
     val iconIndex: Int = 0,
     val customIcon: ByteArray? = null,
     val entries: List<KeePassEntry> = emptyList(),
-    val subGroups: List<KeePassGroup> = emptyList()
+    val subGroups: List<KeePassGroup> = emptyList(),
+    // Real counts from the database. A shallow group (a list row) has empty [entries] and
+    // [subGroups] because its contents are not loaded, so the row's subtitle must use these.
+    val entryCount: Int = entries.size,
+    val groupCount: Int = subGroups.size
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -25,6 +29,8 @@ data class KeePassGroup(
         }
         if (entries != other.entries) return false
         if (subGroups != other.subGroups) return false
+        if (entryCount != other.entryCount) return false
+        if (groupCount != other.groupCount) return false
 
         return true
     }
@@ -36,6 +42,8 @@ data class KeePassGroup(
         result = 31 * result + (customIcon?.contentHashCode() ?: 0)
         result = 31 * result + entries.hashCode()
         result = 31 * result + subGroups.hashCode()
+        result = 31 * result + entryCount
+        result = 31 * result + groupCount
         return result
     }
 }

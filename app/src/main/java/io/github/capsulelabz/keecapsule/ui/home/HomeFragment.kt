@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences
 import io.github.capsulelabz.keecapsule.databinding.FragmentHomeBinding
+import io.github.capsulelabz.keecapsule.ui.bottombar.CreateAction
 
 class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
@@ -42,22 +43,18 @@ class HomeFragment : Fragment() {
 
         setupRecentVaultSection()
 
-        binding.openFileButton.setOnClickListener {
-            openFileLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-        }
+        binding.openFileButton.setOnClickListener { openExistingDatabase() }
+        binding.createFileButton.setOnClickListener { createNewDatabase() }
 
-        binding.createFileButton.setOnClickListener {
-            createFileLauncher.launch("Passwords.kdbx")
-        }
-
-        binding.buttonGithub.setOnClickListener {
-            val githubIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com"))
-            try {
-                startActivity(githubIntent)
-            } catch (e: Exception) {
-                Log.w("HomeFragment", "Could not open browser: ${e.message}")
+        // The bottom bar's create sheet asks Home to open the same file pickers.
+        parentFragmentManager.setFragmentResultListener(FILE_ACTION_REQUEST_KEY, viewLifecycleOwner) { _, request ->
+            when (CreateAction.valueOf(request.getString(FILE_ACTION)!!)) {
+                CreateAction.NewDatabase -> createNewDatabase()
+                CreateAction.OpenDatabase -> openExistingDatabase()
+                else -> Unit
             }
         }
+
     }
 
     override fun onResume() {
@@ -115,8 +112,24 @@ class HomeFragment : Fragment() {
         dialog.show(parentFragmentManager, "create_database_dialog")
     }
 
+    private fun openExistingDatabase() {
+        openFileLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+    }
+
+    private fun createNewDatabase() {
+        createFileLauncher.launch("Passwords.kdbx")
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        /** Fragment-result key for asking Home to create or open a database file. */
+        const val FILE_ACTION_REQUEST_KEY = "request_home_file_action"
+
+        /** The [CreateAction] name: NewDatabase or OpenDatabase. */
+        const val FILE_ACTION = "file_action"
     }
 }

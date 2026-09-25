@@ -40,6 +40,8 @@ configure<ApplicationExtension> {
     }
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME, shown on the Settings screen.
+        buildConfig = true
         viewBinding = true
     }
 

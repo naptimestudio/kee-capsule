@@ -14,7 +14,7 @@ import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
 import io.github.capsulelabz.keecapsule.databinding.ItemVaultNodeBinding
-import io.github.capsulelabz.keecapsule.ui.util.KeePassIconResolver
+import io.github.capsulelabz.keecapsule.ui.util.bindNodeIcon
 import kotlin.math.abs
 
 class VaultAdapter(
@@ -125,18 +125,22 @@ class VaultAdapter(
                                 .start()
                             view.parent.requestDisallowInterceptTouchEvent(false)
                             true
+                        } else if (event.actionMasked == MotionEvent.ACTION_UP && view.translationX < 0f) {
+                            // A tap on a swiped-open row only closes it. Consume the event so
+                            // the row's click listener does not also fire.
+                            view
+                                .animate()
+                                .translationX(0f)
+                                .setDuration(150)
+                                .start()
+                            view.isPressed = false
+                            true
                         } else {
-                            if (event.actionMasked == MotionEvent.ACTION_UP) {
-                                if (view.translationX < 0f) {
-                                    view
-                                        .animate()
-                                        .translationX(0f)
-                                        .setDuration(150)
-                                        .start()
-                                } else {
-                                    view.performClick()
-                                }
-                            }
+                            // A plain tap: return false and let the view's own click handling
+                            // fire the click listener once. Calling performClick() here as well
+                            // made every tap fire twice, entering a group twice (so the first
+                            // Back returned to the same group) or opening whatever item the
+                            // list had just rebound into this row.
                             false
                         }
                     }
@@ -147,30 +151,15 @@ class VaultAdapter(
             when (item) {
                 is KeePassGroup -> {
                     binding.textTitle.text = item.name
-                    binding.textSubtitle.text = context.getString(R.string.group_subtitle, item.entries.size, item.subGroups.size)
-                    setupIcon(item.customIcon, true)
+                    binding.textSubtitle.text = context.getString(R.string.group_subtitle, item.entryCount, item.groupCount)
+                    binding.imageIcon.bindNodeIcon(item.customIcon, isGroup = true, title = item.name)
                 }
                 is KeePassEntry -> {
                     binding.textTitle.text = item.title
                     binding.textSubtitle.text = item.username.ifEmpty { context.getString(R.string.no_username) }
-                    setupIcon(item.customIcon, false)
+                    binding.imageIcon.bindNodeIcon(item.customIcon, isGroup = false, title = item.title)
                 }
             }
-        }
-
-        private fun setupIcon(customIcon: ByteArray?, isGroup: Boolean) {
-            val context = binding.root.context
-            binding.imageIcon.setImageDrawable(null)
-
-            val bitmap = KeePassIconResolver.getCustomBitmap(customIcon)
-            if (bitmap != null) {
-                binding.imageIcon.setImageBitmap(bitmap)
-                binding.imageIcon.imageTintList = null
-                return
-            }
-
-            binding.imageIcon.setImageResource(KeePassIconResolver.getIconResource(isGroup))
-            binding.imageIcon.imageTintList = context.getColorStateList(android.R.color.darker_gray)
         }
     }
 }

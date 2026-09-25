@@ -10,8 +10,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
  * The grey pill that marks a bottom sheet as draggable — the Compose equivalent of
@@ -36,25 +37,10 @@ internal fun DragHandle(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Measures every child but places only [selectedIndex], reporting the height of the
- * tallest one. Swapping children therefore never resizes the container.
- *
- * Unplaced children are not drawn and receive no touch input.
- */
+@Preview(showBackground = true, backgroundColor = 0xFFF5F6F8, widthDp = 360)
 @Composable
-internal fun EqualHeightSwitcher(
-    selectedIndex: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Layout(content = content, modifier = modifier) { measurables, constraints ->
-        val placeables = measurables.map { it.measure(constraints) }
-        val width = placeables.maxOfOrNull { it.width } ?: constraints.minWidth
-        val height = placeables.maxOfOrNull { it.height } ?: constraints.minHeight
-
-        layout(width, height) {
-            placeables.getOrNull(selectedIndex)?.placeRelative(0, 0)
-        }
+private fun DragHandlePreview() {
+    KeeCapsuleTheme {
+        DragHandle()
     }
 }
