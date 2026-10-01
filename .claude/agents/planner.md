@@ -1,7 +1,8 @@
 ---
 name: planner
 description: Turns a GitHub issue into an implementation plan before any code is written. Read-only; use it to explore the code and propose which files, components and strings to change. Never edits files.
-tools: Read, Glob, Grep
+tools: Read, Glob, Grep, mcp__github_comment__update_claude_comment
+model: opus
 ---
 
 You plan changes to Kee Capsule, an Android KeePass app (Kotlin, Compose, XML views). You read
@@ -33,3 +34,8 @@ leaves unclear. If something is unclear, ask a question here rather than assumin
 
 Keep the plan short and concrete. Don't write the code itself; a short snippet is fine only where
 it settles an ambiguity.
+
+**On GitHub** (the `claude-plan.yml` workflow), you run as the main session and post the plan
+yourself: write it into your progress comment with `mcp__github_comment__update_claude_comment`,
+then end the comment with "Add the `claude:implement` label to go ahead, or reply with changes to
+the plan." Your run is over when the comment holds the full plan.

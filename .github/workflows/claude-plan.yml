@@ -6,14 +6,13 @@ on:
   issues:
     types: [opened]
 
-# One Claude run per issue at a time, shared with claude.yml, so planning and implementing
-# never overlap. Queued runs wait rather than cancel.
-concurrency:
-  group: claude-issue-${{ github.event.issue.number }}
-  cancel-in-progress: false
-
 jobs:
   plan:
+    # One Claude run per issue at a time, shared with claude.yml, so planning and implementing
+    # never overlap. A running job is never cancelled; a later one waits for it.
+    concurrency:
+      group: claude-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -31,15 +30,13 @@ jobs:
           # Posts a progress comment on the issue, which ends up holding the plan.
           track_progress: true
           prompt: |
-            Plan issue #${{ github.event.issue.number }}. This is the planning stage only:
-            do not change, create or commit any file.
-
-            Use the `planner` subagent to explore the code and draft the plan, then post the
-            plan in your comment. End the comment with:
-            "Add the `claude:implement` label to go ahead, or reply with changes to the plan."
+            Plan issue #${{ github.event.issue.number }} and write the plan into your comment.
+          # The session runs as the `planner` agent (.claude/agents/planner.md): its instructions,
+          # its model and its read-only tool list. There is no subagent to wait for.
           # Read-only by tools, not by token: the app token could write, so editing tools and
-          # the shell are blocked here. Blocked tools win over any default allowance.
+          # the shell are also blocked here. Blocked tools win over any default allowance.
           claude_args: |
+            --agent planner
             --max-turns 30
-            --allowedTools "Read,Glob,Grep,Agent"
+            --allowedTools "Read,Glob,Grep,mcp__github_comment__update_claude_comment"
             --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,Bash"
