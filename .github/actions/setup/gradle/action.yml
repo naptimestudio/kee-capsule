@@ -1,0 +1,7 @@
+name: Set up Gradle
+description: Configures Gradle and caches its downloads between runs. Run it after setting up Java.
+
+runs:
+  using: composite
+  steps:
+    - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0

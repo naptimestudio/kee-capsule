@@ -1,0 +1,53 @@
+name: UI change
+description: A change to how the app looks or behaves. Claude plans it as soon as it's opened.
+body:
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Screen
+      description: Where the change happens.
+      multiple: true
+      options:
+        - Home
+        - Vault list
+        - Search
+        - Entry details (view)
+        - Entry details (edit)
+        - Password generator
+        - Create drawer (+)
+        - Bottom bar
+        - Settings
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change
+      description: What's wrong or missing today, and what it should do instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      description: How you'll check it, one point per line.
+      placeholder: |
+        - Tapping X opens Y
+        - The button is disabled while saving
+    validations:
+      required: true
+
+  - type: textarea
+    id: visuals
+    attributes:
+      label: Screenshots or mock-ups
+      description: Optional. Paste an image of the current screen or of the design you want.
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Optional. Anything Claude should leave alone.

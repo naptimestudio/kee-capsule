@@ -1,0 +1,20 @@
+name: Set up Java
+description: Installs the JDK that runs Gradle. The app's Java 11 toolchain is downloaded by the Foojay resolver in settings.gradle.kts if the runner doesn't have it.
+
+inputs:
+  java-distribution:
+    description: JDK distribution, as accepted by actions/setup-java (e.g. temurin, zulu).
+    required: false
+    default: temurin
+  java-version:
+    description: JDK version used to run Gradle.
+    required: false
+    default: "21"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6
+      with:
+        distribution: ${{ inputs.java-distribution }}
+        java-version: ${{ inputs.java-version }}

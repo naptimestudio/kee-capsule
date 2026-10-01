@@ -1,0 +1,45 @@
+# Stage 1: when an issue is opened, Claude reads the code and comments with a plan.
+# It changes nothing. Approve the plan by adding the `claude:implement` label (see claude.yml).
+name: Claude plan
+
+on:
+  issues:
+    types: [opened]
+
+# One Claude run per issue at a time, shared with claude.yml, so planning and implementing
+# never overlap. Queued runs wait rather than cancel.
+concurrency:
+  group: claude-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      id-token: write # lets the action sign in as the Claude GitHub App
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Posts a progress comment on the issue, which ends up holding the plan.
+          track_progress: true
+          prompt: |
+            Plan issue #${{ github.event.issue.number }}. This is the planning stage only:
+            do not change, create or commit any file.
+
+            Use the `planner` subagent to explore the code and draft the plan, then post the
+            plan in your comment. End the comment with:
+            "Add the `claude:implement` label to go ahead, or reply with changes to the plan."
+          # Read-only by tools, not by token: the app token could write, so editing tools and
+          # the shell are blocked here. Blocked tools win over any default allowance.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Agent"
+            --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,Bash"
