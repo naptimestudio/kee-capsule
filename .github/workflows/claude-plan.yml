@@ -1,13 +1,22 @@
-# Stage 1: when an issue is opened, Claude reads the code and comments with a plan.
-# It changes nothing. Approve the plan by adding the `claude:implement` label (see claude.yml).
+# Stage 1: when an issue is opened, or the `claude:plan` label is added, Claude reads the code
+# and comments with a plan. It changes nothing. Approve the plan by adding the
+# `claude:implement` label (see claude.yml).
+#
+# To plan again (after editing the issue, or for an issue older than this workflow), add
+# `claude:plan`; remove and re-add it for another plan.
 name: Claude plan
 
 on:
   issues:
-    types: [opened]
+    types: [opened, labeled]
 
 jobs:
   plan:
+    # An issue opened with `claude:plan` already on it sends both events; only the label one
+    # runs, so it isn't planned twice.
+    if: |
+      (github.event.action == 'opened' && !contains(github.event.issue.labels.*.name, 'claude:plan')) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'claude:plan')
     # One Claude run per issue at a time, shared with claude.yml, so planning and implementing
     # never overlap. A running job is never cancelled; a later one waits for it.
     concurrency:
@@ -29,8 +38,12 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Posts a progress comment on the issue, which ends up holding the plan.
           track_progress: true
+          # The label the action treats as its trigger on `labeled` events (default `claude`).
+          label_trigger: claude:plan
           prompt: |
             Plan issue #${{ github.event.issue.number }} and write the plan into your comment.
+            If the issue already has an earlier plan or comments with feedback on one, this is a
+            re-plan: follow the feedback and say briefly what changed from the last plan.
           # The session runs as the `planner` agent (.claude/agents/planner.md): its instructions,
           # its model and its read-only tool list. There is no subagent to wait for.
           # Read-only by tools, not by token: the app token could write, so editing tools and

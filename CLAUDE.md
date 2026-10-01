@@ -58,7 +58,8 @@ These runs are non-interactive, so subagents start in the background by default 
 ends when you stop, losing whatever they had not finished. **Always run subagents in the
 foreground (`run_in_background: false`) and wait for their result before going on.**
 
-**Planning** (a new issue): the run itself is the `planner` agent (`--agent planner`). Read only,
+**Planning** (a new issue, or the `claude:plan` label): the run itself is the `planner` agent
+(`--agent planner`). Read only,
 change nothing, and post the plan. If the issue is unclear, ask questions instead of guessing.
 
 **Implementing** (the `claude:implement` label, or an `@claude` comment asking for changes):
