@@ -40,7 +40,7 @@ import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.ui.components.DragHandle
 import io.github.capsulelabz.keecapsule.ui.components.EqualHeightSwitcher
 import io.github.capsulelabz.keecapsule.ui.components.SheetHeader
-import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
+import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 private const val DEFAULT_LENGTH = 20
@@ -160,7 +160,7 @@ fun PasswordSheet(
             enabled = activePassword.isNotEmpty(),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = CapsuleCyanAccent,
+                containerColor = AccentCyan,
                 contentColor = Color.White
             ),
             modifier = Modifier
@@ -245,7 +245,7 @@ private fun SegmentButton(
  * Renders in the Android Studio design pane (split view, top-right) without an emulator.
  * The preview runs the real composable, so it reflects actual behaviour, not a mockup.
  */
-@Preview(showBackground = true, backgroundColor = 0xFFF5F6F8, widthDp = 380)
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 380)
 @Composable
 private fun PasswordSheetPreview() {
     KeeCapsuleTheme {

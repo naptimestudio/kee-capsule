@@ -14,6 +14,8 @@ object SecurityUtils {
         val byteBuffer = Charsets.UTF_8.encode(charBuffer)
         val bytes = ByteArray(byteBuffer.remaining())
         byteBuffer.get(bytes)
+        // The encoder's own buffer holds a second copy of the bytes; don't leave it behind.
+        if (byteBuffer.hasArray()) byteBuffer.array().fill(0)
         return bytes
     }
 }

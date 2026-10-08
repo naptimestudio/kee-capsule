@@ -5,10 +5,12 @@
         android:id="@+id/action_rename"
         android:icon="@drawable/ic_edit"
         android:title="@string/rename"
+        app:iconTint="?attr/colorPrimary"
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_lock"
         android:icon="@drawable/ic_lock"
         android:title="@string/lock_vault"
+        app:iconTint="?attr/colorPrimary"
         app:showAsAction="always" />
 </menu>

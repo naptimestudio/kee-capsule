@@ -44,7 +44,7 @@ import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.data.util.PasswordStrengthCalculator
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
-import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
+import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
 import io.github.capsulelabz.keecapsule.ui.theme.SwitchOffTrack
 import io.github.capsulelabz.keecapsule.ui.theme.SwitchOn
 
@@ -74,7 +74,7 @@ internal fun EditPasswordSection(
             } else {
                 PasswordVisualTransformation()
             },
-            trailingContent = { PasswordVisibilityToggle(passwordVisible, onToggleVisibility) }
+            trailingContent = { PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility) }
         )
 
         Spacer(Modifier.height(8.dp))
@@ -118,7 +118,7 @@ internal fun GeneratePasswordSection(
                 Icon(
                     painter = painterResource(R.drawable.ic_refresh),
                     contentDescription = stringResource(R.string.reload_password),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -195,7 +195,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
         valueRange = MIN_LENGTH.toFloat()..MAX_LENGTH.toFloat(),
         colors = SliderDefaults.colors(
             thumbColor = Color.White,
-            activeTrackColor = CapsuleCyanAccent,
+            activeTrackColor = AccentCyan,
             inactiveTrackColor = inactiveColor
         ),
         thumb = {
@@ -222,7 +222,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
                     Modifier
                         .fillMaxWidth(fraction)
                         .fillMaxHeight()
-                        .background(CapsuleCyanAccent, CircleShape)
+                        .background(AccentCyan, CircleShape)
                 )
             }
         },

@@ -7,27 +7,30 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
- * A small grey icon button placed beside a value or inside a field, such as copy, open link or
- * show password. [contentDescription] is what TalkBack reads, so it names the action.
+ * A small icon button placed beside a value or inside a field, such as copy, open link or
+ * show password, blue unless another [tint] is given. [contentDescription] is what TalkBack
+ * reads, so it names the action.
  */
 @Composable
 internal fun ActionIcon(
     @DrawableRes iconRes: Int,
     contentDescription: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = tint
         )
     }
 }

@@ -17,6 +17,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            app:navigationIconTint="?attr/colorPrimary"
             app:title="Vault"
             app:titleCentered="false" />
 
@@ -35,7 +36,8 @@
             app:boxCornerRadiusTopStart="24dp"
             app:endIconMode="clear_text"
             app:hintEnabled="false"
-            app:startIconDrawable="@drawable/ic_search">
+            app:startIconDrawable="@drawable/ic_search"
+            app:startIconTint="?attr/colorPrimary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editSearch"

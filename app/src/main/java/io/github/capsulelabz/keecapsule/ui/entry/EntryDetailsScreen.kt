@@ -18,6 +18,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,7 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
-import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
+import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /** What the entry screen asks its host to do. */
@@ -94,7 +95,7 @@ fun EntryDetailsScreen(
 
         // Keeps its height either way, so the content does not jump when a save starts.
         Box(Modifier.height(4.dp).fillMaxWidth()) {
-            if (isSaving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CapsuleCyanAccent)
+            if (isSaving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = AccentCyan)
         }
 
         Column(
@@ -130,15 +131,15 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
             .height(64.dp)
             .padding(horizontal = 4.dp)
     ) {
-        IconButton(onClick = onBack, enabled = enabled) {
+        IconButton(onClick = onBack, enabled = enabled, colors = blueIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = onEdit, enabled = enabled) {
+        IconButton(onClick = onEdit, enabled = enabled, colors = blueIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit))
         }
         Box {
-            IconButton(onClick = { menuOpen = true }, enabled = enabled) {
+            IconButton(onClick = { menuOpen = true }, enabled = enabled, colors = blueIconButtonColors()) {
                 Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.more_options))
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -170,7 +171,11 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             .height(64.dp)
             .padding(horizontal = 4.dp)
     ) {
-        IconButton(onClick = onCancel, modifier = Modifier.align(Alignment.CenterStart)) {
+        IconButton(
+            onClick = onCancel,
+            colors = blueIconButtonColors(),
+            modifier = Modifier.align(Alignment.CenterStart)
+        ) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.cancel))
         }
         Text(
@@ -188,7 +193,7 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             Text(
                 text = stringResource(R.string.save),
                 fontWeight = FontWeight.Bold,
-                color = if (saveEnabled) CapsuleCyanAccent else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (saveEnabled) AccentCyan else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -214,6 +219,11 @@ private val previewEntry = KeePassEntry(
     url = "https://adobe.com",
     notes = "Recovery codes are in the safe.\nTeam account, shared with design."
 )
+
+/** Blue icons for the top bar, keeping the faded look while disabled. */
+@Composable
+private fun blueIconButtonColors() =
+    IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary)
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 720, name = "View")
 @Composable

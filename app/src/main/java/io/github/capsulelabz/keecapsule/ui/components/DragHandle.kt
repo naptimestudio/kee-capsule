@@ -37,7 +37,7 @@ internal fun DragHandle(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F6F8, widthDp = 360)
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 360)
 @Composable
 private fun DragHandlePreview() {
     KeeCapsuleTheme {

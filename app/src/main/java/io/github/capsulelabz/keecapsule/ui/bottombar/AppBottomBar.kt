@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
-import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 private val BarHeight = 64.dp
@@ -87,7 +86,7 @@ fun AppBottomBar(
 }
 
 /**
- * A round cyan +, flat inside the bar. Disabled while the vault is saving. While the drawer is
+ * A round blue +, flat inside the bar. Disabled while the vault is saving. While the drawer is
  * [open] it turns a quarter of the way round into an ×, which closes it.
  */
 @Composable
@@ -98,7 +97,7 @@ private fun AddButton(enabled: Boolean, open: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(if (enabled) CapsuleCyanAccent else CapsuleCyanAccent.copy(alpha = 0.4f))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
     ) {
         Icon(

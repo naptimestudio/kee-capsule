@@ -6,32 +6,43 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+// Each Material role, with what it colours in this app. Screens ask for a role
+// (MaterialTheme.colorScheme.primary), never for a colour from Color.kt directly.
 private val LightColors = lightColorScheme(
-    primary = CapsuleBluePrimary,
+    // Filled buttons, the bottom bar's + and selected tab, blue icons.
+    primary = PrimaryBlue,
+    // Text and icons on top of the blue.
     onPrimary = Color.White,
-    primaryContainer = CapsuleCyanLight,
-    onPrimaryContainer = CapsuleBlueDark,
-    secondary = CapsuleCyanAccent,
+    primaryContainer = AccentCyanLight,
+    onPrimaryContainer = PrimaryBlueDark,
+    secondary = AccentCyan,
     onSecondary = Color.White,
-    tertiary = CapsuleAmber,
-    background = CapsuleBgLight,
+    tertiary = AccentAmber,
+    // Behind every screen.
+    background = ScreenBackground,
+    onBackground = TextBody,
+    // White cards, white input fields and the bottom bar.
     surface = Color.White,
-    // Backs the input card and the segmented toggle track.
-    surfaceVariant = CapsuleInputSurface,
-    onSurfaceVariant = Color(0xFF64748B),
-    outlineVariant = Color(0xFFE9EEF3)
+    // Names, values and labels.
+    onSurface = TextBody,
+    // Grey cards and input fields, and the segmented toggle's track.
+    surfaceVariant = CardGrey,
+    // Headings, titles, second lines, placeholders and grey icons.
+    onSurfaceVariant = TextSecondary,
+    // Hairlines between rows and above the bottom bar.
+    outlineVariant = DividerGrey
 )
 
 private val DarkColors = darkColorScheme(
-    primary = CapsuleCyanAccent,
+    primary = AccentCyan,
     onPrimary = Color.White,
-    primaryContainer = CapsuleBlueDark,
-    onPrimaryContainer = CapsuleCyanLight,
-    secondary = CapsuleCyanAccent,
+    primaryContainer = PrimaryBlueDark,
+    onPrimaryContainer = AccentCyanLight,
+    secondary = AccentCyan,
     onSecondary = Color.White,
-    tertiary = CapsuleAmber,
-    background = CapsuleBgDark,
-    surface = CapsuleCardDark,
+    tertiary = AccentAmber,
+    background = ScreenBackgroundDark,
+    surface = CardDark,
     surfaceVariant = Color(0xFF243044),
     onSurfaceVariant = Color(0xFF94A3B8),
     outlineVariant = Color(0xFF334155)

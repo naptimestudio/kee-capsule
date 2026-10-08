@@ -16,12 +16,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
+import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
@@ -29,6 +30,8 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
  * BasicTextField is used because Material's TextField always reserves vertical room for a
  * floating label and an indicator line, neither of which this design has.
  *
+ * @param containerColor The card's fill; white suits a field on a tinted sheet or dialog.
+ * @param enabled False while the field must not be edited, such as during a save.
  * @param textFieldModifier Applied to the text field itself rather than the card, e.g. for a
  *  FocusRequester.
  * @param singleLine False for text that may run over several lines, such as notes.
@@ -40,6 +43,8 @@ internal fun FlatTextField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    enabled: Boolean = true,
     textFieldModifier: Modifier = Modifier,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -52,18 +57,19 @@ internal fun FlatTextField(
         verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+            .background(containerColor, RoundedCornerShape(12.dp))
             .padding(start = 16.dp, end = if (trailingContent != null) 4.dp else 16.dp)
     ) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
+            enabled = enabled,
             singleLine = singleLine,
             minLines = minLines,
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface
             ),
-            cursorBrush = SolidColor(CapsuleCyanAccent),
+            cursorBrush = SolidColor(AccentCyan),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,

@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,7 +42,6 @@ import io.github.capsulelabz.keecapsule.ui.components.CardGroup
 import io.github.capsulelabz.keecapsule.ui.components.DragHandle
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.SheetHeader
-import io.github.capsulelabz.keecapsule.ui.theme.CapsuleCyanAccent
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /** What the user chose in the create sheet. */
@@ -112,7 +109,7 @@ fun CreateSheet(
                     )
                 } else {
                     listOf(
-                        CreateOption(R.drawable.ic_vault_file, R.string.create_database) {
+                        CreateOption(R.drawable.ic_vault_shield, R.string.create_database) {
                             onAction(CreateAction.NewDatabase, null)
                         },
                         CreateOption(R.drawable.ic_folder, R.string.open_database) {
@@ -125,10 +122,13 @@ fun CreateSheet(
     }
 }
 
-/** The choices as rows on one tinted card, separated by hairlines. */
+/** The choices as rows on one white card, separated by hairlines. */
 @Composable
 private fun OptionsCard(options: List<CreateOption>) {
-    CardGroup(options.map { option -> @Composable { OptionRow(option) } })
+    CardGroup(
+        rows = options.map { option -> @Composable { OptionRow(option) } },
+        containerColor = MaterialTheme.colorScheme.surface
+    )
 }
 
 @Composable
@@ -143,7 +143,7 @@ private fun OptionRow(option: CreateOption) {
         Icon(
             painter = painterResource(option.iconRes),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.width(16.dp))
         Text(
@@ -186,10 +186,6 @@ private fun GroupNameStep(onCreate: (String) -> Unit) {
         onClick = submit,
         enabled = name.isNotBlank(),
         shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = CapsuleCyanAccent,
-            contentColor = Color.White
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .height(52.dp)
@@ -202,7 +198,7 @@ private fun GroupNameStep(onCreate: (String) -> Unit) {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F6F8, widthDp = 380, name = "Vault open")
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 380, name = "Vault open")
 @Composable
 private fun CreateSheetVaultPreview() {
     KeeCapsuleTheme {
@@ -210,7 +206,7 @@ private fun CreateSheetVaultPreview() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F6F8, widthDp = 380, name = "No vault open")
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 380, name = "No vault open")
 @Composable
 private fun CreateSheetHomePreview() {
     KeeCapsuleTheme {

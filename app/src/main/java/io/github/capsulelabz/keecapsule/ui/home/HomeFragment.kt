@@ -8,14 +8,29 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.github.capsulelabz.keecapsule.R
+import io.github.capsulelabz.keecapsule.data.model.RecentVault
 import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences
-import io.github.capsulelabz.keecapsule.databinding.FragmentHomeBinding
 import io.github.capsulelabz.keecapsule.ui.bottombar.CreateAction
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
+import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class HomeFragment : Fragment() {
-    private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
+    // The known databases, shown by [HomeScreen]. Refreshed whenever Home comes back on screen.
+    private var vaults by mutableStateOf<List<RecentVault>>(emptyList())
+    private var refreshJob: Job? = null
 
     private val openFileLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -33,18 +48,27 @@ class HomeFragment : Fragment() {
             }
         }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                KeeCapsuleTheme {
+                    HomeScreen(
+                        vaults = vaults,
+                        onUnlock = { showPasswordDialog(Uri.parse(it.uriString)) },
+                        onRemove = ::confirmRemove,
+                        onOpenFile = ::openExistingDatabase,
+                        onCreateFile = ::createNewDatabase
+                    )
+                }
+            }
+        }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        setupRecentVaultSection()
-
-        binding.openFileButton.setOnClickListener { openExistingDatabase() }
-        binding.createFileButton.setOnClickListener { createNewDatabase() }
+        // Shown at once from the saved list; the check for deleted files follows in onResume.
+        vaults = RecentVaultPreferences.getRecentVaults(requireContext())
 
         // The bottom bar's create sheet asks Home to open the same file pickers.
         parentFragmentManager.setFragmentResultListener(FILE_ACTION_REQUEST_KEY, viewLifecycleOwner) { _, request ->
@@ -54,41 +78,39 @@ class HomeFragment : Fragment() {
                 else -> Unit
             }
         }
-
     }
 
     override fun onResume() {
         super.onResume()
-        setupRecentVaultSection()
+        refreshVaults()
     }
 
-    private fun setupRecentVaultSection() {
-        val recentVaults = RecentVaultPreferences.getRecentVaults(requireContext())
-        binding.containerRecentVaults.removeAllViews()
-
-        if (recentVaults.isNotEmpty()) {
-            binding.cardRecentVault.visibility = View.VISIBLE
-            val inflater = LayoutInflater.from(requireContext())
-
-            for (vault in recentVaults) {
-                val itemBinding =
-                    io.github.capsulelabz.keecapsule.databinding.ItemRecentVaultBinding.inflate(
-                        inflater,
-                        binding.containerRecentVaults,
-                        false
-                    )
-                itemBinding.textRecentName.text = vault.name
-
-                val uri = Uri.parse(vault.uriString)
-                itemBinding.root.setOnClickListener {
-                    showPasswordDialog(uri)
-                }
-
-                binding.containerRecentVaults.addView(itemBinding.root)
-            }
-        } else {
-            binding.cardRecentVault.visibility = View.GONE
+    /** Drops databases whose file is gone. The check queries each file, so it runs off the main thread. */
+    private fun refreshVaults() {
+        val appContext = requireContext().applicationContext
+        // One check at a time, so an older result never lands after a newer one.
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            vaults = withContext(Dispatchers.IO) { RecentVaultPreferences.pruneMissing(appContext) }
         }
+    }
+
+    /** Removing only forgets the database; the file stays on the phone. */
+    private fun confirmRemove(vault: RecentVault) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.remove_database_title)
+            .setMessage(getString(R.string.remove_database_message, vault.name))
+            .setPositiveButton(R.string.remove) { _, _ -> remove(vault) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+            .window
+            ?.applySecureFlag()
+    }
+
+    private fun remove(vault: RecentVault) {
+        val context = requireContext()
+        RecentVaultPreferences.removeRecentVault(context, vault.uriString)
+        vaults = vaults.filterNot { it.uriString == vault.uriString }
     }
 
     private fun takePersistablePermissions(uri: Uri) {
@@ -118,11 +140,6 @@ class HomeFragment : Fragment() {
 
     private fun createNewDatabase() {
         createFileLauncher.launch("Passwords.kdbx")
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 
     companion object {

@@ -7,13 +7,21 @@
        in ui/theme/Theme.kt, to follow the system setting again.
     -->
     <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/capsule_blue_primary</item>
+        <!-- Filled buttons, blue icons, and anything else the XML screens draw in the brand blue. -->
+        <item name="colorPrimary">@color/primary_blue</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/capsule_cyan_light</item>
-        <item name="colorOnPrimaryContainer">@color/capsule_blue_dark</item>
-        <item name="colorSecondary">@color/capsule_cyan_accent</item>
-        <item name="colorTertiary">@color/capsule_dragon_amber</item>
-        <item name="android:statusBarColor">@color/capsule_blue_dark</item>
+        <item name="colorPrimaryContainer">@color/accent_cyan_light</item>
+        <item name="colorOnPrimaryContainer">@color/primary_blue_dark</item>
+        <item name="colorSecondary">@color/accent_cyan</item>
+        <item name="colorTertiary">@color/accent_amber</item>
+        <!-- Names, values and labels. -->
+        <item name="colorOnBackground">@color/text_body</item>
+        <item name="colorOnSurface">@color/text_body</item>
+        <!-- Headings, second lines, placeholders and grey icons. -->
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <!-- Behind every screen. -->
+        <item name="android:windowBackground">@color/screen_background</item>
+        <item name="android:statusBarColor">@color/primary_blue_dark</item>
         <item name="bottomSheetDialogTheme">@style/CustomBottomSheetDialogTheme</item>
     </style>
 
@@ -22,7 +30,7 @@
     </style>
 
     <style name="CustomBottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="backgroundTint">@color/capsule_sheet_background</item>
+        <item name="backgroundTint">@color/sheet_background</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.RoundedTop</item>
     </style>
 
