@@ -48,6 +48,7 @@ internal fun EntryViewContent(
                 text = entry.title,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -69,6 +70,8 @@ internal fun EntryViewContent(
     val passwordLabel = stringResource(R.string.password)
     val websiteLabel = stringResource(R.string.website)
     val notesLabel = stringResource(R.string.notes)
+    // Grey like the Home screen's row icons.
+    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
     // Hidden again for each entry opened.
     var passwordRevealed by rememberSaveable(entry.uuid) { mutableStateOf(false) }
 
@@ -78,7 +81,7 @@ internal fun EntryViewContent(
             DetailField(label = usernameLabel, value = entry.username) {
                 ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_username), {
                     onCopy(usernameLabel, entry.username, false)
-                })
+                }, tint = iconTint)
             }
         }
         if (entry.password.isNotEmpty()) add {
@@ -88,32 +91,47 @@ internal fun EntryViewContent(
                 monospace = passwordRevealed,
                 selectable = false
             ) {
-                PasswordVisibilityToggle(passwordRevealed) { passwordRevealed = !passwordRevealed }
+                PasswordVisibilityToggle(passwordRevealed, tint = iconTint) { passwordRevealed = !passwordRevealed }
                 ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_password), {
                     onCopy(passwordLabel, entry.password, true)
-                })
+                }, tint = iconTint)
             }
         }
         if (entry.url.isNotEmpty()) add {
             DetailField(label = websiteLabel, value = entry.url) {
                 ActionIcon(R.drawable.ic_open_in_new, stringResource(R.string.open_website), {
                     onOpenUrl(entry.url)
-                })
+                }, tint = iconTint)
                 ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_website), {
                     onCopy(websiteLabel, entry.url, false)
-                })
+                }, tint = iconTint)
             }
         }
         if (entry.notes.isNotEmpty()) add {
             DetailField(label = notesLabel, value = entry.notes) {
                 ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_notes), {
                     onCopy(notesLabel, entry.notes, false)
-                })
+                }, tint = iconTint)
             }
         }
     }
 
-    if (fields.isNotEmpty()) CardGroup(fields)
+    if (fields.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.details),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp, bottom = 8.dp)
+        )
+        CardGroup(
+            rows = fields,
+            // White, to stand out from the screen's light grey.
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    }
 }
 
 /**
@@ -145,6 +163,7 @@ private fun DetailField(
                 Text(
                     text = value,
                     style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontFamily = if (monospace) FontFamily.Monospace else null
                 )
             }

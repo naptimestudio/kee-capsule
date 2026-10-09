@@ -131,15 +131,15 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
             .height(64.dp)
             .padding(horizontal = 4.dp)
     ) {
-        IconButton(onClick = onBack, enabled = enabled, colors = blueIconButtonColors()) {
+        IconButton(onClick = onBack, enabled = enabled, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = onEdit, enabled = enabled, colors = blueIconButtonColors()) {
+        IconButton(onClick = onEdit, enabled = enabled, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit))
         }
         Box {
-            IconButton(onClick = { menuOpen = true }, enabled = enabled, colors = blueIconButtonColors()) {
+            IconButton(onClick = { menuOpen = true }, enabled = enabled, colors = greyIconButtonColors()) {
                 Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.more_options))
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -224,6 +224,11 @@ private val previewEntry = KeePassEntry(
 @Composable
 private fun blueIconButtonColors() =
     IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+
+/** Grey icons for the view top bar, like the Home screen's row icons. */
+@Composable
+private fun greyIconButtonColors() =
+    IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 720, name = "View")
 @Composable
