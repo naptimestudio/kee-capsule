@@ -27,7 +27,10 @@ import io.github.capsulelabz.keecapsule.ui.components.ActionIcon
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
 
-/** Edit mode: every field as a labelled flat input. The password one opens the generator. */
+/**
+ * Edit mode: every field as a labelled flat input, white on the screen's light grey like the
+ * cards elsewhere. The password one opens the generator.
+ */
 @Composable
 internal fun EntryEditContent(
     draft: EntryDraft,
@@ -37,6 +40,10 @@ internal fun EntryEditContent(
 ) {
     var passwordRevealed by rememberSaveable { mutableStateOf(false) }
     val titleFocus = remember { FocusRequester() }
+    // White, to stand out from the screen's light grey.
+    val fieldColour = MaterialTheme.colorScheme.surface
+    // Grey like the Home screen's row icons.
+    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
 
     // A new entry starts with its title, so the keyboard opens there straight away.
     if (isNew) LaunchedEffect(Unit) { titleFocus.requestFocus() }
@@ -46,6 +53,7 @@ internal fun EntryEditContent(
             value = draft.title,
             onValueChange = { onDraftChange(draft.copy(title = it)) },
             placeholder = stringResource(R.string.title),
+            containerColor = fieldColour,
             textFieldModifier = Modifier.focusRequester(titleFocus),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -59,6 +67,7 @@ internal fun EntryEditContent(
             value = draft.username,
             onValueChange = { onDraftChange(draft.copy(username = it)) },
             placeholder = stringResource(R.string.username),
+            containerColor = fieldColour,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
         )
     }
@@ -68,12 +77,18 @@ internal fun EntryEditContent(
             value = draft.password,
             onValueChange = { onDraftChange(draft.copy(password = it)) },
             placeholder = stringResource(R.string.password),
+            containerColor = fieldColour,
             visualTransformation = if (passwordRevealed) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
             trailingContent = {
                 Row {
-                    PasswordVisibilityToggle(passwordRevealed) { passwordRevealed = !passwordRevealed }
-                    ActionIcon(R.drawable.ic_edit, stringResource(R.string.edit_password), onGeneratePassword)
+                    PasswordVisibilityToggle(passwordRevealed, tint = iconTint) { passwordRevealed = !passwordRevealed }
+                    ActionIcon(
+                        R.drawable.ic_edit,
+                        stringResource(R.string.edit_password),
+                        onGeneratePassword,
+                        tint = iconTint
+                    )
                 }
             }
         )
@@ -84,6 +99,7 @@ internal fun EntryEditContent(
             value = draft.url,
             onValueChange = { onDraftChange(draft.copy(url = it)) },
             placeholder = "https://",
+            containerColor = fieldColour,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
         )
     }
@@ -93,6 +109,7 @@ internal fun EntryEditContent(
             value = draft.notes,
             onValueChange = { onDraftChange(draft.copy(notes = it)) },
             placeholder = stringResource(R.string.notes),
+            containerColor = fieldColour,
             singleLine = false,
             minLines = 4,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)

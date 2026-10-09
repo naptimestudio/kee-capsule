@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
+import io.github.capsulelabz.keecapsule.ui.components.DialogActions
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**

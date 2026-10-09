@@ -48,6 +48,9 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
     private var entry by mutableStateOf<KeePassEntry?>(null)
     private var isSaving by mutableStateOf(false)
 
+    // True while the "Discard changes?" dialog is up.
+    private var confirmingDiscard by mutableStateOf(false)
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -61,6 +64,15 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                         isSaving = isSaving,
                         actions = this@EntryDetailsFragment
                     )
+                    if (confirmingDiscard) {
+                        DiscardChangesDialog(
+                            onDiscard = {
+                                confirmingDiscard = false
+                                leaveEditing()
+                            },
+                            onKeepEditing = { confirmingDiscard = false }
+                        )
+                    }
                 }
             }
         }
@@ -119,19 +131,11 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
     /** Leaves edit mode, asking first if something was changed. A new entry leaves the screen. */
     override fun onCancelEdit() {
         if (isSaving) return
-        val leave = {
-            if (entry == null) findNavController().popBackStack() else editor.stopEditing()
-        }
-        if (!editor.hasChanges) {
-            leave()
-            return
-        }
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.discard_changes)
-            .setMessage(R.string.discard_changes_message)
-            .setPositiveButton(R.string.discard) { _, _ -> leave() }
-            .setNegativeButton(R.string.keep_editing, null)
-            .showSecure()
+        if (editor.hasChanges) confirmingDiscard = true else leaveEditing()
+    }
+
+    private fun leaveEditing() {
+        if (entry == null) findNavController().popBackStack() else editor.stopEditing()
     }
 
     /** Saves, then shows the saved entry. A new entry is shown too, rather than leaving. */

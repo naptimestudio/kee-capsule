@@ -19,7 +19,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
-import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
+import io.github.capsulelabz.keecapsule.ui.components.LoadingBar
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /** What the entry screen asks its host to do. */
@@ -93,10 +92,7 @@ fun EntryDetailsScreen(
             )
         }
 
-        // Keeps its height either way, so the content does not jump when a save starts.
-        Box(Modifier.height(4.dp).fillMaxWidth()) {
-            if (isSaving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = AccentCyan)
-        }
+        LoadingBar(visible = isSaving)
 
         Column(
             modifier = Modifier
@@ -173,7 +169,7 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
     ) {
         IconButton(
             onClick = onCancel,
-            colors = blueIconButtonColors(),
+            colors = greyIconButtonColors(),
             modifier = Modifier.align(Alignment.CenterStart)
         ) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.cancel))
@@ -182,6 +178,7 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -193,7 +190,7 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             Text(
                 text = stringResource(R.string.save),
                 fontWeight = FontWeight.Bold,
-                color = if (saveEnabled) AccentCyan else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (saveEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -220,12 +217,7 @@ private val previewEntry = KeePassEntry(
     notes = "Recovery codes are in the safe.\nTeam account, shared with design."
 )
 
-/** Blue icons for the top bar, keeping the faded look while disabled. */
-@Composable
-private fun blueIconButtonColors() =
-    IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary)
-
-/** Grey icons for the view top bar, like the Home screen's row icons. */
+/** Grey icons for the top bar, like the Home screen's row icons. */
 @Composable
 private fun greyIconButtonColors() =
     IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)

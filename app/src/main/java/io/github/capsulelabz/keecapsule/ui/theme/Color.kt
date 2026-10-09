@@ -6,13 +6,13 @@ import androidx.compose.ui.graphics.Color
 // the XML screens read, so a value changed here must be changed there too.
 // Theme.kt hands these to the Material roles (primary, onSurface, ...) the screens ask for.
 
-// Brand blue: filled buttons, the bottom bar's + and selected tab, blue icons.
+// Brand blue: filled buttons, the Save label, the bottom bar's + and selected tab, blue icons.
 val PrimaryBlue = Color(0xFF1E468D)
 
 // Darker brand blue: the status bar.
 val PrimaryBlueDark = Color(0xFF17366D)
 
-// Cyan highlights: the text cursor, the Save label and the progress bar.
+// Cyan highlight: the text cursor.
 val AccentCyan = Color(0xFF00B4D8)
 val AccentCyanLight = Color(0xFFE0F2FE)
 val AccentAmber = Color(0xFFF59E0B)

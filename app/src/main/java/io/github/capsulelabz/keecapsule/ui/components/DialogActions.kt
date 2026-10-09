@@ -1,15 +1,13 @@
-package io.github.capsulelabz.keecapsule.ui.home
+package io.github.capsulelabz.keecapsule.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +20,9 @@ import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
- * The bottom of a Home dialog: a progress line, shown while [isBusy], above Cancel and the
- * confirming button. Both buttons are disabled while busy.
+ * The bottom of a dialog: a loading line, shown while [isBusy], above the cancelling and the
+ * confirming button. Both buttons are disabled while busy. [cancelLabel] is "Cancel" unless
+ * another is given.
  */
 @Composable
 internal fun DialogActions(
@@ -31,33 +30,31 @@ internal fun DialogActions(
     confirmEnabled: Boolean,
     isBusy: Boolean,
     onConfirm: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    cancelLabel: String = stringResource(R.string.cancel)
 ) {
-    // The line's room is always kept, so the buttons don't jump when the work starts.
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp)
-            .height(4.dp)
-    ) {
-        if (isBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-    }
+    LoadingBar(visible = isBusy, modifier = Modifier.padding(vertical = 10.dp))
+
+    // The buttons share the width, so a longer label needs the room Material's padding takes.
+    val buttonPadding = PaddingValues(horizontal = 8.dp)
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(
             onClick = onCancel,
             enabled = !isBusy,
             shape = RoundedCornerShape(12.dp),
+            contentPadding = buttonPadding,
             modifier = Modifier
                 .weight(1f)
                 .height(52.dp)
         ) {
-            Text(text = stringResource(R.string.cancel), fontSize = 16.sp)
+            Text(text = cancelLabel, fontSize = 16.sp)
         }
         Button(
             onClick = onConfirm,
             enabled = confirmEnabled && !isBusy,
             shape = RoundedCornerShape(12.dp),
+            contentPadding = buttonPadding,
             modifier = Modifier
                 .weight(1f)
                 .height(52.dp)
