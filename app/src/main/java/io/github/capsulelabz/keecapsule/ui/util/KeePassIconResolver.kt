@@ -50,7 +50,7 @@ fun ImageView.bindNodeIcon(customIcon: ByteArray?, isGroup: Boolean, title: Stri
         }
         else -> {
             setImageResource(KeePassIconResolver.getIconResource(isGroup = true))
-            imageTintList = context.getColorStateList(R.color.primary_blue)
+            imageTintList = context.getColorStateList(R.color.text_secondary)
         }
     }
 }

@@ -67,7 +67,7 @@ fun AppBottomBar(
                 .height(BarHeight)
         ) {
             BarTab(
-                iconRes = if (vaultOpen) R.drawable.ic_grid_view else R.drawable.ic_home,
+                iconRes = if (vaultOpen) R.drawable.ic_vault else R.drawable.ic_home,
                 label = stringResource(if (vaultOpen) R.string.vault else R.string.home),
                 selected = selected == BottomBarTab.Main,
                 onClick = onMainClick,
