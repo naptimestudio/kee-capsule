@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,14 +32,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.util.PasswordGenerator
 import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.ui.components.DragHandle
 import io.github.capsulelabz.keecapsule.ui.components.EqualHeightSwitcher
 import io.github.capsulelabz.keecapsule.ui.components.SheetHeader
-import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 private const val DEFAULT_LENGTH = 20
@@ -159,17 +156,13 @@ fun PasswordSheet(
             onClick = { onUsePassword(activePassword) },
             enabled = activePassword.isNotEmpty(),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = AccentCyan,
-                contentColor = Color.White
-            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
             Text(
                 text = stringResource(R.string.use_password),
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -230,7 +223,7 @@ private fun SegmentButton(
     ) {
         Text(
             text = label,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) {
                 MaterialTheme.colorScheme.onSurface

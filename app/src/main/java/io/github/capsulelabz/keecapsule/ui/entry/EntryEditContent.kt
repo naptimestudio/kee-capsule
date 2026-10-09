@@ -73,7 +73,7 @@ internal fun EntryEditContent(
             trailingContent = {
                 Row {
                     PasswordVisibilityToggle(passwordRevealed) { passwordRevealed = !passwordRevealed }
-                    ActionIcon(R.drawable.ic_refresh, stringResource(R.string.generate_password), onGeneratePassword)
+                    ActionIcon(R.drawable.ic_edit, stringResource(R.string.edit_password), onGeneratePassword)
                 }
             }
         )

@@ -38,15 +38,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.data.util.PasswordStrengthCalculator
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
-import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
-import io.github.capsulelabz.keecapsule.ui.theme.SwitchOffTrack
-import io.github.capsulelabz.keecapsule.ui.theme.SwitchOn
 
 internal const val MIN_LENGTH = 6
 internal const val MAX_LENGTH = 32
@@ -66,6 +62,7 @@ internal fun EditPasswordSection(
             value = password,
             onValueChange = onPasswordChange,
             placeholder = stringResource(R.string.password),
+            containerColor = MaterialTheme.colorScheme.surface,
             // Password keyboards suppress suggestion strips, so what is typed here
             // does not end up in the IME's learned-word dictionary.
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -109,7 +106,7 @@ internal fun GeneratePasswordSection(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = password,
-                fontSize = 17.sp,
+                style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier
                     .weight(1f)
                     .padding(vertical = 4.dp)
@@ -186,6 +183,7 @@ internal fun GeneratePasswordSection(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
+    val activeColor = MaterialTheme.colorScheme.primary
     val inactiveColor = MaterialTheme.colorScheme.outlineVariant
     val fraction = (length - MIN_LENGTH).toFloat() / (MAX_LENGTH - MIN_LENGTH).toFloat()
 
@@ -195,7 +193,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
         valueRange = MIN_LENGTH.toFloat()..MAX_LENGTH.toFloat(),
         colors = SliderDefaults.colors(
             thumbColor = Color.White,
-            activeTrackColor = AccentCyan,
+            activeTrackColor = activeColor,
             inactiveTrackColor = inactiveColor
         ),
         thumb = {
@@ -222,7 +220,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
                     Modifier
                         .fillMaxWidth(fraction)
                         .fillMaxHeight()
-                        .background(AccentCyan, CircleShape)
+                        .background(activeColor, CircleShape)
                 )
             }
         },
@@ -259,11 +257,11 @@ private fun OptionSwitchRow(
                 },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
-                    checkedTrackColor = SwitchOn,
-                    checkedBorderColor = SwitchOn,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    checkedBorderColor = MaterialTheme.colorScheme.primary,
                     // Border matches the track so the off state reads as one soft shape.
-                    uncheckedTrackColor = SwitchOffTrack,
-                    uncheckedBorderColor = SwitchOffTrack
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             )
         }

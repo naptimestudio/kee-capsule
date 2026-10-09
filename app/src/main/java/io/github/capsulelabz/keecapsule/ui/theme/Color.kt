@@ -12,7 +12,7 @@ val PrimaryBlue = Color(0xFF1E468D)
 // Darker brand blue: the status bar.
 val PrimaryBlueDark = Color(0xFF17366D)
 
-// Cyan highlights: the text cursor, the Save label and the password generator's controls.
+// Cyan highlights: the text cursor, the Save label and the progress bar.
 val AccentCyan = Color(0xFF00B4D8)
 val AccentCyanLight = Color(0xFFE0F2FE)
 val AccentAmber = Color(0xFFF59E0B)
@@ -40,7 +40,4 @@ val DividerGrey = Color(0xFFE9EEF3)
 val ScreenBackgroundDark = Color(0xFF0F172A)
 val CardDark = Color(0xFF1E293B)
 
-// The password generator's switches, deliberately identical in light and dark.
 // Strength colours stay in colors.xml, reached through PasswordStrengthLevel.colorResId.
-val SwitchOn = Color(0xFF22C55E)
-val SwitchOffTrack = Color(0xFFE1E4E8)
