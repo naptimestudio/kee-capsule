@@ -24,7 +24,7 @@ internal fun SheetHeader(title: String, onClose: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth()) {
         IconButton(
             onClick = onClose,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            colors = IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon),
             modifier = Modifier.align(Alignment.CenterStart)
         ) {
             Icon(
@@ -37,7 +37,7 @@ internal fun SheetHeader(title: String, onClose: () -> Unit) {
             text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = KeeCapsuleTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.Center)
         )

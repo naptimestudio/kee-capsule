@@ -1,7 +1,6 @@
 package io.github.capsulelabz.keecapsule.ui.components
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -16,7 +15,7 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 @Composable
 internal fun PasswordVisibilityToggle(
     visible: Boolean,
-    tint: Color = MaterialTheme.colorScheme.primary,
+    tint: Color = KeeCapsuleTheme.colors.brand,
     onToggle: () -> Unit
 ) {
     ActionIcon(

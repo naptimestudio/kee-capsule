@@ -22,7 +22,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.capsulelabz.keecapsule.ui.theme.AccentCyan
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
@@ -43,7 +42,7 @@ internal fun FlatTextField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    containerColor: Color = KeeCapsuleTheme.colors.mutedBackground,
     enabled: Boolean = true,
     textFieldModifier: Modifier = Modifier,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -67,9 +66,9 @@ internal fun FlatTextField(
             singleLine = singleLine,
             minLines = minLines,
             textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface
+                color = KeeCapsuleTheme.colors.textPrimary
             ),
-            cursorBrush = SolidColor(AccentCyan),
+            cursorBrush = SolidColor(KeeCapsuleTheme.colors.cursor),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,
@@ -81,7 +80,7 @@ internal fun FlatTextField(
                         Text(
                             text = placeholder,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = KeeCapsuleTheme.colors.textPlaceholder
                         )
                     }
                     innerTextField()

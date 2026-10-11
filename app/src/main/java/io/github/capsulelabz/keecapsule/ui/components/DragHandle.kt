@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +29,7 @@ internal fun DragHandle(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(width = 32.dp, height = 4.dp)
                 .background(
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                    KeeCapsuleTheme.colors.icon.copy(alpha = 0.4f),
                     CircleShape
                 )
         )

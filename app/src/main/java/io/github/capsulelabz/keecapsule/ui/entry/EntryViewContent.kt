@@ -29,6 +29,7 @@ import io.github.capsulelabz.keecapsule.ui.components.ActionIcon
 import io.github.capsulelabz.keecapsule.ui.components.CardGroup
 import io.github.capsulelabz.keecapsule.ui.components.EntryIcon
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /** Shown in place of a hidden password. Always the same length, so it gives nothing away. */
 private const val MASKED_PASSWORD = "••••••••••••"
@@ -48,7 +49,7 @@ internal fun EntryViewContent(
                 text = entry.title,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = KeeCapsuleTheme.colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -56,7 +57,7 @@ internal fun EntryViewContent(
                 Text(
                     text = entry.username,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = KeeCapsuleTheme.colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -71,7 +72,7 @@ internal fun EntryViewContent(
     val websiteLabel = stringResource(R.string.website)
     val notesLabel = stringResource(R.string.notes)
     // Grey like the Home screen's row icons.
-    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+    val iconTint = KeeCapsuleTheme.colors.icon
     // Hidden again for each entry opened.
     var passwordRevealed by rememberSaveable(entry.uuid) { mutableStateOf(false) }
 
@@ -121,7 +122,7 @@ internal fun EntryViewContent(
             text = stringResource(R.string.details),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = KeeCapsuleTheme.colors.textSecondary,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 4.dp, bottom = 8.dp)
@@ -129,7 +130,7 @@ internal fun EntryViewContent(
         CardGroup(
             rows = fields,
             // White, to stand out from the screen's light grey.
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = KeeCapsuleTheme.colors.cardBackground
         )
     }
 }
@@ -156,14 +157,14 @@ private fun DetailField(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = KeeCapsuleTheme.colors.textSecondary
             )
             Spacer(Modifier.height(2.dp))
             val valueText = @Composable {
                 Text(
                     text = value,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = KeeCapsuleTheme.colors.textPrimary,
                     fontFamily = if (monospace) FontFamily.Monospace else null
                 )
             }

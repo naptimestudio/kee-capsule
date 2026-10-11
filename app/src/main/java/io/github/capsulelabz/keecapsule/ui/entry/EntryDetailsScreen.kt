@@ -71,7 +71,7 @@ fun EntryDetailsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(KeeCapsuleTheme.colors.primaryBackground)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
@@ -140,12 +140,12 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                    text = { Text(stringResource(R.string.delete), color = KeeCapsuleTheme.colors.error) },
                     leadingIcon = {
                         Icon(
                             painterResource(R.drawable.ic_delete),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
+                            tint = KeeCapsuleTheme.colors.error
                         )
                     },
                     onClick = {
@@ -178,7 +178,7 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = KeeCapsuleTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -190,7 +190,7 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             Text(
                 text = stringResource(R.string.save),
                 fontWeight = FontWeight.Bold,
-                color = if (saveEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (saveEnabled) KeeCapsuleTheme.colors.brand else KeeCapsuleTheme.colors.textSecondary
             )
         }
     }
@@ -220,7 +220,7 @@ private val previewEntry = KeePassEntry(
 /** Grey icons for the top bar, like the Home screen's row icons. */
 @Composable
 private fun greyIconButtonColors() =
-    IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+    IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 720, name = "View")
 @Composable

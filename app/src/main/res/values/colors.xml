@@ -1,33 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      The app's colours, each named after where it is used. Mirrors ui/theme/Color.kt, which the
-      Compose screens read, so a value changed here must be changed there too.
+      The app's colours, each named after what it paints. Mirrors AppColors in ui/theme/Color.kt,
+      which the Compose screens read and which describes each name in full, so a value changed
+      here must be changed there too.
     -->
 
-    <!-- Brand blue: filled buttons, blue icons. -->
-    <color name="primary_blue">#1E468D</color>
-    <!-- Darker brand blue: the status bar. -->
-    <color name="primary_blue_dark">#17366D</color>
-
-    <!-- Highlights. -->
-    <color name="accent_cyan">#00B4D8</color>
-    <color name="accent_cyan_light">#E0F2FE</color>
-    <color name="accent_amber">#F59E0B</color>
-
-    <!-- Writing: names, values and labels. -->
-    <color name="text_body">#1B2029</color>
-    <!-- Quieter writing: headings, second lines, placeholders, and grey icons. -->
-    <color name="text_secondary">#5A6D91</color>
-
     <!-- Behind every screen. -->
-    <color name="screen_background">#F3F6F9</color>
+    <color name="primary_background">#F3F6F9</color>
     <!-- Behind bottom sheets and dialogs. -->
     <color name="sheet_background">#F3F6F9</color>
-    <!-- The round grey behind a close button. -->
+    <!-- Cards that stand out from the background. -->
+    <color name="card_background">#FFFFFF</color>
+    <!-- Input fields that stand out from the background. -->
+    <color name="field_background">#FFFFFF</color>
+
+    <!-- Names, values and labels. -->
+    <color name="text_primary">#1B2029</color>
+    <!-- Headings, second lines and placeholders. -->
+    <color name="text_secondary">#5A6D91</color>
+    <!-- Icons that are not a call to action. -->
+    <color name="icon">#5A6D91</color>
+
+    <!-- Filled buttons, the loading bar, and anything else drawn in the brand colour. -->
+    <color name="brand">#1E468D</color>
+    <!-- Text and icons on top of the brand colour. -->
+    <color name="on_brand">#FFFFFF</color>
+
+    <!-- XML only: the status bar, and the round grey behind a close button. -->
+    <color name="status_bar">#17366D</color>
     <color name="close_button_background">#E2E8F0</color>
 
-    <color name="white">#FFFFFFFF</color>
+    <!--
+      XML only: Material roles no screen asks for by name, set so that a Material widget
+      reaching for one stays in the palette.
+    -->
+    <color name="material_primary_container">#E0F2FE</color>
+    <color name="material_on_primary_container">#17366D</color>
+    <color name="material_secondary">#00B4D8</color>
+    <color name="material_tertiary">#F59E0B</color>
 
     <!-- Password strength, from weakest to strongest. -->
     <color name="strength_very_weak">#EF4444</color>

@@ -34,6 +34,9 @@ Treat any compiler warning (`w:`) in the build output as something to fix, not t
   `ui/components/` only when a second feature needs it.
 - **Every component in `ui/components/` has a `@Preview`**, private, at the bottom of its file,
   showing the states that matter (one or two previews, not every combination).
+- **Colours by name.** Compose reads `KeeCapsuleTheme.colors.<name>` (`cardBackground`,
+  `textSecondary`, ...; see `AppColors` in `ui/theme/Color.kt`), never a hex value or
+  `MaterialTheme.colorScheme`. XML reads the same names from `res/values/colors.xml`.
 - All user-visible text goes in `res/values/strings.xml`.
 - Match the surrounding code: comment density, naming, and the existing flat style
   (`FlatTextField`, `CardGroup`, `ActionIcon`).

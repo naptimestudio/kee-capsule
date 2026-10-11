@@ -60,7 +60,7 @@ private fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(KeeCapsuleTheme.colors.primaryBackground)
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
     ) {
@@ -74,7 +74,7 @@ private fun SettingsScreen(
             Text(
                 text = stringResource(R.string.settings),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = KeeCapsuleTheme.colors.textPrimary
             )
         }
 
@@ -90,18 +90,18 @@ private fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.version),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = KeeCapsuleTheme.colors.textPrimary,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = versionName,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = KeeCapsuleTheme.colors.textSecondary
                     )
                 }
             },
             // White, to stand out from the screen's light grey.
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = KeeCapsuleTheme.colors.cardBackground
         )
     }
 }
@@ -112,7 +112,7 @@ private fun SectionLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = KeeCapsuleTheme.colors.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 4.dp, bottom = 8.dp)

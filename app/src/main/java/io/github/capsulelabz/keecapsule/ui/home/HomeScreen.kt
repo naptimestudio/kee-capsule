@@ -77,7 +77,7 @@ internal fun HomeScreen(
                 text = stringResource(R.string.databases),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = KeeCapsuleTheme.colors.textSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 4.dp, bottom = 8.dp)
@@ -87,7 +87,7 @@ internal fun HomeScreen(
                     @Composable { DatabaseRow(vault, onUnlock = { onUnlock(vault) }, onRemove = { onRemove(vault) }) }
                 },
                 // White, to stand out from the screen's light grey.
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = KeeCapsuleTheme.colors.cardBackground
             )
         } else {
             // With databases listed, opening or creating another is left to the bottom bar's +.
@@ -139,7 +139,7 @@ private fun DatabaseRow(vault: RecentVault, onUnlock: () -> Unit, onRemove: () -
         Icon(
             painter = painterResource(R.drawable.ic_vault_shield),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = KeeCapsuleTheme.colors.icon,
             modifier = Modifier.size(32.dp)
         )
         Spacer(Modifier.width(16.dp))
@@ -154,14 +154,14 @@ private fun DatabaseRow(vault: RecentVault, onUnlock: () -> Unit, onRemove: () -
             Text(
                 text = stringResource(R.string.tap_to_unlock),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = KeeCapsuleTheme.colors.textSecondary
             )
         }
         ActionIcon(
             iconRes = R.drawable.ic_delete,
             contentDescription = stringResource(R.string.remove_database),
             onClick = onRemove,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = KeeCapsuleTheme.colors.icon
         )
     }
 }

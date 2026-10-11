@@ -1,64 +1,54 @@
 package io.github.capsulelabz.keecapsule.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 
-// Each Material role, with what it colours in this app. Screens ask for a role
-// (MaterialTheme.colorScheme.primary), never for a colour from Color.kt directly.
-private val LightColors = lightColorScheme(
-    // Filled buttons, the bottom bar's + and selected tab, blue icons.
-    primary = PrimaryBlue,
-    // Text and icons on top of the blue.
-    onPrimary = Color.White,
-    primaryContainer = AccentCyanLight,
-    onPrimaryContainer = PrimaryBlueDark,
-    secondary = AccentCyan,
-    onSecondary = Color.White,
-    tertiary = AccentAmber,
-    // Behind every screen.
-    background = ScreenBackground,
-    onBackground = TextBody,
-    // White cards, white input fields and the bottom bar.
-    surface = Color.White,
-    // Names, values and labels.
-    onSurface = TextBody,
-    // Grey cards and input fields, and the segmented toggle's track.
-    surfaceVariant = CardGrey,
-    // Headings, titles, second lines, placeholders and grey icons.
-    onSurfaceVariant = TextSecondary,
-    // Hairlines between rows and above the bottom bar.
-    outlineVariant = DividerGrey
-)
+private val LocalAppColors = staticCompositionLocalOf { LightColors }
 
-private val DarkColors = darkColorScheme(
-    primary = AccentCyan,
-    onPrimary = Color.White,
-    primaryContainer = PrimaryBlueDark,
-    onPrimaryContainer = AccentCyanLight,
-    secondary = AccentCyan,
-    onSecondary = Color.White,
-    tertiary = AccentAmber,
-    background = ScreenBackgroundDark,
-    surface = CardDark,
-    surfaceVariant = Color(0xFF243044),
-    onSurfaceVariant = Color(0xFF94A3B8),
-    outlineVariant = Color(0xFF334155)
+/** Where screens ask for a colour: `KeeCapsuleTheme.colors.cardBackground`. See [AppColors]. */
+object KeeCapsuleTheme {
+    val colors: AppColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAppColors.current
+}
+
+// Material's own components (Button, Switch, DropdownMenu, ...) know nothing of AppColors and
+// colour themselves from Material's roles, so each role they reach for is filled in from the
+// app's colours here. Screens never read these roles; they read KeeCapsuleTheme.colors.
+private fun AppColors.toMaterial(base: ColorScheme): ColorScheme = base.copy(
+    primary = brand,
+    onPrimary = onBrand,
+    background = primaryBackground,
+    onBackground = textPrimary,
+    surface = cardBackground,
+    onSurface = textPrimary,
+    surfaceVariant = mutedBackground,
+    onSurfaceVariant = textSecondary,
+    outlineVariant = divider,
+    error = error
 )
 
 @Composable
 fun KeeCapsuleTheme(
     // TODO: dark mode is disabled until the dark palette is tuned. Restore the default to
     //  isSystemInDarkTheme() (and the theme parent in res/values/themes.xml) to re-enable.
-    //  DarkColors below is kept as the starting point for that work.
+    //  DarkColors in Color.kt is kept as the starting point for that work.
     darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = Typography,
-        content = content
-    )
+    val colors = if (darkTheme) DarkColors else LightColors
+    CompositionLocalProvider(LocalAppColors provides colors) {
+        MaterialTheme(
+            colorScheme = colors.toMaterial(if (darkTheme) darkColorScheme() else lightColorScheme()),
+            typography = Typography,
+            content = content
+        )
+    }
 }

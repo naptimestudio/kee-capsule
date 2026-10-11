@@ -19,6 +19,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.components.DialogActions
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
  * Asks before throwing away an edit, on the same rounded card as the Home dialogs. Dismissing
@@ -39,20 +40,20 @@ internal fun DiscardChangesDialog(onDiscard: () -> Unit, onKeepEditing: () -> Un
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(24.dp))
+                .background(KeeCapsuleTheme.colors.sheetBackground, RoundedCornerShape(24.dp))
                 .padding(24.dp)
         ) {
             Text(
                 text = stringResource(R.string.discard_changes),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = KeeCapsuleTheme.colors.textSecondary
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.discard_changes_message),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = KeeCapsuleTheme.colors.textPrimary
             )
 
             DialogActions(

@@ -177,7 +177,7 @@ private fun SegmentedModeToggle(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+            .background(KeeCapsuleTheme.colors.mutedBackground, RoundedCornerShape(24.dp))
             .padding(4.dp)
     ) {
         SegmentButton(
@@ -209,12 +209,12 @@ private fun SegmentButton(
             .height(44.dp)
             .clip(shape)
             .background(
-                if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
+                if (selected) KeeCapsuleTheme.colors.cardBackground else Color.Transparent,
                 shape
             )
             .then(
                 if (selected) {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                    Modifier.border(1.dp, KeeCapsuleTheme.colors.divider, shape)
                 } else {
                     Modifier
                 }
@@ -226,9 +226,9 @@ private fun SegmentButton(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) {
-                MaterialTheme.colorScheme.onSurface
+                KeeCapsuleTheme.colors.textPrimary
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                KeeCapsuleTheme.colors.textSecondary
             }
         )
     }

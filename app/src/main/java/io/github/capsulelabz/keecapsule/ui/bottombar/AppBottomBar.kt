@@ -15,7 +15,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,11 +53,11 @@ fun AppBottomBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(KeeCapsuleTheme.colors.bottomBarBackground)
             // Background runs under the gesture handle; the icons sit above it.
             .navigationBarsPadding()
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -97,13 +95,13 @@ private fun AddButton(enabled: Boolean, open: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f))
+            .background(KeeCapsuleTheme.colors.brand.copy(alpha = if (enabled) 1f else 0.4f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_add),
             contentDescription = stringResource(if (open) R.string.close else R.string.add),
-            tint = Color.White,
+            tint = KeeCapsuleTheme.colors.onBrand,
             modifier = Modifier
                 .size(26.dp)
                 .rotate(rotation)
@@ -136,9 +134,9 @@ private fun BarTab(
             painter = painterResource(iconRes),
             contentDescription = label,
             tint = if (selected) {
-                MaterialTheme.colorScheme.primary
+                KeeCapsuleTheme.colors.brand
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                KeeCapsuleTheme.colors.icon
             },
             modifier = Modifier.size(26.dp)
         )

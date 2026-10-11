@@ -26,6 +26,7 @@ import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.components.ActionIcon
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
  * Edit mode: every field as a labelled flat input, white on the screen's light grey like the
@@ -41,9 +42,9 @@ internal fun EntryEditContent(
     var passwordRevealed by rememberSaveable { mutableStateOf(false) }
     val titleFocus = remember { FocusRequester() }
     // White, to stand out from the screen's light grey.
-    val fieldColour = MaterialTheme.colorScheme.surface
+    val fieldColour = KeeCapsuleTheme.colors.fieldBackground
     // Grey like the Home screen's row icons.
-    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+    val iconTint = KeeCapsuleTheme.colors.icon
 
     // A new entry starts with its title, so the keyboard opens there straight away.
     if (isNew) LaunchedEffect(Unit) { titleFocus.requestFocus() }
@@ -123,7 +124,7 @@ private fun LabeledField(label: String, field: @Composable () -> Unit) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = KeeCapsuleTheme.colors.textSecondary,
         modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp)
     )
     field()

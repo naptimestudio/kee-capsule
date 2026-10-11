@@ -1,43 +1,114 @@
 package io.github.capsulelabz.keecapsule.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// The app's colours, each named after where it is used. Mirrors res/values/colors.xml, which
-// the XML screens read, so a value changed here must be changed there too.
-// Theme.kt hands these to the Material roles (primary, onSurface, ...) the screens ask for.
+/**
+ * The app's colours, each named after what it paints. Screens read them through
+ * `KeeCapsuleTheme.colors` (for example `KeeCapsuleTheme.colors.cardBackground`), never as a hex
+ * value and never through Material's own names (`surface`, `onSurfaceVariant`, ...).
+ *
+ * To try a new combination, change a value in [LightColors]. To add a colour, add it here and
+ * give it a value in both [LightColors] and [DarkColors].
+ *
+ * The XML screens read the same names, in snake_case, from res/values/colors.xml, so a value
+ * changed here must be changed there too.
+ */
+@Immutable
+data class AppColors(
+    // Backgrounds, from the back of the screen to the front.
 
-// Brand blue: filled buttons, the Save label, the bottom bar's + and selected tab, blue icons.
-val PrimaryBlue = Color(0xFF1E468D)
+    /** Behind every screen. */
+    val primaryBackground: Color,
+    /** Behind bottom sheets, dialogs and the create drawer. */
+    val sheetBackground: Color,
+    /** Cards that stand out from the background, and the selected half of a segmented toggle. */
+    val cardBackground: Color,
+    /** Input fields that stand out from the background. */
+    val fieldBackground: Color,
+    /** The bottom bar. */
+    val bottomBarBackground: Color,
+    /**
+     * The quieter fill: cards and fields that should not stand out, a segmented toggle's track,
+     * a switch that is off, and the disc behind a custom icon.
+     */
+    val mutedBackground: Color,
 
-// Darker brand blue: the status bar.
-val PrimaryBlueDark = Color(0xFF17366D)
+    // Writing.
 
-// Cyan highlight: the text cursor.
-val AccentCyan = Color(0xFF00B4D8)
-val AccentCyanLight = Color(0xFFE0F2FE)
-val AccentAmber = Color(0xFFF59E0B)
+    /** Names, values and labels. */
+    val textPrimary: Color,
+    /** Headings such as "Databases", dialog and sheet titles, and second lines such as "Tap to unlock". */
+    val textSecondary: Color,
+    /** The hint inside an empty input field. */
+    val textPlaceholder: Color,
 
-// Writing: names, values and labels.
-val TextBody = Color(0xFF1B2029)
+    // Icons and lines.
 
-// Quieter writing: headings such as "Databases", dialog and sheet titles, second lines such as
-// "Tap to unlock", placeholders, and grey icons.
-val TextSecondary = Color(0xFF5A6D91)
+    /** Icons that are not a call to action: back, edit, chevrons, the unselected tab. */
+    val icon: Color,
+    /** Hairlines between rows and above the bottom bar, and the empty part of a slider. */
+    val divider: Color,
 
-// Behind every screen.
-val ScreenBackground = Color(0xFFF3F6F9)
+    // The brand colour and what sits on it.
 
-// Behind bottom sheets and dialogs.
-val SheetBackground = Color(0xFFF3F6F9)
+    /**
+     * Filled buttons, the bottom bar's + and selected tab, the Save label,
+     * icons that are a call to action, and anything switched on or filled in (switch, slider,
+     * loading bar).
+     */
+    val brand: Color,
+    /** Text, icons and knobs on top of [brand]. */
+    val onBrand: Color,
 
-// Grey cards and input fields.
-val CardGrey = Color(0xFFD2D6D9)
+    // Single-purpose colours.
 
-// Hairlines between rows and above the bottom bar.
-val DividerGrey = Color(0xFFE9EEF3)
+    /** The text cursor. */
+    val cursor: Color,
+    /** Destructive actions such as Delete, and validation messages. */
+    val error: Color,
+    /** Dims the screen behind the create drawer. */
+    val scrim: Color
+)
 
-// Dark mode, disabled for now (see Theme.kt).
-val ScreenBackgroundDark = Color(0xFF0F172A)
-val CardDark = Color(0xFF1E293B)
+val LightColors = AppColors(
+    primaryBackground = Color(0xFFF3F6F9),
+    sheetBackground = Color(0xFFF3F6F9),
+    cardBackground = Color(0xFFFFFFFF),
+    fieldBackground = Color(0xFFFFFFFF),
+    bottomBarBackground = Color(0xFFFFFFFF),
+    mutedBackground = Color(0xFFD2D6D9),
+    textPrimary = Color(0xFF1B2029),
+    textSecondary = Color(0xFF5A6D91),
+    textPlaceholder = Color(0xFF5A6D91),
+    icon = Color(0xFF5A6D91),
+    divider = Color(0xFFE9EEF3),
+    brand = Color(0xFF1E468D),
+    onBrand = Color(0xFFFFFFFF),
+    cursor = Color(0xFF00B4D8),
+    error = Color(0xFFB3261E),
+    scrim = Color(0x52000000)
+)
+
+// Dark mode is disabled for now (see Theme.kt). These are the untuned values the old dark
+// scheme had, kept as the starting point for that work.
+val DarkColors = AppColors(
+    primaryBackground = Color(0xFF0F172A),
+    sheetBackground = Color(0xFF0F172A),
+    cardBackground = Color(0xFF1E293B),
+    fieldBackground = Color(0xFF1E293B),
+    bottomBarBackground = Color(0xFF1E293B),
+    mutedBackground = Color(0xFF243044),
+    textPrimary = Color(0xFFE6E0E9),
+    textSecondary = Color(0xFF94A3B8),
+    textPlaceholder = Color(0xFF94A3B8),
+    icon = Color(0xFF94A3B8),
+    divider = Color(0xFF334155),
+    brand = Color(0xFF00B4D8),
+    onBrand = Color(0xFFFFFFFF),
+    cursor = Color(0xFF00B4D8),
+    error = Color(0xFFF2B8B5),
+    scrim = Color(0x52000000)
+)
 
 // Strength colours stay in colors.xml, reached through PasswordStrengthLevel.colorResId.

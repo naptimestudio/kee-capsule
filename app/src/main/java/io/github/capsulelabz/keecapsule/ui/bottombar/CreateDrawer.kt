@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.capsulelabz.keecapsule.ui.theme.SheetBackground
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -74,7 +72,7 @@ fun CreateDrawer(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.32f))
+                    .background(KeeCapsuleTheme.colors.scrim)
                     .clickable(interactionSource = null, indication = null, onClick = onClose)
             )
         }
@@ -99,8 +97,8 @@ fun CreateDrawer(
             }
 
             Surface(
-                color = SheetBackground,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                color = KeeCapsuleTheme.colors.sheetBackground,
+                contentColor = KeeCapsuleTheme.colors.textPrimary,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                 shadowElevation = 8.dp,
                 modifier = Modifier

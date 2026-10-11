@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,9 +26,9 @@ internal fun LoadingBar(visible: Boolean, modifier: Modifier = Modifier) {
         if (visible) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.primary,
+                color = KeeCapsuleTheme.colors.brand,
                 // Material's default track is a lilac that reads as pink.
-                trackColor = MaterialTheme.colorScheme.surface
+                trackColor = KeeCapsuleTheme.colors.cardBackground
             )
         }
     }

@@ -88,7 +88,7 @@ fun CreateSheet(
             Text(
                 text = stringResource(R.string.create_location, location),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = KeeCapsuleTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -127,7 +127,7 @@ fun CreateSheet(
 private fun OptionsCard(options: List<CreateOption>) {
     CardGroup(
         rows = options.map { option -> @Composable { OptionRow(option) } },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = KeeCapsuleTheme.colors.cardBackground
     )
 }
 
@@ -143,7 +143,7 @@ private fun OptionRow(option: CreateOption) {
         Icon(
             painter = painterResource(option.iconRes),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = KeeCapsuleTheme.colors.icon
         )
         Spacer(Modifier.width(16.dp))
         Text(
@@ -154,7 +154,7 @@ private fun OptionRow(option: CreateOption) {
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = KeeCapsuleTheme.colors.icon
         )
     }
 }

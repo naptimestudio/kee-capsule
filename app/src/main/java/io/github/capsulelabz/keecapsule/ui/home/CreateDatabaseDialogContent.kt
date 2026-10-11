@@ -93,7 +93,7 @@ internal fun CreateDatabaseDialogContent(
             text = stringResource(R.string.create_database),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = KeeCapsuleTheme.colors.textSecondary
         )
         Spacer(Modifier.height(20.dp))
 
@@ -102,7 +102,7 @@ internal fun CreateDatabaseDialogContent(
             value = name,
             onValueChange = { name = it },
             placeholder = stringResource(R.string.database_name),
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = KeeCapsuleTheme.colors.fieldBackground,
             enabled = !isCreating,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
@@ -133,7 +133,7 @@ internal fun CreateDatabaseDialogContent(
             text = stringResource(R.string.advanced_settings),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = KeeCapsuleTheme.colors.textSecondary,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
         )
         NumberSetting(R.string.memory_mb, memory, onValueChange = { memory = it }, enabled = !isCreating)
@@ -146,7 +146,7 @@ internal fun CreateDatabaseDialogContent(
         Text(
             text = stringResource(R.string.kdf_warning),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = KeeCapsuleTheme.colors.textSecondary,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         TextButton(
@@ -156,7 +156,7 @@ internal fun CreateDatabaseDialogContent(
                 parallelism = DEFAULT_PARALLELISM.toString()
             },
             enabled = !isCreating,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+            colors = ButtonDefaults.textButtonColors(contentColor = KeeCapsuleTheme.colors.textSecondary)
         ) {
             Text(text = stringResource(R.string.reset_defaults))
         }
@@ -165,7 +165,7 @@ internal fun CreateDatabaseDialogContent(
             Text(
                 text = stringResource(it),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = KeeCapsuleTheme.colors.error,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
@@ -186,7 +186,7 @@ private fun FieldLabel(@StringRes labelRes: Int) {
         text = stringResource(labelRes),
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = KeeCapsuleTheme.colors.textSecondary,
         modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
     )
 }
@@ -203,7 +203,7 @@ private fun NumberSetting(
         Text(
             text = stringResource(labelRes),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = KeeCapsuleTheme.colors.textPrimary,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 4.dp, end = 12.dp)
@@ -212,7 +212,7 @@ private fun NumberSetting(
             value = value,
             onValueChange = { typed -> if (typed.all(Char::isDigit)) onValueChange(typed) },
             placeholder = "",
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = KeeCapsuleTheme.colors.fieldBackground,
             enabled = enabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             modifier = Modifier.width(96.dp)

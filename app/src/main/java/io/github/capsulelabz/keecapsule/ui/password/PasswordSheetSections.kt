@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +42,7 @@ import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.data.util.PasswordStrengthCalculator
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
+import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 internal const val MIN_LENGTH = 6
 internal const val MAX_LENGTH = 32
@@ -62,7 +62,7 @@ internal fun EditPasswordSection(
             value = password,
             onValueChange = onPasswordChange,
             placeholder = stringResource(R.string.password),
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = KeeCapsuleTheme.colors.fieldBackground,
             // Password keyboards suppress suggestion strips, so what is typed here
             // does not end up in the IME's learned-word dictionary.
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -115,7 +115,7 @@ internal fun GeneratePasswordSection(
                 Icon(
                     painter = painterResource(R.drawable.ic_refresh),
                     contentDescription = stringResource(R.string.reload_password),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = KeeCapsuleTheme.colors.brand
                 )
             }
         }
@@ -171,7 +171,7 @@ internal fun GeneratePasswordSection(
             onCheckedChange = { onConfigChange(config.copy(includeSymbols = it)) },
             canUncheck = canUncheck
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
     }
 }
 
@@ -183,8 +183,8 @@ internal fun GeneratePasswordSection(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
-    val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveColor = MaterialTheme.colorScheme.outlineVariant
+    val activeColor = KeeCapsuleTheme.colors.brand
+    val inactiveColor = KeeCapsuleTheme.colors.divider
     val fraction = (length - MIN_LENGTH).toFloat() / (MAX_LENGTH - MIN_LENGTH).toFloat()
 
     Slider(
@@ -192,7 +192,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
         onValueChange = { onLengthChange(it.toInt()) },
         valueRange = MIN_LENGTH.toFloat()..MAX_LENGTH.toFloat(),
         colors = SliderDefaults.colors(
-            thumbColor = Color.White,
+            thumbColor = KeeCapsuleTheme.colors.onBrand,
             activeTrackColor = activeColor,
             inactiveTrackColor = inactiveColor
         ),
@@ -201,7 +201,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
                 modifier = Modifier
                     .size(20.dp)
                     .shadow(2.dp, CircleShape)
-                    .background(Color.White, CircleShape)
+                    .background(KeeCapsuleTheme.colors.onBrand, CircleShape)
                     .border(1.dp, inactiveColor, CircleShape)
             )
         },
@@ -236,7 +236,7 @@ private fun OptionSwitchRow(
     canUncheck: Boolean
 ) {
     Column {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -256,12 +256,12 @@ private fun OptionSwitchRow(
                     if (wantsChecked || canUncheck) onCheckedChange(wantsChecked)
                 },
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                    checkedThumbColor = KeeCapsuleTheme.colors.onBrand,
+                    checkedTrackColor = KeeCapsuleTheme.colors.brand,
+                    checkedBorderColor = KeeCapsuleTheme.colors.brand,
                     // Border matches the track so the off state reads as one soft shape.
-                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    uncheckedBorderColor = MaterialTheme.colorScheme.surfaceVariant
+                    uncheckedTrackColor = KeeCapsuleTheme.colors.mutedBackground,
+                    uncheckedBorderColor = KeeCapsuleTheme.colors.mutedBackground
                 )
             )
         }

@@ -50,7 +50,7 @@ internal fun UnlockDialogContent(
             text = stringResource(R.string.master_password),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = KeeCapsuleTheme.colors.textPrimary,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
         )
 

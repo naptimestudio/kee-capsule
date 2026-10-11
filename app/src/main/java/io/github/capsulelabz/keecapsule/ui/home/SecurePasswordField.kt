@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -108,8 +107,8 @@ internal fun SecurePasswordField(
     imeAction: ImeAction = ImeAction.Done,
     onImeAction: (() -> Unit)? = null
 ) {
-    val textColour = MaterialTheme.colorScheme.onSurface.toArgb()
-    val hintColour = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+    val textColour = KeeCapsuleTheme.colors.textPrimary.toArgb()
+    val hintColour = KeeCapsuleTheme.colors.textPlaceholder.toArgb()
     val verticalPadding = with(LocalDensity.current) { 18.dp.roundToPx() }
 
     var visible by remember { mutableStateOf(false) }
@@ -119,7 +118,7 @@ internal fun SecurePasswordField(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+            .background(KeeCapsuleTheme.colors.fieldBackground, RoundedCornerShape(12.dp))
             .padding(start = 16.dp, end = 4.dp)
     ) {
         AndroidView(
@@ -160,7 +159,7 @@ internal fun SecurePasswordField(
         PasswordVisibilityToggle(
             visible = visible,
             onToggle = { visible = !visible },
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = KeeCapsuleTheme.colors.icon
         )
     }
 }
