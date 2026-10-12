@@ -3,21 +3,13 @@ package io.github.capsulelabz.keecapsule.ui.util
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
-import android.widget.ImageView
-import io.github.capsulelabz.keecapsule.R
 import java.util.Arrays
 
 /**
- * Maps KeePass standard icons to local Android resources and caches custom icons.
+ * Decodes an entry's or group's custom icon and caches the result.
  */
 object KeePassIconResolver {
     private val iconCache = LruCache<Int, Bitmap>(50)
-
-    fun getIconResource(isGroup: Boolean): Int = if (isGroup) {
-        R.drawable.ic_folder
-    } else {
-        R.drawable.ic_password
-    }
 
     fun getCustomBitmap(data: ByteArray?): Bitmap? {
         if (data == null || data.isEmpty()) return null
@@ -30,27 +22,5 @@ object KeePassIconResolver {
             }
         }
         return bitmap
-    }
-}
-
-/**
- * Shows a list row's icon: the custom icon from the file when there is one, otherwise a
- * [LetterAvatar] for an entry, or the grey folder for a group.
- */
-fun ImageView.bindNodeIcon(customIcon: ByteArray?, isGroup: Boolean, title: String) {
-    val bitmap = KeePassIconResolver.getCustomBitmap(customIcon)
-    when {
-        bitmap != null -> {
-            setImageBitmap(bitmap)
-            imageTintList = null
-        }
-        !isGroup -> {
-            setImageDrawable(LetterAvatarDrawable(title))
-            imageTintList = null
-        }
-        else -> {
-            setImageResource(KeePassIconResolver.getIconResource(isGroup = true))
-            imageTintList = context.getColorStateList(R.color.icon)
-        }
     }
 }

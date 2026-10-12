@@ -7,7 +7,7 @@
        in ui/theme/Theme.kt, to follow the system setting again.
     -->
     <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Filled buttons, blue icons, and anything else the XML screens draw in the brand blue. -->
+        <!-- Filled buttons, blue icons, and anything else a system-style dialog draws in the brand blue. -->
         <item name="colorPrimary">@color/brand</item>
         <item name="colorOnPrimary">@color/on_brand</item>
         <item name="colorPrimaryContainer">@color/material_primary_container</item>

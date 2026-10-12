@@ -60,6 +60,14 @@ class VaultViewModel : ViewModel() {
     val searchResults: LiveData<List<SearchResultItem>?> get() = _searchResults
     private var searchJob: Job? = null
 
+    private val _searchQuery = MutableLiveData("")
+
+    /**
+     * The search field's text. Kept here, beside the results it produced, so the two come back
+     * together when the vault screen is left and returned to.
+     */
+    val searchQuery: LiveData<String> get() = _searchQuery
+
     /**
      * Toolbar title for [group]. At the root this is the database name from the file's
      * metadata, because some apps (KeePassXC, for one) name the root group literally "Root".
@@ -76,6 +84,7 @@ class VaultViewModel : ViewModel() {
      * overwrite newer ones.
      */
     fun search(query: String) {
+        _searchQuery.value = query
         searchJob?.cancel()
         val currentSession = session
         if (currentSession == null || query.isBlank()) {
@@ -105,6 +114,7 @@ class VaultViewModel : ViewModel() {
     }
 
     fun clearSearch() {
+        _searchQuery.value = ""
         searchJob?.cancel()
         _searchResults.value = null
     }

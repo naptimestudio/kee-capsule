@@ -42,7 +42,6 @@ configure<ApplicationExtension> {
         compose = true
         // BuildConfig.VERSION_NAME, shown on the Settings screen.
         buildConfig = true
-        viewBinding = true
     }
 
     packaging {
@@ -77,7 +76,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
     testImplementation(libs.junit)

@@ -28,7 +28,6 @@
     <string name="iterations">Transform Rounds (Iterations)</string>
     <string name="kdf_warning">Higher memory and iteration values increase protection against brute-force cracking, but will increase database opening time on mobile devices.</string>
     <string name="lock_vault">Lock Vault</string>
-    <string name="logo">Logo</string>
     <string name="master_password">Master Password</string>
     <string name="memory_mb">Memory (MiB)</string>
     <string name="new_entry">New Entry</string>
@@ -80,6 +79,7 @@
     <string name="cannot_open_link">No app can open this link</string>
     
     <!-- Password Generator / Editor -->
+    <string name="clear_search">Clear search</string>
     <string name="close">Close</string>
     <string name="edit_password">Edit Password</string>
     <string name="generate_password">Generate Password</string>

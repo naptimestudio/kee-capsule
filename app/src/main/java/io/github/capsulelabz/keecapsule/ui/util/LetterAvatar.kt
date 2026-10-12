@@ -1,12 +1,5 @@
 package io.github.capsulelabz.keecapsule.ui.util
 
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.ColorFilter
-import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 
 /**
@@ -35,47 +28,4 @@ object LetterAvatar {
     @ColorInt
     fun colorFor(title: String): Int =
         palette[Math.floorMod(title.trim().lowercase().hashCode(), palette.size)]
-}
-
-/** [LetterAvatar] as a Drawable, for the XML list rows. */
-class LetterAvatarDrawable(title: String) : Drawable() {
-    private val letter = LetterAvatar.letterFor(title)
-
-    private val circlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = LetterAvatar.colorFor(title)
-    }
-
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-        typeface = Typeface.DEFAULT_BOLD
-        textAlign = Paint.Align.CENTER
-    }
-
-    override fun draw(canvas: Canvas) {
-        val bounds = bounds
-        val radius = minOf(bounds.width(), bounds.height()) / 2f
-        val cx = bounds.exactCenterX()
-        val cy = bounds.exactCenterY()
-        canvas.drawCircle(cx, cy, radius, circlePaint)
-
-        textPaint.textSize = radius * 0.9f
-        // Centre the letter on its visual middle rather than its baseline.
-        val baseline = cy - (textPaint.ascent() + textPaint.descent()) / 2f
-        canvas.drawText(letter, cx, baseline, textPaint)
-    }
-
-    override fun setAlpha(alpha: Int) {
-        circlePaint.alpha = alpha
-        textPaint.alpha = alpha
-        invalidateSelf()
-    }
-
-    override fun setColorFilter(colorFilter: ColorFilter?) {
-        circlePaint.colorFilter = colorFilter
-        textPaint.colorFilter = colorFilter
-        invalidateSelf()
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

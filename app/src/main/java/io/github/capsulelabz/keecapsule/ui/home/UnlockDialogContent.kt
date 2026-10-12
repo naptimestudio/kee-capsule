@@ -5,21 +5,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.components.DialogActions
+import io.github.capsulelabz.keecapsule.ui.components.DialogTitle
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
- * The content of the unlock dialog: the master password field with its label above and the
+ * The content of the unlock dialog: the master password field with the title above and the
  * Cancel and Unlock buttons below. While [isUnlocking] everything is disabled and a progress
  * line shows under the field.
  *
@@ -46,13 +44,8 @@ internal fun UnlockDialogContent(
             .fillMaxWidth()
             .padding(24.dp)
     ) {
-        Text(
-            text = stringResource(R.string.master_password),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = KeeCapsuleTheme.colors.textPrimary,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-        )
+        DialogTitle(stringResource(R.string.master_password))
+        Spacer(Modifier.height(8.dp))
 
         SecurePasswordField(
             state = password,

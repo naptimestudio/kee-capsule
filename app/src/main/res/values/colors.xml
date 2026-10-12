@@ -1,28 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      The app's colours, each named after what it paints. Mirrors AppColors in ui/theme/Color.kt,
-      which the Compose screens read and which describes each name in full, so a value changed
-      here must be changed there too.
+      The colours the XML theme needs (window background, status bar, and the system-style
+      dialogs), under the same names as AppColors in ui/theme/Color.kt, which the screens read
+      and which describes each name in full. A value changed here must be changed there too.
     -->
 
     <!-- Behind every screen. -->
     <color name="primary_background">#F3F6F9</color>
     <!-- Behind bottom sheets and dialogs. -->
     <color name="sheet_background">#F3F6F9</color>
-    <!-- Cards that stand out from the background. -->
-    <color name="card_background">#FFFFFF</color>
-    <!-- Input fields that stand out from the background. -->
-    <color name="field_background">#FFFFFF</color>
 
     <!-- Names, values and labels. -->
     <color name="text_primary">#1B2029</color>
     <!-- Headings, second lines and placeholders. -->
     <color name="text_secondary">#5A6D91</color>
-    <!-- Icons that are not a call to action. -->
-    <color name="icon">#5A6D91</color>
 
-    <!-- Filled buttons, the loading bar, and anything else drawn in the brand colour. -->
+    <!-- Filled buttons and anything else drawn in the brand colour. -->
     <color name="brand">#1E468D</color>
     <!-- Text and icons on top of the brand colour. -->
     <color name="on_brand">#FFFFFF</color>

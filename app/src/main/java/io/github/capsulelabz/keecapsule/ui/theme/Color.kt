@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.Color
  * To try a new combination, change a value in [LightColors]. To add a colour, add it here and
  * give it a value in both [LightColors] and [DarkColors].
  *
- * The XML screens read the same names, in snake_case, from res/values/colors.xml, so a value
- * changed here must be changed there too.
+ * The XML theme (window background, status bar, system-style dialogs) reads the names it needs,
+ * in snake_case, from res/values/colors.xml, so a value changed here must be changed there too.
  */
 @Immutable
 data class AppColors(

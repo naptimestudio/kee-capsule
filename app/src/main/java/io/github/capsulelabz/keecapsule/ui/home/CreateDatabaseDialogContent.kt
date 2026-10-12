@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.components.DialogActions
+import io.github.capsulelabz.keecapsule.ui.components.DialogTitle
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
@@ -89,12 +90,7 @@ internal fun CreateDatabaseDialogContent(
             .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
-        Text(
-            text = stringResource(R.string.create_database),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = KeeCapsuleTheme.colors.textSecondary
-        )
+        DialogTitle(stringResource(R.string.create_database))
         Spacer(Modifier.height(20.dp))
 
         FieldLabel(R.string.database_name)

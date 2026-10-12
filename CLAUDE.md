@@ -2,7 +2,7 @@
 
 Android app for opening and editing KeePass (KDBX) password databases. Kotlin, single activity,
 Navigation Component, kotpass for the file format. New UI is Jetpack Compose, hosted in fragments
-through `ComposeView`; older screens are XML with ViewBinding.
+through `ComposeView`. The only XML layout left is the activity's.
 
 ## Build and test
 
