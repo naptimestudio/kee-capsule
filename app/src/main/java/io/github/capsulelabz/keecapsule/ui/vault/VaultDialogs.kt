@@ -2,8 +2,6 @@ package io.github.capsulelabz.keecapsule.ui.vault
 
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,30 +21,6 @@ import io.github.capsulelabz.keecapsule.ui.components.DialogActions
 import io.github.capsulelabz.keecapsule.ui.components.DialogCard
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
-
-/** Asks before deleting an entry or a group. Dismissing it any other way keeps the item. */
-@Composable
-internal fun ConfirmDeleteDialog(
-    title: String,
-    message: String,
-    onDelete: () -> Unit,
-    onCancel: () -> Unit
-) {
-    DialogCard(title = title, onDismiss = onCancel) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = KeeCapsuleTheme.colors.textPrimary
-        )
-        DialogActions(
-            confirmLabel = stringResource(R.string.delete),
-            confirmEnabled = true,
-            isBusy = false,
-            onConfirm = onDelete,
-            onCancel = onCancel
-        )
-    }
-}
 
 /** Renames the open group, or the database at the root. Starts with [currentName] filled in. */
 @Composable

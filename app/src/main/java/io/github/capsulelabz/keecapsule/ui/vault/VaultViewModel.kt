@@ -32,6 +32,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * How Home's unlock or create is going. It lives in [VaultViewModel] rather than in Home, so it
+ * carries on through a rotation and still reaches the Home screen that replaces the old one.
+ */
+sealed interface VaultOpening {
+    data object Idle : VaultOpening
+    data object Working : VaultOpening
+    data object Opened : VaultOpening
+    data class Failed(val message: String) : VaultOpening
+}
+
 class VaultViewModel : ViewModel() {
     private var session: VaultSession? = null
     private val navigationHistory = mutableListOf<String>() // Stack of Group UUIDs
@@ -47,6 +58,11 @@ class VaultViewModel : ViewModel() {
 
     private val _isSaving = MutableLiveData(false)
     val isSaving: LiveData<Boolean> get() = _isSaving
+
+    private val _opening = MutableLiveData<VaultOpening>(VaultOpening.Idle)
+
+    /** Home's unlock or create, from the start until Home has acted on how it ended. */
+    val opening: LiveData<VaultOpening> get() = _opening
 
     private val _statusMessage = MutableLiveData<String?>()
     val statusMessage: LiveData<String?> get() = _statusMessage
@@ -158,9 +174,11 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * Unlocks the KDBX database, initializes the session, and prepares UI models.
+     * Unlocks the KDBX database, initializes the session, and prepares UI models. How it goes is
+     * reported through [opening].
      */
-    fun unlock(context: Context, uri: Uri, passwordBytes: ByteArray, onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun unlock(context: Context, uri: Uri, passwordBytes: ByteArray) {
+        _opening.value = VaultOpening.Working
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val repository = KdbxRepository(context)
@@ -187,18 +205,24 @@ class VaultViewModel : ViewModel() {
                 withContext(Dispatchers.Main) {
                     _canGoBack.value = false
                     _currentGroup.value = rootGroupModel
-                    onSuccess()
+                    _opening.value = VaultOpening.Opened
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onError(e.message ?: "Failed to unlock vault")
+                    _opening.value = VaultOpening.Failed(e.message ?: "Failed to unlock vault")
                 }
             }
         }
     }
 
+    /** Called by Home once it has moved on to the vault or shown the error. */
+    fun acknowledgeOpening() {
+        _opening.value = VaultOpening.Idle
+    }
+
     /**
      * Creates a new KDBX database at the specified Uri, initializes session, and saves to recent.
+     * How it goes is reported through [opening].
      */
     fun createVault(
         context: Context,
@@ -207,10 +231,9 @@ class VaultViewModel : ViewModel() {
         passwordBytes: ByteArray,
         memoryInMb: Int = 32,
         iterations: Int = 2,
-        parallelism: Int = 2,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
+        parallelism: Int = 2
     ) {
+        _opening.value = VaultOpening.Working
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val repository = KdbxRepository(context)
@@ -242,11 +265,11 @@ class VaultViewModel : ViewModel() {
                 withContext(Dispatchers.Main) {
                     _canGoBack.value = false
                     _currentGroup.value = rootGroupModel
-                    onSuccess()
+                    _opening.value = VaultOpening.Opened
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onError(e.message ?: "Failed to create vault")
+                    _opening.value = VaultOpening.Failed(e.message ?: "Failed to create vault")
                 }
             }
         }

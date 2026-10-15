@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
+import io.github.capsulelabz.keecapsule.ui.components.ConfirmDialog
 import io.github.capsulelabz.keecapsule.ui.components.EntryIcon
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 import kotlin.math.roundToInt
@@ -177,10 +178,11 @@ internal fun SwipeToDeleteRow(
     }
 
     if (confirmingDelete) {
-        ConfirmDeleteDialog(
+        ConfirmDialog(
             title = deleteTitle,
             message = deleteMessage,
-            onDelete = {
+            confirmLabel = stringResource(R.string.delete),
+            onConfirm = {
                 confirmingDelete = false
                 scope.launch { state.animateTo(SwipeState.Closed) }
                 onDelete()

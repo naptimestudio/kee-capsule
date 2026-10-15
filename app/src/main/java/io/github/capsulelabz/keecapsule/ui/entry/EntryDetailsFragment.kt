@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -27,13 +28,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
+import io.github.capsulelabz.keecapsule.ui.components.ConfirmDialog
 import io.github.capsulelabz.keecapsule.ui.password.PasswordBottomSheetDialogFragment
 import io.github.capsulelabz.keecapsule.ui.password.PasswordSheetViewModel
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
-import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
 import io.github.capsulelabz.keecapsule.ui.vault.VaultViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -55,6 +55,9 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
     // True while the "Discard changes?" dialog is up.
     private var confirmingDiscard by mutableStateOf(false)
 
+    // True while the "Delete Entry" dialog is up.
+    private var confirmingDelete by mutableStateOf(false)
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -68,13 +71,29 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                         isSaving = isSaving,
                         actions = this@EntryDetailsFragment
                     )
+                    entry?.takeIf { confirmingDelete }?.let { current ->
+                        ConfirmDialog(
+                            title = stringResource(R.string.delete_entry),
+                            message = stringResource(R.string.confirm_delete_entry, current.title),
+                            confirmLabel = stringResource(R.string.delete),
+                            onConfirm = {
+                                confirmingDelete = false
+                                deleteEntry(current)
+                            },
+                            onCancel = { confirmingDelete = false }
+                        )
+                    }
                     if (confirmingDiscard) {
-                        DiscardChangesDialog(
-                            onDiscard = {
+                        ConfirmDialog(
+                            title = stringResource(R.string.discard_changes),
+                            message = stringResource(R.string.discard_changes_message),
+                            confirmLabel = stringResource(R.string.discard),
+                            onConfirm = {
                                 confirmingDiscard = false
                                 leaveEditing()
                             },
-                            onKeepEditing = { confirmingDiscard = false }
+                            onCancel = { confirmingDiscard = false },
+                            cancelLabel = stringResource(R.string.keep_editing)
                         )
                     }
                 }
@@ -121,17 +140,13 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
     }
 
     override fun onDelete() {
-        val current = entry ?: return
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete_entry)
-            .setMessage(getString(R.string.confirm_delete_entry, current.title))
-            .setPositiveButton(R.string.delete) { _, _ ->
-                viewModel.deleteEntry(requireContext(), current.uuid) { success ->
-                    if (success && isAdded) findNavController().popBackStack()
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .showSecure()
+        if (entry != null) confirmingDelete = true
+    }
+
+    private fun deleteEntry(current: KeePassEntry) {
+        viewModel.deleteEntry(requireContext(), current.uuid) { success ->
+            if (success && isAdded) findNavController().popBackStack()
+        }
     }
 
     /** Leaves edit mode, asking first if something was changed. A new entry leaves the screen. */
@@ -219,11 +234,6 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                 }
                 Toast.makeText(appContext, R.string.clipboard_cleared, Toast.LENGTH_SHORT).show()
             }
-    }
-
-    /** Dialogs have their own window, so they need the screenshot block set separately. */
-    private fun MaterialAlertDialogBuilder.showSecure() {
-        show().window?.applySecureFlag()
     }
 
     companion object {

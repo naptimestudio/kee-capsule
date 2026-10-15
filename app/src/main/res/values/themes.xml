@@ -7,13 +7,11 @@
        in ui/theme/Theme.kt, to follow the system setting again.
     -->
     <style name="Theme.AndroidKeepassLite" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Filled buttons, blue icons, and anything else a system-style dialog draws in the brand blue. -->
+        <!-- The brand blue for what Material widgets draw: the password field's cursor and handles. -->
         <item name="colorPrimary">@color/brand</item>
         <item name="colorOnPrimary">@color/on_brand</item>
-        <item name="colorPrimaryContainer">@color/material_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/material_on_primary_container</item>
-        <item name="colorSecondary">@color/material_secondary</item>
-        <item name="colorTertiary">@color/material_tertiary</item>
+        <!-- Material draws the highlight behind selected text from this, faded. -->
+        <item name="colorOnPrimaryContainer">@color/text_selection</item>
         <!-- Names, values and labels. -->
         <item name="colorOnBackground">@color/text_primary</item>
         <item name="colorOnSurface">@color/text_primary</item>

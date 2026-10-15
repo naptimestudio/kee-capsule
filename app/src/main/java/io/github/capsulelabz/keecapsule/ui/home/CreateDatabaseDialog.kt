@@ -1,16 +1,12 @@
 package io.github.capsulelabz.keecapsule.ui.home
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,7 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.components.DialogActions
-import io.github.capsulelabz.keecapsule.ui.components.DialogTitle
+import io.github.capsulelabz.keecapsule.ui.components.DialogCard
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
@@ -41,19 +37,18 @@ private const val DEFAULT_PARALLELISM = 2
 private const val MIN_MEMORY_MB = 16
 
 /**
- * The content of the create-database dialog: the name, the master password typed twice and the
- * key-derivation settings, with the Cancel and Create buttons below. While [isCreating]
- * everything is disabled and a progress line shows above the buttons.
+ * The create-database dialog: the name, the master password typed twice and the key-derivation
+ * settings, with the Cancel and Create buttons below. While [isCreating] everything is disabled,
+ * a progress line shows above the buttons and the dialog cannot be dismissed.
  *
  * @param onCreate Called once the form is valid, with the password as UTF-8 bytes. Both password
  *  fields are wiped before this is called; wiping the bytes is the receiver's job.
  */
 @Composable
-internal fun CreateDatabaseDialogContent(
+internal fun CreateDatabaseDialog(
     isCreating: Boolean,
     onCreate: (name: String, passwordBytes: ByteArray, memoryInMb: Int, iterations: Int, parallelism: Int) -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    onCancel: () -> Unit
 ) {
     val defaultName = stringResource(R.string.default_database_name)
     var name by rememberSaveable { mutableStateOf(defaultName) }
@@ -84,14 +79,13 @@ internal fun CreateDatabaseDialogContent(
         onCreate(name.trim(), passwordBytes, memoryInMb, iterationCount, threadCount)
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp)
+    DialogCard(
+        title = stringResource(R.string.create_database),
+        onDismiss = onCancel,
+        dismissible = !isCreating
     ) {
-        DialogTitle(stringResource(R.string.create_database))
-        Spacer(Modifier.height(20.dp))
+        // The card leaves 8dp under the title; this form wants 20dp.
+        Spacer(Modifier.height(12.dp))
 
         FieldLabel(R.string.database_name)
         FlatTextField(
@@ -218,8 +212,8 @@ private fun NumberSetting(
 
 @Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 360, heightDp = 760, name = "New database")
 @Composable
-private fun CreateDatabaseDialogContentPreview() {
+private fun CreateDatabaseDialogPreview() {
     KeeCapsuleTheme {
-        CreateDatabaseDialogContent(isCreating = false, onCreate = { _, _, _, _, _ -> }, onCancel = {})
+        CreateDatabaseDialog(isCreating = false, onCreate = { _, _, _, _, _ -> }, onCancel = {})
     }
 }

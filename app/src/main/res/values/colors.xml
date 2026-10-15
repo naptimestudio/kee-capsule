@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      The colours the XML theme needs (window background, status bar, and the system-style
-      dialogs), under the same names as AppColors in ui/theme/Color.kt, which the screens read
-      and which describes each name in full. A value changed here must be changed there too.
+      The colours the XML theme needs (window background, status bar, bottom sheets and the
+      password field's cursor, text selection and text menu), under the same names as
+      AppColors in ui/theme/Color.kt, which the screens read and which describes each name in
+      full. A value changed here must be changed there too.
     -->
 
     <!-- Behind every screen. -->
@@ -21,18 +22,13 @@
     <!-- Text and icons on top of the brand colour. -->
     <color name="on_brand">#FFFFFF</color>
 
-    <!-- XML only: the status bar, and the round grey behind a close button. -->
+    <!--
+      XML only: the status bar, the round grey behind a close button, and the highlight behind
+      selected text in the password field.
+    -->
     <color name="status_bar">#17366D</color>
     <color name="close_button_background">#E2E8F0</color>
-
-    <!--
-      XML only: Material roles no screen asks for by name, set so that a Material widget
-      reaching for one stays in the palette.
-    -->
-    <color name="material_primary_container">#E0F2FE</color>
-    <color name="material_on_primary_container">#17366D</color>
-    <color name="material_secondary">#00B4D8</color>
-    <color name="material_tertiary">#F59E0B</color>
+    <color name="text_selection">#17366D</color>
 
     <!-- Password strength, from weakest to strongest. -->
     <color name="strength_very_weak">#EF4444</color>
