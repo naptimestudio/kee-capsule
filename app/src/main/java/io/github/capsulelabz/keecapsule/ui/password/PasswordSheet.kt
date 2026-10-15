@@ -17,11 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,71 +30,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
-import io.github.capsulelabz.keecapsule.data.util.PasswordGenerator
 import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.ui.components.DragHandle
 import io.github.capsulelabz.keecapsule.ui.components.EqualHeightSwitcher
 import io.github.capsulelabz.keecapsule.ui.components.SheetHeader
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
-private const val DEFAULT_LENGTH = 20
-
 enum class PasswordSheetMode { Edit, Generate }
-
-/**
- * [PasswordGeneratorConfig] is a plain data class, so rememberSaveable needs to be told how
- * to write it into the saved-instance bundle and read it back after a rotation.
- */
-private val PasswordGeneratorConfigSaver = listSaver<PasswordGeneratorConfig, Any>(
-    save = {
-        listOf(
-            it.length,
-            it.includeUppercase,
-            it.includeLowercase,
-            it.includeDigits,
-            it.includeSymbols
-        )
-    },
-    restore = {
-        PasswordGeneratorConfig(
-            length = it[0] as Int,
-            includeUppercase = it[1] as Boolean,
-            includeLowercase = it[2] as Boolean,
-            includeDigits = it[3] as Boolean,
-            includeSymbols = it[4] as Boolean
-        )
-    }
-)
 
 /**
  * Password editor / generator sheet.
  *
- * All UI is derived from the state declared at the top of this function — there is no
- * step that "updates" a view after the fact, which is what the View-based version spent
- * most of its code doing.
+ * The passwords and generator settings come from [PasswordSheetViewModel] so they are never
+ * written to saved instance state; only the mode and visibility are saved here.
  */
 @Composable
 fun PasswordSheet(
-    initialPassword: String,
+    editedPassword: String,
+    onEditedPasswordChange: (String) -> Unit,
+    generatedPassword: String,
+    config: PasswordGeneratorConfig,
+    onConfigChange: (PasswordGeneratorConfig) -> Unit,
+    onRegenerate: () -> Unit,
     onUsePassword: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf(PasswordSheetMode.Edit) }
-    var editedPassword by rememberSaveable { mutableStateOf(initialPassword) }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
-
-    var config by rememberSaveable(stateSaver = PasswordGeneratorConfigSaver) {
-        mutableStateOf(PasswordGeneratorConfig(length = DEFAULT_LENGTH))
-    }
-
-    var generatedPassword by rememberSaveable { mutableStateOf("") }
-    // Bumped by the refresh button to force a new password from unchanged settings.
-    var regenerateNonce by rememberSaveable { mutableIntStateOf(0) }
-
-    LaunchedEffect(config, regenerateNonce) {
-        generatedPassword = PasswordGenerator.generate(config)
-    }
+    var generatedPasswordVisible by rememberSaveable { mutableStateOf(false) }
 
     val activePassword = if (mode == PasswordSheetMode.Generate) generatedPassword else editedPassword
 
@@ -137,16 +98,18 @@ fun PasswordSheet(
         ) {
             EditPasswordSection(
                 password = editedPassword,
-                onPasswordChange = { editedPassword = it },
+                onPasswordChange = onEditedPasswordChange,
                 passwordVisible = passwordVisible,
                 onToggleVisibility = { passwordVisible = !passwordVisible }
             )
 
             GeneratePasswordSection(
                 config = config,
-                onConfigChange = { config = it },
+                onConfigChange = onConfigChange,
                 password = generatedPassword,
-                onRegenerate = { regenerateNonce++ }
+                onRegenerate = onRegenerate,
+                passwordVisible = generatedPasswordVisible,
+                onToggleVisibility = { generatedPasswordVisible = !generatedPasswordVisible }
             )
         }
 
@@ -243,7 +206,12 @@ private fun SegmentButton(
 private fun PasswordSheetPreview() {
     KeeCapsuleTheme {
         PasswordSheet(
-            initialPassword = "hunter2",
+            editedPassword = "hunter2",
+            onEditedPasswordChange = {},
+            generatedPassword = "k3#Lq9vZ",
+            config = PasswordGeneratorConfig(length = 8),
+            onConfigChange = {},
+            onRegenerate = {},
             onUsePassword = {},
             onClose = {}
         )

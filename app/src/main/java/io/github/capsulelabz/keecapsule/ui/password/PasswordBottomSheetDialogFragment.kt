@@ -1,38 +1,52 @@
 package io.github.capsulelabz.keecapsule.ui.password
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.fragment.app.setFragmentResult
+import androidx.fragment.app.viewModels
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
-import io.github.capsulelabz.keecapsule.ui.util.secureAndExpand
+import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
 
 /**
- * Hosts [PasswordSheet]. The fragment only exists to provide the bottom-sheet window and
- * the fragment-result contract; everything visual lives in the composable.
+ * Hosts [PasswordSheet]. The fragment only exists to provide the bottom-sheet window; everything
+ * visual lives in the composable, and the passwords live in [PasswordSheetViewModel], which this
+ * shares with the entry screen so they never pass through saved state.
  */
 class PasswordBottomSheetDialogFragment : BottomSheetDialogFragment() {
+    private val viewModel: PasswordSheetViewModel by viewModels(ownerProducer = { requireParentFragment() })
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Android brings the sheet back after killing the process, but the passwords are gone.
+        // Rotation keeps the view model, so it is still open then.
+        if (!viewModel.isOpen) dismissAllowingStateLoss()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        val initialPassword = arguments?.getString(ARG_INITIAL_PASSWORD).orEmpty()
-
-        return ComposeView(requireContext()).apply {
+    ): View =
+        ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 KeeCapsuleTheme {
                     PasswordSheet(
-                        initialPassword = initialPassword,
+                        editedPassword = viewModel.editedPassword,
+                        onEditedPasswordChange = { viewModel.editedPassword = it },
+                        generatedPassword = viewModel.generatedPassword,
+                        config = viewModel.config,
+                        onConfigChange = viewModel::updateConfig,
+                        onRegenerate = viewModel::regenerate,
                         onUsePassword = { password ->
-                            val result = Bundle().apply { putString(RESULT_PASSWORD, password) }
-                            setFragmentResult(REQUEST_KEY, result)
+                            viewModel.choose(password)
                             dismiss()
                         },
                         onClose = { dismiss() }
@@ -40,24 +54,22 @@ class PasswordBottomSheetDialogFragment : BottomSheetDialogFragment() {
                 }
             }
         }
-    }
 
     override fun onStart() {
         super.onStart()
-        secureAndExpand()
+        // The sheet has its own window, which the activity's FLAG_SECURE does not cover.
+        dialog?.window?.applySecureFlag()
+        // Fully open straight away, skipping the half-open state.
+        (dialog as? BottomSheetDialog)?.behavior?.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+        }
     }
 
-    companion object {
-        const val REQUEST_KEY = "request_password_edit"
-        const val RESULT_PASSWORD = "result_password"
-        private const val ARG_INITIAL_PASSWORD = "arg_initial_password"
-
-        fun newInstance(initialPassword: String): PasswordBottomSheetDialogFragment {
-            val fragment = PasswordBottomSheetDialogFragment()
-            fragment.arguments = Bundle().apply {
-                putString(ARG_INITIAL_PASSWORD, initialPassword)
-            }
-            return fragment
-        }
+    // Also called when the sheet is torn down for a rotation. The passwords are kept then, and go
+    // once the sheet is really closed.
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        if (activity?.isChangingConfigurations != true) viewModel.close()
     }
 }

@@ -23,12 +23,15 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.ui.password.PasswordBottomSheetDialogFragment
+import io.github.capsulelabz.keecapsule.ui.password.PasswordSheetViewModel
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
 import io.github.capsulelabz.keecapsule.ui.vault.VaultViewModel
@@ -43,6 +46,7 @@ import kotlinx.coroutines.launch
 class EntryDetailsFragment : Fragment(), EntryDetailsActions {
     private val viewModel: VaultViewModel by activityViewModels()
     private val editor: EntryEditorViewModel by viewModels()
+    private val passwordSheet: PasswordSheetViewModel by viewModels()
 
     // The view model's LiveData, mirrored as Compose state for the screen.
     private var entry by mutableStateOf<KeePassEntry?>(null)
@@ -87,12 +91,14 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
         viewModel.selectedEntry.observe(viewLifecycleOwner) { entry = it }
         viewModel.isSaving.observe(viewLifecycleOwner) { isSaving = it == true }
 
-        childFragmentManager.setFragmentResultListener(
-            PasswordBottomSheetDialogFragment.REQUEST_KEY,
-            viewLifecycleOwner
-        ) { _, bundle ->
-            bundle.getString(PasswordBottomSheetDialogFragment.RESULT_PASSWORD)?.let {
-                editor.draft = editor.draft.copy(password = it)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                passwordSheet.chosenPassword.collect { password ->
+                    if (password != null) {
+                        editor.draft = editor.draft.copy(password = password)
+                        passwordSheet.consumeChosen()
+                    }
+                }
             }
         }
 
@@ -159,7 +165,10 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
     }
 
     override fun onGeneratePassword() {
-        PasswordBottomSheetDialogFragment.newInstance(editor.draft.password)
+        // A quick second tap would open a second sheet over the same state.
+        if (passwordSheet.isOpen) return
+        passwordSheet.open(editor.draft.password)
+        PasswordBottomSheetDialogFragment()
             .show(childFragmentManager, "PasswordBottomSheetDialogFragment")
     }
 

@@ -88,7 +88,9 @@ internal fun GeneratePasswordSection(
     config: PasswordGeneratorConfig,
     onConfigChange: (PasswordGeneratorConfig) -> Unit,
     password: String,
-    onRegenerate: () -> Unit
+    onRegenerate: () -> Unit,
+    passwordVisible: Boolean,
+    onToggleVisibility: () -> Unit
 ) {
     val strength = PasswordStrengthCalculator.calculate(password)
     val strengthColor = colorResource(strength.colorResId)
@@ -105,12 +107,14 @@ internal fun GeneratePasswordSection(
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = password,
+                // One dot per character: the slider shows the length anyway.
+                text = if (passwordVisible) password else "•".repeat(password.length),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier
                     .weight(1f)
                     .padding(vertical = 4.dp)
             )
+            PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility)
             IconButton(onClick = onRegenerate) {
                 Icon(
                     painter = painterResource(R.drawable.ic_refresh),
