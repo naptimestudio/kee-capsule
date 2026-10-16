@@ -55,7 +55,7 @@ internal fun EditPasswordSection(
     password: String,
     onPasswordChange: (String) -> Unit,
     passwordVisible: Boolean,
-    onToggleVisibility: () -> Unit
+    onToggleVisibility: () -> Unit,
 ) {
     Column {
         FlatTextField(
@@ -71,7 +71,7 @@ internal fun EditPasswordSection(
             } else {
                 PasswordVisualTransformation()
             },
-            trailingContent = { PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility) }
+            trailingContent = { PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility) },
         )
 
         Spacer(Modifier.height(8.dp))
@@ -90,7 +90,7 @@ internal fun GeneratePasswordSection(
     password: String,
     onRegenerate: () -> Unit,
     passwordVisible: Boolean,
-    onToggleVisibility: () -> Unit
+    onToggleVisibility: () -> Unit,
 ) {
     val strength = PasswordStrengthCalculator.calculate(password)
     val strengthColor = colorResource(strength.colorResId)
@@ -100,7 +100,7 @@ internal fun GeneratePasswordSection(
         config.includeUppercase,
         config.includeLowercase,
         config.includeDigits,
-        config.includeSymbols
+        config.includeSymbols,
     ).count { it }
     val canUncheck = enabledCount > 1
 
@@ -112,14 +112,14 @@ internal fun GeneratePasswordSection(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = 4.dp)
+                    .padding(vertical = 4.dp),
             )
             PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility)
             IconButton(onClick = onRegenerate) {
                 Icon(
                     painter = painterResource(R.drawable.ic_refresh),
                     contentDescription = stringResource(R.string.reload_password),
-                    tint = KeeCapsuleTheme.colors.brand
+                    tint = KeeCapsuleTheme.colors.brand,
                 )
             }
         }
@@ -135,18 +135,18 @@ internal fun GeneratePasswordSection(
             Text(
                 text = stringResource(R.string.password_length),
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = config.length.toString(),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         }
 
         LengthSlider(
             length = config.length,
-            onLengthChange = { onConfigChange(config.copy(length = it)) }
+            onLengthChange = { onConfigChange(config.copy(length = it)) },
         )
 
         Spacer(Modifier.height(4.dp))
@@ -155,25 +155,25 @@ internal fun GeneratePasswordSection(
             label = stringResource(R.string.uppercase_letters),
             checked = config.includeUppercase,
             onCheckedChange = { onConfigChange(config.copy(includeUppercase = it)) },
-            canUncheck = canUncheck
+            canUncheck = canUncheck,
         )
         OptionSwitchRow(
             label = stringResource(R.string.lowercase_letters),
             checked = config.includeLowercase,
             onCheckedChange = { onConfigChange(config.copy(includeLowercase = it)) },
-            canUncheck = canUncheck
+            canUncheck = canUncheck,
         )
         OptionSwitchRow(
             label = stringResource(R.string.numbers),
             checked = config.includeDigits,
             onCheckedChange = { onConfigChange(config.copy(includeDigits = it)) },
-            canUncheck = canUncheck
+            canUncheck = canUncheck,
         )
         OptionSwitchRow(
             label = stringResource(R.string.symbols),
             checked = config.includeSymbols,
             onCheckedChange = { onConfigChange(config.copy(includeSymbols = it)) },
-            canUncheck = canUncheck
+            canUncheck = canUncheck,
         )
         HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
     }
@@ -198,7 +198,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
         colors = SliderDefaults.colors(
             thumbColor = KeeCapsuleTheme.colors.onBrand,
             activeTrackColor = activeColor,
-            inactiveTrackColor = inactiveColor
+            inactiveTrackColor = inactiveColor,
         ),
         thumb = {
             Box(
@@ -206,39 +206,34 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
                     .size(20.dp)
                     .shadow(2.dp, CircleShape)
                     .background(KeeCapsuleTheme.colors.onBrand, CircleShape)
-                    .border(1.dp, inactiveColor, CircleShape)
+                    .border(1.dp, inactiveColor, CircleShape),
             )
         },
         track = {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
+                    .height(6.dp),
             ) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(inactiveColor, CircleShape)
+                        .background(inactiveColor, CircleShape),
                 )
                 Box(
                     Modifier
                         .fillMaxWidth(fraction)
                         .fillMaxHeight()
-                        .background(activeColor, CircleShape)
+                        .background(activeColor, CircleShape),
                 )
             }
         },
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
 @Composable
-private fun OptionSwitchRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    canUncheck: Boolean
-) {
+private fun OptionSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, canUncheck: Boolean) {
     Column {
         HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
         Row(
@@ -246,12 +241,12 @@ private fun OptionSwitchRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
+                .padding(vertical = 8.dp),
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             Switch(
                 checked = checked,
@@ -265,8 +260,8 @@ private fun OptionSwitchRow(
                     checkedBorderColor = KeeCapsuleTheme.colors.brand,
                     // Border matches the track so the off state reads as one soft shape.
                     uncheckedTrackColor = KeeCapsuleTheme.colors.mutedBackground,
-                    uncheckedBorderColor = KeeCapsuleTheme.colors.mutedBackground
-                )
+                    uncheckedBorderColor = KeeCapsuleTheme.colors.mutedBackground,
+                ),
             )
         }
     }
@@ -279,10 +274,10 @@ private fun StrengthSummary(password: String) {
         text = stringResource(
             R.string.password_strength_summary,
             stringResource(strength.labelResId),
-            stringResource(strength.descriptionResId)
+            stringResource(strength.descriptionResId),
         ),
         color = colorResource(strength.colorResId),
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     )
 }

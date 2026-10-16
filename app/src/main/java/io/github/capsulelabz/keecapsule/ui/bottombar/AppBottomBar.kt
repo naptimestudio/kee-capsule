@@ -48,28 +48,28 @@ fun AppBottomBar(
     onMainClick: () -> Unit,
     onAddClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(KeeCapsuleTheme.colors.bottomBarBackground)
             // Background runs under the gesture handle; the icons sit above it.
-            .navigationBarsPadding()
+            .navigationBarsPadding(),
     ) {
         HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(BarHeight)
+                .height(BarHeight),
         ) {
             BarTab(
                 iconRes = if (vaultOpen) R.drawable.ic_vault else R.drawable.ic_home,
                 label = stringResource(if (vaultOpen) R.string.vault else R.string.home),
                 selected = selected == BottomBarTab.Main,
                 onClick = onMainClick,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             AddButton(enabled = addEnabled, open = addOpen, onClick = onAddClick)
             BarTab(
@@ -77,7 +77,7 @@ fun AppBottomBar(
                 label = stringResource(R.string.settings),
                 selected = selected == BottomBarTab.Settings,
                 onClick = onSettingsClick,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -96,7 +96,7 @@ private fun AddButton(enabled: Boolean, open: Boolean, onClick: () -> Unit) {
             .size(48.dp)
             .clip(CircleShape)
             .background(KeeCapsuleTheme.colors.brand.copy(alpha = if (enabled) 1f else 0.4f))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_add),
@@ -104,19 +104,13 @@ private fun AddButton(enabled: Boolean, open: Boolean, onClick: () -> Unit) {
             tint = KeeCapsuleTheme.colors.onBrand,
             modifier = Modifier
                 .size(26.dp)
-                .rotate(rotation)
+                .rotate(rotation),
         )
     }
 }
 
 @Composable
-private fun BarTab(
-    iconRes: Int,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun BarTab(iconRes: Int, label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -127,8 +121,8 @@ private fun BarTab(
                 interactionSource = null,
                 indication = ripple(bounded = false, radius = 28.dp),
                 role = Role.Tab,
-                onClick = onClick
-            )
+                onClick = onClick,
+            ),
     ) {
         Icon(
             painter = painterResource(iconRes),
@@ -138,7 +132,7 @@ private fun BarTab(
             } else {
                 KeeCapsuleTheme.colors.icon
             },
-            modifier = Modifier.size(26.dp)
+            modifier = Modifier.size(26.dp),
         )
     }
 }
@@ -154,7 +148,7 @@ private fun AppBottomBarHomePreview() {
             addOpen = false,
             onMainClick = {},
             onAddClick = {},
-            onSettingsClick = {}
+            onSettingsClick = {},
         )
     }
 }
@@ -170,7 +164,7 @@ private fun AppBottomBarVaultPreview() {
             addOpen = false,
             onMainClick = {},
             onAddClick = {},
-            onSettingsClick = {}
+            onSettingsClick = {},
         )
     }
 }

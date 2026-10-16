@@ -10,14 +10,6 @@ if [ $? -ne 0 ]; then
 fi
 echo "Lint check passed."
 
-echo "Checking for code smells..."
-./gradlew detekt
-if [ $? -ne 0 ]; then
-    echo "Code Smells detected! Check the report in build/reports/detekt."
-    exit 1
-fi
-echo "No code smells detected."
-
 echo "Doing unit tests..."
 ./gradlew testDebugUnitTest
 if [ $? -ne 0 ]; then

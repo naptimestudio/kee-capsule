@@ -24,7 +24,9 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
  * Hosts [VaultScreen]. The screen only draws; this fragment carries out what it asks for,
  * through the activity-scoped [VaultViewModel].
  */
-class VaultFragment : Fragment(), VaultActions {
+class VaultFragment :
+    Fragment(),
+    VaultActions {
     private val viewModel: VaultViewModel by activityViewModels()
 
     // The view model's LiveData, mirrored as Compose state for the screen.
@@ -51,7 +53,7 @@ class VaultFragment : Fragment(), VaultActions {
                         query = query,
                         clearFocusSignal = clearFocusSignal,
                         isSaving = isSaving,
-                        actions = this@VaultFragment
+                        actions = this@VaultFragment,
                     )
                 }
             }
@@ -81,7 +83,7 @@ class VaultFragment : Fragment(), VaultActions {
                     if (isSaving) return
                     navigateUp()
                 }
-            }
+            },
         )
     }
 

@@ -26,11 +26,11 @@ import io.github.capsulelabz.keecapsule.data.model.VaultSession
 import io.github.capsulelabz.keecapsule.data.repository.KdbxRepository
 import io.github.capsulelabz.keecapsule.data.util.KdbxIconHelper
 import io.github.capsulelabz.keecapsule.data.util.VaultSearch
-import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /**
  * How Home's unlock or create is going. It lives in [VaultViewModel] rather than in Home, so it
@@ -189,7 +189,7 @@ class VaultViewModel : ViewModel() {
                     VaultSession(
                         uri = uri,
                         database = database,
-                        customIcons = customIcons
+                        customIcons = customIcons,
                     )
 
                 navigationHistory.clear()
@@ -231,7 +231,7 @@ class VaultViewModel : ViewModel() {
         passwordBytes: ByteArray,
         memoryInMb: Int = 32,
         iterations: Int = 2,
-        parallelism: Int = 2
+        parallelism: Int = 2,
     ) {
         _opening.value = VaultOpening.Working
         viewModelScope.launch(Dispatchers.IO) {
@@ -243,14 +243,14 @@ class VaultViewModel : ViewModel() {
                     passwordBytes = passwordBytes,
                     memoryInMb = memoryInMb,
                     iterations = iterations,
-                    parallelism = parallelism
+                    parallelism = parallelism,
                 )
 
                 session =
                     VaultSession(
                         uri = uri,
                         database = database,
-                        customIcons = emptyMap()
+                        customIcons = emptyMap(),
                     )
 
                 navigationHistory.clear()
@@ -316,7 +316,7 @@ class VaultViewModel : ViewModel() {
         newPassword: String,
         newUrl: String,
         newNotes: String,
-        onComplete: (Boolean) -> Unit = {}
+        onComplete: (Boolean) -> Unit = {},
     ) {
         val currentSession = session ?: return
         val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
@@ -338,8 +338,8 @@ class VaultViewModel : ViewModel() {
                             BasicField.UserName() to EntryValue.Plain(newUsername),
                             BasicField.Password() to protectedPassword.toEntryValue(),
                             BasicField.Url() to EntryValue.Plain(newUrl),
-                            BasicField.Notes() to EntryValue.Plain(newNotes)
-                        )
+                            BasicField.Notes() to EntryValue.Plain(newNotes),
+                        ),
                     )
                     currentSession.database.modifyGroup(groupUuid) {
                         copy(entries = entries + newEntry)
@@ -353,8 +353,8 @@ class VaultViewModel : ViewModel() {
                                 BasicField.UserName() to EntryValue.Plain(newUsername),
                                 BasicField.Password() to protectedPassword.toEntryValue(),
                                 BasicField.Url() to EntryValue.Plain(newUrl),
-                                BasicField.Notes() to EntryValue.Plain(newNotes)
-                            )
+                                BasicField.Notes() to EntryValue.Plain(newNotes),
+                            ),
                         )
                     }
                 }
@@ -378,9 +378,10 @@ class VaultViewModel : ViewModel() {
                                 username = newUsername,
                                 password = protectedPassword,
                                 url = newUrl,
-                                notes = newNotes
+                                notes = newNotes,
                             )
-                    _statusMessage.value = if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
+                    _statusMessage.value =
+                        if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
@@ -393,29 +394,6 @@ class VaultViewModel : ViewModel() {
                 }
             }
         }
-    }
-
-    /**
-     * Updates an existing entry's properties and saves to disk.
-     */
-    fun updateEntry(
-        context: Context,
-        uuidString: String,
-        newTitle: String,
-        newUsername: String,
-        newPassword: String,
-        newUrl: String,
-        newNotes: String,
-        onComplete: (Boolean) -> Unit = {}
-    ) {
-        saveEntry(context, uuidString, newTitle, newUsername, newPassword, newUrl, newNotes, onComplete)
-    }
-
-    /**
-     * Adds a new entry to the currently viewed group and saves to disk.
-     */
-    fun addEntry(context: Context, title: String, onComplete: (Boolean) -> Unit = {}) {
-        saveEntry(context, null, title, "", "", "", "", onComplete)
     }
 
     /**
@@ -432,7 +410,7 @@ class VaultViewModel : ViewModel() {
                 val parentGroupUuid = UUID.fromString(currentGroupUuidStr)
                 val newGroup = Group(
                     uuid = UUID.randomUUID(),
-                    name = name
+                    name = name,
                 )
 
                 val updatedDatabase = currentSession.database.modifyGroup(parentGroupUuid) {
@@ -461,9 +439,6 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Renames the current group (or root group/database name) and saves to disk.
-     */
     /** Renames the open group. At the root this renames only the root folder, never the database. */
     fun renameCurrentGroup(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
         val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
@@ -489,7 +464,7 @@ class VaultViewModel : ViewModel() {
         context: Context,
         newName: String,
         onComplete: (Boolean) -> Unit,
-        change: (KeePassDatabase) -> KeePassDatabase
+        change: (KeePassDatabase) -> KeePassDatabase,
     ) {
         val currentSession = session ?: return
 
@@ -624,30 +599,28 @@ class VaultViewModel : ViewModel() {
     private fun mapGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup =
         mapShallowGroup(group, customIcons).copy(
             entries = group.entries.map { mapEntry(it, customIcons) },
-            subGroups = group.groups.map { mapShallowGroup(it, customIcons) }
+            subGroups = group.groups.map { mapShallowGroup(it, customIcons) },
         )
 
     /** A group's own fields only; its entries and subgroups are left empty. */
-    private fun mapShallowGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup =
-        KeePassGroup(
-            uuid = group.uuid.toString(),
-            name = group.name.ifEmpty { "Unnamed Group" },
-            iconIndex = group.icon.ordinal,
-            customIcon = KdbxIconHelper.getGroupIconUuid(group)?.let { customIcons[it] },
-            entryCount = group.entries.size,
-            groupCount = group.groups.size
-        )
+    private fun mapShallowGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup = KeePassGroup(
+        uuid = group.uuid.toString(),
+        name = group.name.ifEmpty { "Unnamed Group" },
+        iconIndex = group.icon.ordinal,
+        customIcon = KdbxIconHelper.getGroupIconUuid(group)?.let { customIcons[it] },
+        entryCount = group.entries.size,
+        groupCount = group.groups.size,
+    )
 
-    private fun mapEntry(entry: Entry, customIcons: Map<UUID, ByteArray>): KeePassEntry =
-        KeePassEntry(
-            uuid = entry.uuid.toString(),
-            title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
-            username = entry.fields.userName?.content ?: "",
-            password = ProtectedPassword.of(entry.fields.password),
-            url = entry.fields.url?.content ?: "",
-            notes = entry.fields.notes?.content ?: "",
-            lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,
-            iconIndex = entry.icon.ordinal,
-            customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] }
-        )
+    private fun mapEntry(entry: Entry, customIcons: Map<UUID, ByteArray>): KeePassEntry = KeePassEntry(
+        uuid = entry.uuid.toString(),
+        title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
+        username = entry.fields.userName?.content ?: "",
+        password = ProtectedPassword.of(entry.fields.password),
+        url = entry.fields.url?.content ?: "",
+        notes = entry.fields.notes?.content ?: "",
+        lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,
+        iconIndex = entry.icon.ordinal,
+        customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] },
+    )
 }

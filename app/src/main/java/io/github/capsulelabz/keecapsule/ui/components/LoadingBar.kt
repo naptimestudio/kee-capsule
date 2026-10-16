@@ -21,14 +21,14 @@ internal fun LoadingBar(visible: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(4.dp)
+            .height(4.dp),
     ) {
         if (visible) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
                 color = KeeCapsuleTheme.colors.brand,
                 // Material's default track is a lilac that reads as pink.
-                trackColor = KeeCapsuleTheme.colors.cardBackground
+                trackColor = KeeCapsuleTheme.colors.cardBackground,
             )
         }
     }

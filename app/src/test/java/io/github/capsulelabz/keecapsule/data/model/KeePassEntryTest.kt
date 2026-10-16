@@ -12,7 +12,7 @@ class KeePassEntryTest {
             title = "Bank",
             username = "steve",
             password = ProtectedPassword.fromText("hunter2"),
-            notes = "pin 1234"
+            notes = "pin 1234",
         )
 
         val text = entry.toString()

@@ -18,11 +18,7 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
  *  before this is called; wiping the bytes is the receiver's job.
  */
 @Composable
-internal fun UnlockDialog(
-    isUnlocking: Boolean,
-    onUnlock: (passwordBytes: ByteArray) -> Unit,
-    onCancel: () -> Unit
-) {
+internal fun UnlockDialog(isUnlocking: Boolean, onUnlock: (passwordBytes: ByteArray) -> Unit, onCancel: () -> Unit) {
     val password = rememberSecurePasswordState()
     val submit = {
         if (password.hasText && !isUnlocking) onUnlock(password.takeBytes())
@@ -31,7 +27,7 @@ internal fun UnlockDialog(
     DialogCard(
         title = stringResource(R.string.master_password),
         onDismiss = onCancel,
-        dismissible = !isUnlocking
+        dismissible = !isUnlocking,
     ) {
         // Inside the dialog's content, so the field exists by the time focus is asked for.
         // Opens the keyboard straight away: typing the password is the only thing to do here.
@@ -41,7 +37,7 @@ internal fun UnlockDialog(
             state = password,
             placeholder = stringResource(R.string.password),
             enabled = !isUnlocking,
-            onImeAction = submit
+            onImeAction = submit,
         )
 
         DialogActions(
@@ -49,7 +45,7 @@ internal fun UnlockDialog(
             confirmEnabled = password.hasText,
             isBusy = isUnlocking,
             onConfirm = submit,
-            onCancel = onCancel
+            onCancel = onCancel,
         )
     }
 }

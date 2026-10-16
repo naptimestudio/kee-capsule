@@ -6,7 +6,6 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
@@ -21,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -43,7 +43,9 @@ import kotlinx.coroutines.launch
  * Hosts [EntryDetailsScreen] for the selected entry, or for a new one when none is selected.
  * The screen only draws; this fragment carries out what it asks for.
  */
-class EntryDetailsFragment : Fragment(), EntryDetailsActions {
+class EntryDetailsFragment :
+    Fragment(),
+    EntryDetailsActions {
     private val viewModel: VaultViewModel by activityViewModels()
     private val editor: EntryEditorViewModel by viewModels()
     private val passwordSheet: PasswordSheetViewModel by viewModels()
@@ -69,7 +71,7 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                         draft = editor.draft,
                         canSave = editor.canSave,
                         isSaving = isSaving,
-                        actions = this@EntryDetailsFragment
+                        actions = this@EntryDetailsFragment,
                     )
                     entry?.takeIf { confirmingDelete }?.let { current ->
                         ConfirmDialog(
@@ -80,7 +82,7 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                                 confirmingDelete = false
                                 deleteEntry(current)
                             },
-                            onCancel = { confirmingDelete = false }
+                            onCancel = { confirmingDelete = false },
                         )
                     }
                     if (confirmingDiscard) {
@@ -93,7 +95,7 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                                 leaveEditing()
                             },
                             onCancel = { confirmingDiscard = false },
-                            cancelLabel = stringResource(R.string.keep_editing)
+                            cancelLabel = stringResource(R.string.keep_editing),
                         )
                     }
                 }
@@ -127,7 +129,7 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
                 override fun handleOnBackPressed() {
                     if (editor.isEditing) onCancelEdit() else onBack()
                 }
-            }
+            },
         )
     }
 
@@ -171,7 +173,7 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
             newPassword = draft.password,
             newUrl = draft.url.trim(),
             newNotes = draft.notes,
-            onComplete = { success -> if (success) editor.stopEditing() }
+            onComplete = { success -> if (success) editor.stopEditing() },
         )
     }
 
@@ -189,7 +191,7 @@ class EntryDetailsFragment : Fragment(), EntryDetailsActions {
 
     override fun onOpenUrl(url: String) {
         // Entries often hold a bare domain ("adobe.com"), which no browser would accept.
-        val uri = Uri.parse(if (url.contains("://")) url else "https://$url")
+        val uri = (if (url.contains("://")) url else "https://$url").toUri()
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (e: ActivityNotFoundException) {

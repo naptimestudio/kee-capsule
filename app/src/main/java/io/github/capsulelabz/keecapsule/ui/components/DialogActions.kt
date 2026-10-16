@@ -31,7 +31,7 @@ internal fun DialogActions(
     isBusy: Boolean,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
-    cancelLabel: String = stringResource(R.string.cancel)
+    cancelLabel: String = stringResource(R.string.cancel),
 ) {
     LoadingBar(visible = isBusy, modifier = Modifier.padding(vertical = 10.dp))
 
@@ -46,7 +46,7 @@ internal fun DialogActions(
             contentPadding = buttonPadding,
             modifier = Modifier
                 .weight(1f)
-                .height(52.dp)
+                .height(52.dp),
         ) {
             Text(text = cancelLabel, fontSize = 16.sp)
         }
@@ -57,7 +57,7 @@ internal fun DialogActions(
             contentPadding = buttonPadding,
             modifier = Modifier
                 .weight(1f)
-                .height(52.dp)
+                .height(52.dp),
         ) {
             Text(text = confirmLabel, fontSize = 16.sp)
         }

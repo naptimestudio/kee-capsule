@@ -35,6 +35,9 @@ class PasswordStrengthCalculatorTest {
 
     @Test
     fun calculate_veryStrongPassword() {
-        assertEquals(PasswordStrengthLevel.VERY_STRONG, PasswordStrengthCalculator.calculate("KeeCapsule#2026!SecureVault&Master"))
+        assertEquals(
+            PasswordStrengthLevel.VERY_STRONG,
+            PasswordStrengthCalculator.calculate("KeeCapsule#2026!SecureVault&Master"),
+        )
     }
 }

@@ -12,7 +12,7 @@ class EntryEditorViewModelTest {
         uuid = "e1",
         title = "Bank",
         username = "steve",
-        password = ProtectedPassword.fromText("hunter2")
+        password = ProtectedPassword.fromText("hunter2"),
     )
 
     @Test

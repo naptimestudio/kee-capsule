@@ -7,7 +7,7 @@ data class PasswordGeneratorConfig(
     val includeUppercase: Boolean = true,
     val includeLowercase: Boolean = true,
     val includeDigits: Boolean = true,
-    val includeSymbols: Boolean = true
+    val includeSymbols: Boolean = true,
 )
 
 object PasswordGenerator {

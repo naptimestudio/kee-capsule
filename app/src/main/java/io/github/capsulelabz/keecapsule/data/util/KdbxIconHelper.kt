@@ -6,11 +6,10 @@ import app.keemobile.kotpass.models.Group
 import java.util.UUID
 
 object KdbxIconHelper {
-    fun getCustomIcons(database: KeePassDatabase): Map<UUID, ByteArray> {
-        return database.content.meta.customIcons.mapValues { (_, icon) ->
+    fun getCustomIcons(database: KeePassDatabase): Map<UUID, ByteArray> =
+        database.content.meta.customIcons.mapValues { (_, icon) ->
             icon.data
         }
-    }
 
     fun getEntryIconUuid(entry: Entry): UUID? = entry.customIconUuid
 

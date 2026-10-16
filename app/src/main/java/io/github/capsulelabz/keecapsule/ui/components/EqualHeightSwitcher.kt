@@ -11,11 +11,7 @@ import androidx.compose.ui.layout.Layout
  * Unplaced children are not drawn and receive no touch input.
  */
 @Composable
-internal fun EqualHeightSwitcher(
-    selectedIndex: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
+internal fun EqualHeightSwitcher(selectedIndex: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val placeables = measurables.map { it.measure(constraints) }
         val width = placeables.maxOfOrNull { it.width } ?: constraints.minWidth

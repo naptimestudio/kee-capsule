@@ -48,7 +48,7 @@ private const val MIN_MEMORY_MB = 16
 internal fun CreateDatabaseDialog(
     isCreating: Boolean,
     onCreate: (name: String, passwordBytes: ByteArray, memoryInMb: Int, iterations: Int, parallelism: Int) -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
 ) {
     val defaultName = stringResource(R.string.default_database_name)
     var name by rememberSaveable { mutableStateOf(defaultName) }
@@ -82,7 +82,7 @@ internal fun CreateDatabaseDialog(
     DialogCard(
         title = stringResource(R.string.create_database),
         onDismiss = onCancel,
-        dismissible = !isCreating
+        dismissible = !isCreating,
     ) {
         // The card leaves 8dp under the title; this form wants 20dp.
         Spacer(Modifier.height(12.dp))
@@ -96,8 +96,8 @@ internal fun CreateDatabaseDialog(
             enabled = !isCreating,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Done
-            )
+                imeAction = ImeAction.Done,
+            ),
         )
         Spacer(Modifier.height(16.dp))
 
@@ -107,7 +107,7 @@ internal fun CreateDatabaseDialog(
             placeholder = stringResource(R.string.password),
             enabled = !isCreating,
             imeAction = ImeAction.Next,
-            onImeAction = { confirmPassword.focus() }
+            onImeAction = { confirmPassword.focus() },
         )
         Spacer(Modifier.height(16.dp))
 
@@ -115,7 +115,7 @@ internal fun CreateDatabaseDialog(
         SecurePasswordField(
             state = confirmPassword,
             placeholder = stringResource(R.string.password),
-            enabled = !isCreating
+            enabled = !isCreating,
         )
         Spacer(Modifier.height(24.dp))
 
@@ -124,7 +124,7 @@ internal fun CreateDatabaseDialog(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = KeeCapsuleTheme.colors.textSecondary,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
         NumberSetting(R.string.memory_mb, memory, onValueChange = { memory = it }, enabled = !isCreating)
         Spacer(Modifier.height(8.dp))
@@ -137,7 +137,7 @@ internal fun CreateDatabaseDialog(
             text = stringResource(R.string.kdf_warning),
             style = MaterialTheme.typography.bodySmall,
             color = KeeCapsuleTheme.colors.textSecondary,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
         TextButton(
             onClick = {
@@ -146,7 +146,7 @@ internal fun CreateDatabaseDialog(
                 parallelism = DEFAULT_PARALLELISM.toString()
             },
             enabled = !isCreating,
-            colors = ButtonDefaults.textButtonColors(contentColor = KeeCapsuleTheme.colors.textSecondary)
+            colors = ButtonDefaults.textButtonColors(contentColor = KeeCapsuleTheme.colors.textSecondary),
         ) {
             Text(text = stringResource(R.string.reset_defaults))
         }
@@ -156,7 +156,7 @@ internal fun CreateDatabaseDialog(
                 text = stringResource(it),
                 style = MaterialTheme.typography.bodySmall,
                 color = KeeCapsuleTheme.colors.error,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
 
@@ -165,7 +165,7 @@ internal fun CreateDatabaseDialog(
             confirmEnabled = name.isNotBlank() && password.hasText && confirmPassword.hasText,
             isBusy = isCreating,
             onConfirm = submit,
-            onCancel = onCancel
+            onCancel = onCancel,
         )
     }
 }
@@ -177,18 +177,13 @@ private fun FieldLabel(@StringRes labelRes: Int) {
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = KeeCapsuleTheme.colors.textSecondary,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
     )
 }
 
 /** One key-derivation setting: its name on the left and a short digits-only field on the right. */
 @Composable
-private fun NumberSetting(
-    @StringRes labelRes: Int,
-    value: String,
-    onValueChange: (String) -> Unit,
-    enabled: Boolean
-) {
+private fun NumberSetting(@StringRes labelRes: Int, value: String, onValueChange: (String) -> Unit, enabled: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(labelRes),
@@ -196,7 +191,7 @@ private fun NumberSetting(
             color = KeeCapsuleTheme.colors.textPrimary,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 4.dp, end = 12.dp)
+                .padding(start = 4.dp, end = 12.dp),
         )
         FlatTextField(
             value = value,
@@ -205,7 +200,7 @@ private fun NumberSetting(
             containerColor = KeeCapsuleTheme.colors.fieldBackground,
             enabled = enabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            modifier = Modifier.width(96.dp)
+            modifier = Modifier.width(96.dp),
         )
     }
 }

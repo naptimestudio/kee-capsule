@@ -6,7 +6,7 @@
     <string name="cancel">Cancel</string>
     <string name="confirm_delete_entry">Are you sure you want to delete \"%s\"?</string>
     <string name="confirm_delete_group">Are you sure you want to delete group \"%s\"?</string>
-    <string name="confirm_delete_group_warning">Group \"%1$s\" contains %2$d entries and %3$d sub-groups. Deleting it will permanently remove all of its contents. Do you want to proceed?</string>
+    <string name="confirm_delete_group_warning">Group \"%1$s\" contains %2$s and %3$s. Deleting it will permanently remove all of its contents. Do you want to proceed?</string>
     <string name="confirm_password">Confirm Password</string>
     <string name="copy_password">Copy password</string>
     <string name="copy_username">Copy username</string>
@@ -20,9 +20,18 @@
     <string name="delete">Delete</string>
     <string name="delete_entry">Delete Entry</string>
     <string name="delete_group">Delete Group</string>
-    <string name="file_name_display">File: %s</string>
     <string name="group_name">Group name</string>
-    <string name="group_subtitle">%1$d entries, %2$d groups</string>
+
+    <plurals name="entry_count">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <plurals name="group_count">
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
+    </plurals>
+
+    <string name="group_subtitle">%1$s, %2$s</string>
     <string name="home">Home</string>
     <string name="invalid_kdf_settings">Memory must be at least 16 MiB, iterations at least 1, and parallelism at least 1</string>
     <string name="iterations">Transform Rounds (Iterations)</string>
@@ -49,12 +58,10 @@
     <string name="save">Save</string>
     <string name="search_no_results">No matching entries or groups</string>
     <string name="search_vault">Search vault</string>
-    <string name="selected_file_none">Selected File: None</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="title">Title</string>
-    <string name="unknown_file">Unknown File</string>
     <string name="unlock">Unlock</string>
     <string name="username">Username</string>
     <string name="vault">Vault</string>
@@ -86,11 +93,8 @@
     <string name="lowercase_letters">Lowercase Letters</string>
     <string name="numbers">Numbers</string>
     <string name="password_length">Password Length</string>
-    <string name="password_length_value">%1$d</string>
-    <string name="password_strength">Strength</string>
     <string name="password_strength_summary">%1$s: %2$s</string>
     <string name="reload_password">Generate new password</string>
-    <string name="select_at_least_one_option">At least one character type must be selected</string>
     <string name="strength_desc_fair">Acceptable, but longer would be safer.</string>
     <string name="strength_desc_strong">Long, complex, and highly secure.</string>
     <string name="strength_desc_very_strong">Very long, complex, and practically uncrackable.</string>

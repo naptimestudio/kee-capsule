@@ -23,15 +23,15 @@ internal fun DragHandle(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .height(32.dp)
+            .height(32.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(width = 32.dp, height = 4.dp)
                 .background(
                     KeeCapsuleTheme.colors.icon.copy(alpha = 0.4f),
-                    CircleShape
-                )
+                    CircleShape,
+                ),
         )
     }
 }

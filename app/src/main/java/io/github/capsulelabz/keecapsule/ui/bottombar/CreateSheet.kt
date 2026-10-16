@@ -50,7 +50,7 @@ enum class CreateAction { NewEntry, NewGroup, NewDatabase, OpenDatabase }
 private data class CreateOption(
     @param:DrawableRes val iconRes: Int,
     @param:StringRes val labelRes: Int,
-    val onClick: () -> Unit
+    val onClick: () -> Unit,
 )
 
 /**
@@ -66,7 +66,7 @@ fun CreateSheet(
     location: String,
     onAction: (action: CreateAction, groupName: String?) -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     // "New group" asks for the name inside the sheet rather than in a separate dialog.
     var namingGroup by rememberSaveable { mutableStateOf(false) }
@@ -75,13 +75,13 @@ fun CreateSheet(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp)
+            .padding(bottom = 24.dp),
     ) {
         DragHandle()
 
         SheetHeader(
             title = stringResource(if (namingGroup) R.string.new_group else R.string.create),
-            onClose = onClose
+            onClose = onClose,
         )
 
         if (vaultOpen && location.isNotEmpty()) {
@@ -90,7 +90,7 @@ fun CreateSheet(
                 style = MaterialTheme.typography.bodySmall,
                 color = KeeCapsuleTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
@@ -105,7 +105,7 @@ fun CreateSheet(
                         CreateOption(R.drawable.ic_password, R.string.new_entry) {
                             onAction(CreateAction.NewEntry, null)
                         },
-                        CreateOption(R.drawable.ic_folder, R.string.new_group) { namingGroup = true }
+                        CreateOption(R.drawable.ic_folder, R.string.new_group) { namingGroup = true },
                     )
                 } else {
                     listOf(
@@ -114,9 +114,9 @@ fun CreateSheet(
                         },
                         CreateOption(R.drawable.ic_folder, R.string.open_database) {
                             onAction(CreateAction.OpenDatabase, null)
-                        }
+                        },
                     )
-                }
+                },
             )
         }
     }
@@ -127,7 +127,7 @@ fun CreateSheet(
 private fun OptionsCard(options: List<CreateOption>) {
     CardGroup(
         rows = options.map { option -> @Composable { OptionRow(option) } },
-        containerColor = KeeCapsuleTheme.colors.cardBackground
+        containerColor = KeeCapsuleTheme.colors.cardBackground,
     )
 }
 
@@ -138,23 +138,23 @@ private fun OptionRow(option: CreateOption) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = option.onClick)
-            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .padding(horizontal = 16.dp, vertical = 18.dp),
     ) {
         Icon(
             painter = painterResource(option.iconRes),
             contentDescription = null,
-            tint = KeeCapsuleTheme.colors.icon
+            tint = KeeCapsuleTheme.colors.icon,
         )
         Spacer(Modifier.width(16.dp))
         Text(
             text = stringResource(option.labelRes),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
-            tint = KeeCapsuleTheme.colors.icon
+            tint = KeeCapsuleTheme.colors.icon,
         )
     }
 }
@@ -175,9 +175,9 @@ private fun GroupNameStep(onCreate: (String) -> Unit) {
         textFieldModifier = Modifier.focusRequester(focusRequester),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Done
+            imeAction = ImeAction.Done,
         ),
-        keyboardActions = KeyboardActions(onDone = { submit() })
+        keyboardActions = KeyboardActions(onDone = { submit() }),
     )
 
     Spacer(Modifier.height(24.dp))
@@ -188,12 +188,12 @@ private fun GroupNameStep(onCreate: (String) -> Unit) {
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(52.dp),
     ) {
         Text(
             text = stringResource(R.string.create),
             fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
     }
 }

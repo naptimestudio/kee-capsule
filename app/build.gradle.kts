@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.ApplicationExtension
 
 plugins {
@@ -7,6 +8,9 @@ plugins {
 
 kotlin {
     jvmToolchain(11)
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
 }
 
 configure<ApplicationExtension> {
@@ -16,7 +20,7 @@ configure<ApplicationExtension> {
 
     defaultConfig {
         applicationId = "io.github.capsulelabz.keecapsule"
-        minSdk = 24
+        minSdk = 26
         //noinspection OldTargetApi
         targetSdk = 36
         versionCode = 1
@@ -30,7 +34,7 @@ configure<ApplicationExtension> {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -42,6 +46,13 @@ configure<ApplicationExtension> {
         compose = true
         // BuildConfig.VERSION_NAME, shown on the Settings screen.
         buildConfig = true
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        // Dependabot handles version updates; these would turn CI red on a day nobody changed anything.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 
     packaging {
@@ -88,4 +99,21 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.kotpass)
+}
+
+// The app has no internet access, and no library should add it. Reads the merged release manifest.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        tasks.register("checkNoInternetPermission") {
+            description = "Fails if the merged release manifest contains android.permission.INTERNET."
+            group = "verification"
+            inputs.file(manifest)
+            doLast {
+                check(!manifest.get().asFile.readText().contains("android.permission.INTERNET")) {
+                    "The merged release manifest contains android.permission.INTERNET."
+                }
+            }
+        }
+    }
 }

@@ -27,14 +27,14 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 internal fun CardGroup(
     rows: List<@Composable () -> Unit>,
     modifier: Modifier = Modifier,
-    containerColor: Color = KeeCapsuleTheme.colors.mutedBackground
+    containerColor: Color = KeeCapsuleTheme.colors.mutedBackground,
 ) {
     val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(containerColor, shape)
+            .background(containerColor, shape),
     ) {
         rows.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider(color = KeeCapsuleTheme.colors.divider)
@@ -53,11 +53,11 @@ private fun CardGroupPreview() {
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
                     )
                 }
             },
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

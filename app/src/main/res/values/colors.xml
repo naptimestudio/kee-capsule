@@ -27,7 +27,6 @@
       selected text in the password field.
     -->
     <color name="status_bar">#17366D</color>
-    <color name="close_button_background">#E2E8F0</color>
     <color name="text_selection">#17366D</color>
 
     <!-- Password strength, from weakest to strongest. -->

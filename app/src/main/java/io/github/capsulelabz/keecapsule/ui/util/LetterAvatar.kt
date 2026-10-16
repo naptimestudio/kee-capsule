@@ -18,14 +18,12 @@ object LetterAvatar {
         0xFFE11D48.toInt(), // rose
         0xFFDB2777.toInt(), // pink
         0xFF7C3AED.toInt(), // violet
-        0xFF4F46E5.toInt() // indigo
+        0xFF4F46E5.toInt(), // indigo
     )
 
     /** The first letter or digit of [title], upper-cased, or "?" when it has none. */
-    fun letterFor(title: String): String =
-        title.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"
+    fun letterFor(title: String): String = title.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"
 
     @ColorInt
-    fun colorFor(title: String): Int =
-        palette[Math.floorMod(title.trim().lowercase().hashCode(), palette.size)]
+    fun colorFor(title: String): Int = palette[Math.floorMod(title.trim().lowercase().hashCode(), palette.size)]
 }

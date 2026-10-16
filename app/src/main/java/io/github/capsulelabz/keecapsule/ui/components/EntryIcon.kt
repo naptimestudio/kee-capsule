@@ -27,12 +27,7 @@ import io.github.capsulelabz.keecapsule.ui.util.LetterAvatar
  * by KeePassXC, otherwise a [LetterAvatar]. Decorative, as the title is always shown beside it.
  */
 @Composable
-fun EntryIcon(
-    title: String,
-    customIcon: ByteArray?,
-    size: Dp,
-    modifier: Modifier = Modifier
-) {
+fun EntryIcon(title: String, customIcon: ByteArray?, size: Dp, modifier: Modifier = Modifier) {
     val bitmap = remember(customIcon) { KeePassIconResolver.getCustomBitmap(customIcon)?.asImageBitmap() }
 
     if (bitmap != null) {
@@ -42,12 +37,12 @@ fun EntryIcon(
             modifier = modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(KeeCapsuleTheme.colors.mutedBackground)
+                .background(KeeCapsuleTheme.colors.mutedBackground),
         ) {
             Image(
                 bitmap = bitmap,
                 contentDescription = null,
-                modifier = Modifier.size(size * 0.6f)
+                modifier = Modifier.size(size * 0.6f),
             )
         }
     } else {
@@ -56,13 +51,13 @@ fun EntryIcon(
             modifier = modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(Color(LetterAvatar.colorFor(title)))
+                .background(Color(LetterAvatar.colorFor(title))),
         ) {
             Text(
                 text = LetterAvatar.letterFor(title),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
-                fontSize = (size.value * 0.42f).sp
+                fontSize = (size.value * 0.42f).sp,
             )
         }
     }

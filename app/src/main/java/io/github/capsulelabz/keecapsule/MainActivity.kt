@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
                             closeCreateDrawer()
                             navController.popBackStack(
                                 if (vaultOpen) R.id.vaultFragment else R.id.homeFragment,
-                                false
+                                false,
                             )
                         },
                         onAddClick = {
@@ -104,11 +104,16 @@ class MainActivity : AppCompatActivity() {
                         onSettingsClick = {
                             closeCreateDrawer()
                             when (navController.currentDestination?.id) {
-                                R.id.homeFragment -> navController.navigate(R.id.action_homeFragment_to_settingsFragment)
-                                R.id.vaultFragment -> navController.navigate(R.id.action_vaultFragment_to_settingsFragment)
+                                R.id.homeFragment -> navController.navigate(
+                                    R.id.action_homeFragment_to_settingsFragment,
+                                )
+
+                                R.id.vaultFragment -> navController.navigate(
+                                    R.id.action_vaultFragment_to_settingsFragment,
+                                )
                                 // Already on Settings: nothing to do.
                             }
-                        }
+                        },
                     )
                 }
             }
@@ -135,7 +140,7 @@ class MainActivity : AppCompatActivity() {
                         onCreateAction(action, groupName)
                     },
                     onClose = ::closeCreateDrawer,
-                    onHidden = { createDrawerView.isVisible = false }
+                    onHidden = { createDrawerView.isVisible = false },
                 )
             }
         }
@@ -168,10 +173,12 @@ class MainActivity : AppCompatActivity() {
                     navController.navigate(R.id.action_vaultFragment_to_entryDetailsFragment)
                 }
             }
+
             CreateAction.NewGroup -> {
                 if (onSettings) navController.popBackStack(R.id.vaultFragment, false)
                 groupName?.let { vaultViewModel.addGroup(this, it) }
             }
+
             CreateAction.NewDatabase, CreateAction.OpenDatabase -> {
                 if (onSettings) navController.popBackStack(R.id.homeFragment, false)
                 // Home owns the system file pickers. The request is held until Home is started.

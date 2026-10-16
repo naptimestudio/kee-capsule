@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -40,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
-import io.github.capsulelabz.keecapsule.data.model.ProtectedPassword
 import io.github.capsulelabz.keecapsule.data.model.SearchResultItem
 import io.github.capsulelabz.keecapsule.ui.components.ActionIcon
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
@@ -75,7 +75,7 @@ internal fun VaultScreen(
     clearFocusSignal: Int,
     isSaving: Boolean,
     actions: VaultActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var renaming by rememberSaveable { mutableStateOf(false) }
     val groupListStates = rememberSaveableStateHolder()
@@ -86,7 +86,7 @@ internal fun VaultScreen(
         modifier = modifier
             .fillMaxSize()
             .background(KeeCapsuleTheme.colors.primaryBackground)
-            .statusBarsPadding()
+            .statusBarsPadding(),
     ) {
         VaultTopBar(
             title = title,
@@ -95,7 +95,7 @@ internal fun VaultScreen(
             canRename = group != null,
             onBack = actions::onBack,
             onRename = { renaming = true },
-            onLock = actions::onLock
+            onLock = actions::onLock,
         )
 
         // Searches the whole vault, not just the open group.
@@ -111,7 +111,7 @@ internal fun VaultScreen(
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
                     contentDescription = null,
-                    tint = KeeCapsuleTheme.colors.icon
+                    tint = KeeCapsuleTheme.colors.icon,
                 )
             },
             trailingContent = if (query.isNotEmpty()) {
@@ -120,7 +120,7 @@ internal fun VaultScreen(
                         iconRes = R.drawable.ic_close,
                         contentDescription = stringResource(R.string.clear_search),
                         onClick = { actions.onQueryChange("") },
-                        tint = KeeCapsuleTheme.colors.icon
+                        tint = KeeCapsuleTheme.colors.icon,
                     )
                 }
             } else {
@@ -128,7 +128,7 @@ internal fun VaultScreen(
             },
             modifier = Modifier
                 .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 16.dp)
+                .padding(top = 8.dp, bottom = 16.dp),
         )
 
         LoadingBar(visible = isSaving)
@@ -140,7 +140,7 @@ internal fun VaultScreen(
                     onOpen = { result ->
                         groupListStates.removeState(result.groupUuid)
                         actions.onOpenSearchResult(result)
-                    }
+                    },
                 )
             } else if (group != null) {
                 // Each group keeps its own scroll position while it is on the way back: Back or the
@@ -153,7 +153,7 @@ internal fun VaultScreen(
                         onOpenGroup = { child ->
                             groupListStates.removeState(child.uuid)
                             actions.onOpenGroup(child)
-                        }
+                        },
                     )
                 }
             }
@@ -169,7 +169,7 @@ internal fun VaultScreen(
                 renaming = false
                 actions.onRename(it)
             },
-            onCancel = { renaming = false }
+            onCancel = { renaming = false },
         )
     }
 }
@@ -182,19 +182,21 @@ private fun GroupList(group: KeePassGroup, actions: VaultActions, onOpenGroup: (
     LazyColumn(contentPadding = PaddingValues(bottom = ListBottomPadding)) {
         items(group.subGroups, key = { "group-${it.uuid}" }) { child ->
             val hasContents = child.entryCount > 0 || child.groupCount > 0
+            val entries = pluralStringResource(R.plurals.entry_count, child.entryCount, child.entryCount)
+            val groups = pluralStringResource(R.plurals.group_count, child.groupCount, child.groupCount)
             SwipeToDeleteRow(
                 title = child.name,
-                subtitle = stringResource(R.string.group_subtitle, child.entryCount, child.groupCount),
+                subtitle = stringResource(R.string.group_subtitle, entries, groups),
                 customIcon = child.customIcon,
                 isGroup = true,
                 deleteTitle = stringResource(R.string.delete_group),
                 deleteMessage = if (hasContents) {
-                    stringResource(R.string.confirm_delete_group_warning, child.name, child.entryCount, child.groupCount)
+                    stringResource(R.string.confirm_delete_group_warning, child.name, entries, groups)
                 } else {
                     stringResource(R.string.confirm_delete_group, child.name)
                 },
                 onClick = { onOpenGroup(child) },
-                onDelete = { actions.onDeleteGroup(child) }
+                onDelete = { actions.onDeleteGroup(child) },
             )
         }
         items(group.entries, key = { "entry-${it.uuid}" }) { entry ->
@@ -206,7 +208,7 @@ private fun GroupList(group: KeePassGroup, actions: VaultActions, onOpenGroup: (
                 deleteTitle = stringResource(R.string.delete_entry),
                 deleteMessage = stringResource(R.string.confirm_delete_entry, entry.title),
                 onClick = { actions.onOpenEntry(entry) },
-                onDelete = { actions.onDeleteEntry(entry) }
+                onDelete = { actions.onDeleteEntry(entry) },
             )
         }
     }
@@ -219,7 +221,7 @@ private fun BoxScope.SearchResults(results: List<SearchResultItem>, onOpen: (Sea
             text = stringResource(R.string.search_no_results),
             style = MaterialTheme.typography.bodyLarge,
             color = KeeCapsuleTheme.colors.textSecondary,
-            modifier = Modifier.align(Alignment.Center)
+            modifier = Modifier.align(Alignment.Center),
         )
         return
     }
@@ -235,6 +237,7 @@ private fun BoxScope.SearchResults(results: List<SearchResultItem>, onOpen: (Sea
                 is KeePassGroup -> SearchResultRow(item.name, result.path, item.customIcon, true) {
                     onOpen(result)
                 }
+
                 is KeePassEntry -> SearchResultRow(item.title, result.path, item.customIcon, false) {
                     onOpen(result)
                 }
@@ -252,14 +255,14 @@ private fun VaultTopBar(
     canRename: Boolean,
     onBack: () -> Unit,
     onRename: () -> Unit,
-    onLock: () -> Unit
+    onLock: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = 4.dp),
     ) {
         if (canGoBack) {
             IconButton(onClick = onBack, enabled = enabled, colors = greyIconButtonColors()) {
@@ -275,7 +278,7 @@ private fun VaultTopBar(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = if (canGoBack) 4.dp else 12.dp)
+                .padding(start = if (canGoBack) 4.dp else 12.dp),
         )
         IconButton(onClick = onRename, enabled = enabled && canRename, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.rename))
@@ -288,8 +291,7 @@ private fun VaultTopBar(
 
 /** Grey icons for the top bar, like the Home screen's row icons. */
 @Composable
-private fun greyIconButtonColors() =
-    IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
+private fun greyIconButtonColors() = IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
 
 private val previewActions = object : VaultActions {
     override fun onBack() {}
@@ -308,7 +310,7 @@ private val previewGroup = KeePassGroup(
     uuid = "g1",
     name = "Vault",
     subGroups = listOf(KeePassGroup(uuid = "g2", name = "Personal", entryCount = 4, groupCount = 1)),
-    entries = listOf(previewProton, KeePassEntry(uuid = "e2", title = "Bank", username = ""))
+    entries = listOf(previewProton, KeePassEntry(uuid = "e2", title = "Bank", username = "")),
 )
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 720, name = "Group")
@@ -323,7 +325,7 @@ private fun VaultScreenGroupPreview() {
             query = "",
             clearFocusSignal = 0,
             isSaving = false,
-            actions = previewActions
+            actions = previewActions,
         )
     }
 }
@@ -340,7 +342,7 @@ private fun VaultScreenSearchPreview() {
             query = "pro",
             clearFocusSignal = 0,
             isSaving = false,
-            actions = previewActions
+            actions = previewActions,
         )
     }
 }

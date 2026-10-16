@@ -105,7 +105,7 @@ internal fun SecurePasswordField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     imeAction: ImeAction = ImeAction.Done,
-    onImeAction: (() -> Unit)? = null
+    onImeAction: (() -> Unit)? = null,
 ) {
     val textColour = KeeCapsuleTheme.colors.textPrimary.toArgb()
     val hintColour = KeeCapsuleTheme.colors.textPlaceholder.toArgb()
@@ -119,7 +119,7 @@ internal fun SecurePasswordField(
         modifier = modifier
             .fillMaxWidth()
             .background(KeeCapsuleTheme.colors.fieldBackground, RoundedCornerShape(12.dp))
-            .padding(start = 16.dp, end = 4.dp)
+            .padding(start = 16.dp, end = 4.dp),
     ) {
         AndroidView(
             factory = {
@@ -154,12 +154,12 @@ internal fun SecurePasswordField(
                     input.setSelection(cursor)
                 }
             },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         PasswordVisibilityToggle(
             visible = visible,
             onToggle = { visible = !visible },
-            tint = KeeCapsuleTheme.colors.icon
+            tint = KeeCapsuleTheme.colors.icon,
         )
     }
 }

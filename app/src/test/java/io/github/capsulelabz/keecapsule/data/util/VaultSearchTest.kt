@@ -6,10 +6,10 @@ import app.keemobile.kotpass.models.Entry
 import app.keemobile.kotpass.models.EntryFields
 import app.keemobile.kotpass.models.EntryValue
 import app.keemobile.kotpass.models.Group
-import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class VaultSearchTest {
 
@@ -18,7 +18,7 @@ class VaultSearchTest {
         userName: String = "",
         url: String = "",
         password: String = "",
-        notes: String = ""
+        notes: String = "",
     ) = Entry(
         uuid = UUID.randomUUID(),
         fields = EntryFields.createDefault() + listOf(
@@ -26,15 +26,14 @@ class VaultSearchTest {
             BasicField.UserName() to EntryValue.Plain(userName),
             BasicField.Password() to EntryValue.Encrypted(EncryptedValue.fromString(password)),
             BasicField.Url() to EntryValue.Plain(url),
-            BasicField.Notes() to EntryValue.Plain(notes)
-        )
+            BasicField.Notes() to EntryValue.Plain(notes),
+        ),
     )
 
     private fun group(name: String, groups: List<Group> = emptyList(), entries: List<Entry> = emptyList()) =
         Group(uuid = UUID.randomUUID(), name = name, groups = groups, entries = entries)
 
-    private fun titles(hits: List<VaultSearchHit>) =
-        hits.map { it.entry?.fields?.title?.content ?: it.group!!.name }
+    private fun titles(hits: List<VaultSearchHit>) = hits.map { it.entry?.fields?.title?.content ?: it.group!!.name }
 
     @Test
     fun search_matchesTitleUsernameAndUrl_ignoringCase() {
@@ -44,8 +43,8 @@ class VaultSearchTest {
                 entry("GitHub"),
                 entry("Mail", userName = "me@github.com"),
                 entry("Work SSO", url = "https://GITHUB.com/org"),
-                entry("Bank")
-            )
+                entry("Bank"),
+            ),
         )
 
         assertEquals(listOf("GitHub", "Mail", "Work SSO"), titles(VaultSearch.search(root, "gitHub", null)))

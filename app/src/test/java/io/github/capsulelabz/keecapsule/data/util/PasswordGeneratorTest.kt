@@ -20,7 +20,7 @@ class PasswordGeneratorTest {
             includeUppercase = true,
             includeLowercase = true,
             includeDigits = true,
-            includeSymbols = true
+            includeSymbols = true,
         )
         val password = PasswordGenerator.generate(config)
         assertEquals(32, password.length)
@@ -37,7 +37,7 @@ class PasswordGeneratorTest {
             includeUppercase = false,
             includeLowercase = false,
             includeDigits = true,
-            includeSymbols = false
+            includeSymbols = false,
         )
         val password = PasswordGenerator.generate(config)
         assertEquals(10, password.length)
@@ -51,7 +51,7 @@ class PasswordGeneratorTest {
             includeUppercase = false,
             includeLowercase = false,
             includeDigits = false,
-            includeSymbols = false
+            includeSymbols = false,
         )
         val password = PasswordGenerator.generate(config)
         assertEquals(12, password.length)

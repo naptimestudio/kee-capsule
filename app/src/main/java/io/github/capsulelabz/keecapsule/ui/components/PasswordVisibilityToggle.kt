@@ -16,13 +16,13 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 internal fun PasswordVisibilityToggle(
     visible: Boolean,
     tint: Color = KeeCapsuleTheme.colors.brand,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
 ) {
     ActionIcon(
         iconRes = if (visible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
         contentDescription = stringResource(if (visible) R.string.hide_password else R.string.show_password),
         onClick = onToggle,
-        tint = tint
+        tint = tint,
     )
 }
 

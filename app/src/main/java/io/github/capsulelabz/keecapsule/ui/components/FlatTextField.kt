@@ -59,7 +59,7 @@ internal fun FlatTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     leadingContent: (@Composable () -> Unit)? = null,
-    trailingContent: (@Composable () -> Unit)? = null
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     FlatTextFieldCard(
         isEmpty = value.isEmpty(),
@@ -69,7 +69,7 @@ internal fun FlatTextField(
         textFieldModifier = textFieldModifier,
         singleLine = singleLine,
         leadingContent = leadingContent,
-        trailingContent = trailingContent
+        trailingContent = trailingContent,
     ) { fieldModifier, textStyle, cursorBrush, decorationBox ->
         BasicTextField(
             value = value,
@@ -83,7 +83,7 @@ internal fun FlatTextField(
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,
             decorationBox = decorationBox,
-            modifier = fieldModifier
+            modifier = fieldModifier,
         )
     }
 }
@@ -107,7 +107,7 @@ internal fun FlatTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     leadingContent: (@Composable () -> Unit)? = null,
-    trailingContent: (@Composable () -> Unit)? = null
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     FlatTextFieldCard(
         isEmpty = value.text.isEmpty(),
@@ -117,7 +117,7 @@ internal fun FlatTextField(
         textFieldModifier = textFieldModifier,
         singleLine = singleLine,
         leadingContent = leadingContent,
-        trailingContent = trailingContent
+        trailingContent = trailingContent,
     ) { fieldModifier, textStyle, cursorBrush, decorationBox ->
         BasicTextField(
             value = value,
@@ -131,7 +131,7 @@ internal fun FlatTextField(
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,
             decorationBox = decorationBox,
-            modifier = fieldModifier
+            modifier = fieldModifier,
         )
     }
 }
@@ -154,15 +154,15 @@ private fun FlatTextFieldCard(
         modifier: Modifier,
         textStyle: TextStyle,
         cursorBrush: Brush,
-        decorationBox: @Composable (innerTextField: @Composable () -> Unit) -> Unit
-    ) -> Unit
+        decorationBox: @Composable (innerTextField: @Composable () -> Unit) -> Unit,
+    ) -> Unit,
 ) {
     Row(
         verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
         modifier = modifier
             .fillMaxWidth()
             .background(containerColor, RoundedCornerShape(12.dp))
-            .padding(start = 16.dp, end = if (trailingContent != null) 4.dp else 16.dp)
+            .padding(start = 16.dp, end = if (trailingContent != null) 4.dp else 16.dp),
     ) {
         leadingContent?.invoke()
 
@@ -172,13 +172,13 @@ private fun FlatTextFieldCard(
                 .padding(
                     start = if (leadingContent != null) 12.dp else 0.dp,
                     top = 18.dp,
-                    bottom = 18.dp
+                    bottom = 18.dp,
                 )
                 .then(textFieldModifier),
             MaterialTheme.typography.bodyLarge.copy(
-                color = KeeCapsuleTheme.colors.textPrimary
+                color = KeeCapsuleTheme.colors.textPrimary,
             ),
-            SolidColor(KeeCapsuleTheme.colors.cursor)
+            SolidColor(KeeCapsuleTheme.colors.cursor),
         ) { innerTextField ->
             // Placeholder and field must share one container: decorationBox emits its
             // content into a single slot, so two siblings would have no defined layout.
@@ -187,7 +187,7 @@ private fun FlatTextFieldCard(
                     Text(
                         text = placeholder,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = KeeCapsuleTheme.colors.textPlaceholder
+                        color = KeeCapsuleTheme.colors.textPlaceholder,
                     )
                 }
                 innerTextField()
@@ -209,7 +209,7 @@ private fun FlatTextFieldPreview() {
                 onValueChange = {},
                 placeholder = "Password",
                 visualTransformation = PasswordVisualTransformation(),
-                trailingContent = { PasswordVisibilityToggle(visible = false, onToggle = {}) }
+                trailingContent = { PasswordVisibilityToggle(visible = false, onToggle = {}) },
             )
             FlatTextField(
                 value = "",
@@ -219,21 +219,21 @@ private fun FlatTextFieldPreview() {
                     Icon(
                         painterResource(R.drawable.ic_search),
                         contentDescription = null,
-                        tint = KeeCapsuleTheme.colors.icon
+                        tint = KeeCapsuleTheme.colors.icon,
                     )
-                }
+                },
             )
             FlatTextField(
                 value = TextFieldValue("Personal", selection = TextRange(0, 8)),
                 onValueChange = {},
-                placeholder = "Group name"
+                placeholder = "Group name",
             )
             FlatTextField(
                 value = "Recovery codes are in the safe.\nTeam account, shared with design.",
                 onValueChange = {},
                 placeholder = "Notes",
                 singleLine = false,
-                minLines = 4
+                minLines = 4,
             )
         }
     }

@@ -2,9 +2,9 @@ package io.github.capsulelabz.keecapsule.ui.vault
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
@@ -40,8 +40,8 @@ import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.ui.components.ConfirmDialog
 import io.github.capsulelabz.keecapsule.ui.components.EntryIcon
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private enum class SwipeState { Closed, Open }
 
@@ -59,7 +59,7 @@ private fun NodeIcon(title: String, customIcon: ByteArray?, isGroup: Boolean) {
             tint = KeeCapsuleTheme.colors.icon,
             modifier = Modifier
                 .size(40.dp)
-                .padding(4.dp)
+                .padding(4.dp),
         )
     } else {
         EntryIcon(title = title, customIcon = customIcon, size = 40.dp)
@@ -74,7 +74,7 @@ private fun NodeCard(
     customIcon: ByteArray?,
     isGroup: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -83,7 +83,7 @@ private fun NodeCard(
             .clip(RoundedCornerShape(12.dp))
             .background(KeeCapsuleTheme.colors.cardBackground)
             .clickable(onClick = onClick)
-            .padding(12.dp)
+            .padding(12.dp),
     ) {
         NodeIcon(title = title, customIcon = customIcon, isGroup = isGroup)
         Column(Modifier.padding(start = 16.dp)) {
@@ -92,14 +92,14 @@ private fun NodeCard(
                 style = MaterialTheme.typography.titleMedium,
                 color = KeeCapsuleTheme.colors.textPrimary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = KeeCapsuleTheme.colors.textSecondary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -119,7 +119,7 @@ internal fun SwipeToDeleteRow(
     deleteTitle: String,
     deleteMessage: String,
     onClick: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
 ) {
     val openDistance = with(LocalDensity.current) { SwipeDistance.toPx() }
     val state = remember(openDistance) {
@@ -128,7 +128,7 @@ internal fun SwipeToDeleteRow(
             anchors = DraggableAnchors {
                 SwipeState.Closed at 0f
                 SwipeState.Open at -openDistance
-            }
+            },
         )
     }
     val scope = rememberCoroutineScope()
@@ -137,7 +137,7 @@ internal fun SwipeToDeleteRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         // The delete button sits underneath and is uncovered as the card slides left. It takes
         // its height from the card: a list row has no height of its own to fill.
@@ -149,13 +149,13 @@ internal fun SwipeToDeleteRow(
                 .width(DeleteButtonWidth)
                 .clip(RoundedCornerShape(12.dp))
                 .background(KeeCapsuleTheme.colors.error)
-                .clickable { confirmingDelete = true }
+                .clickable { confirmingDelete = true },
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_delete),
                 contentDescription = stringResource(R.string.delete),
                 tint = KeeCapsuleTheme.colors.onBrand,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(28.dp),
             )
         }
 
@@ -173,7 +173,7 @@ internal fun SwipeToDeleteRow(
             },
             modifier = Modifier
                 .offset { IntOffset(state.requireOffset().roundToInt(), 0) }
-                .anchoredDraggable(state, Orientation.Horizontal)
+                .anchoredDraggable(state, Orientation.Horizontal),
         )
     }
 
@@ -190,7 +190,7 @@ internal fun SwipeToDeleteRow(
             onCancel = {
                 confirmingDelete = false
                 scope.launch { state.animateTo(SwipeState.Closed) }
-            }
+            },
         )
     }
 }
@@ -202,7 +202,7 @@ internal fun SearchResultRow(
     path: String,
     customIcon: ByteArray?,
     isGroup: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     NodeCard(
         title = title,
@@ -210,7 +210,7 @@ internal fun SearchResultRow(
         customIcon = customIcon,
         isGroup = isGroup,
         onClick = onClick,
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
     )
 }
 
@@ -227,14 +227,14 @@ private fun VaultRowPreview() {
                 deleteTitle = "Delete Group",
                 deleteMessage = "",
                 onClick = {},
-                onDelete = {}
+                onDelete = {},
             )
             SearchResultRow(
                 title = "Proton",
                 path = "Personal › Email",
                 customIcon = null,
                 isGroup = false,
-                onClick = {}
+                onClick = {},
             )
         }
     }

@@ -82,7 +82,7 @@ class HomeFragment : Fragment() {
                         onUnlock = { dialog = HomeDialog.Unlock(it.uriString) },
                         onRemove = { dialog = HomeDialog.Remove(it.uriString) },
                         onOpenFile = ::openExistingDatabase,
-                        onCreateFile = ::createNewDatabase
+                        onCreateFile = ::createNewDatabase,
                     )
                     HomeDialogs()
                 }
@@ -114,10 +114,12 @@ class HomeFragment : Fragment() {
                     closeDialog()
                     findNavController().navigate(R.id.action_homeFragment_to_vaultFragment)
                 }
+
                 is VaultOpening.Failed -> {
                     vaultViewModel.acknowledgeOpening()
                     Toast.makeText(requireContext(), opening.message, Toast.LENGTH_LONG).show()
                 }
+
                 VaultOpening.Idle, VaultOpening.Working, null -> Unit
             }
         }
@@ -142,7 +144,7 @@ class HomeFragment : Fragment() {
                     is HomeDialog.Unlock -> KIND_UNLOCK
                     is HomeDialog.Create -> KIND_CREATE
                     is HomeDialog.Remove -> KIND_REMOVE
-                }
+                },
             )
         }
     }
@@ -168,15 +170,17 @@ class HomeFragment : Fragment() {
             is HomeDialog.Unlock -> UnlockDialog(
                 isUnlocking = isWorking,
                 onUnlock = { unlock(current.uriString.toUri(), it) },
-                onCancel = ::closeDialog
+                onCancel = ::closeDialog,
             )
+
             is HomeDialog.Create -> CreateDatabaseDialog(
                 isCreating = isWorking,
                 onCreate = { name, passwordBytes, memoryInMb, iterations, parallelism ->
                     create(current.uriString.toUri(), name, passwordBytes, memoryInMb, iterations, parallelism)
                 },
-                onCancel = ::closeDialog
+                onCancel = ::closeDialog,
             )
+
             // Removing only forgets the database; the file stays on the phone.
             is HomeDialog.Remove -> {
                 val vault = vaults.firstOrNull { it.uriString == current.uriString }
@@ -192,10 +196,11 @@ class HomeFragment : Fragment() {
                             closeDialog()
                             remove(vault)
                         },
-                        onCancel = ::closeDialog
+                        onCancel = ::closeDialog,
                     )
                 }
             }
+
             null -> Unit
         }
     }
@@ -209,7 +214,7 @@ class HomeFragment : Fragment() {
         vaultViewModel.unlock(
             context = requireContext().applicationContext,
             uri = uri,
-            passwordBytes = passwordBytes
+            passwordBytes = passwordBytes,
         )
     }
 
@@ -219,7 +224,7 @@ class HomeFragment : Fragment() {
         passwordBytes: ByteArray,
         memoryInMb: Int,
         iterations: Int,
-        parallelism: Int
+        parallelism: Int,
     ) {
         vaultViewModel.createVault(
             context = requireContext().applicationContext,
@@ -228,7 +233,7 @@ class HomeFragment : Fragment() {
             passwordBytes = passwordBytes,
             memoryInMb = memoryInMb,
             iterations = iterations,
-            parallelism = parallelism
+            parallelism = parallelism,
         )
     }
 

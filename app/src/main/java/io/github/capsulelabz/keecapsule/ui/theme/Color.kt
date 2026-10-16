@@ -68,7 +68,7 @@ data class AppColors(
     /** Destructive actions such as Delete, and validation messages. */
     val error: Color,
     /** Dims the screen behind the create drawer. */
-    val scrim: Color
+    val scrim: Color,
 )
 
 val LightColors = AppColors(
@@ -87,7 +87,7 @@ val LightColors = AppColors(
     onBrand = Color(0xFFFFFFFF),
     cursor = Color(0xFF00B4D8),
     error = Color(0xFFB3261E),
-    scrim = Color(0x52000000)
+    scrim = Color(0x52000000),
 )
 
 // Dark mode is disabled for now (see Theme.kt). These are the untuned values the old dark
@@ -108,7 +108,7 @@ val DarkColors = AppColors(
     onBrand = Color(0xFFFFFFFF),
     cursor = Color(0xFF00B4D8),
     error = Color(0xFFF2B8B5),
-    scrim = Color(0x52000000)
+    scrim = Color(0x52000000),
 )
 
 // Strength colours stay in colors.xml, reached through PasswordStrengthLevel.colorResId.

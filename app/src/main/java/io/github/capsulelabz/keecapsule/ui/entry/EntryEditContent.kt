@@ -37,7 +37,7 @@ internal fun EntryEditContent(
     draft: EntryDraft,
     isNew: Boolean,
     onDraftChange: (EntryDraft) -> Unit,
-    onGeneratePassword: () -> Unit
+    onGeneratePassword: () -> Unit,
 ) {
     var passwordRevealed by rememberSaveable { mutableStateOf(false) }
     val titleFocus = remember { FocusRequester() }
@@ -58,8 +58,8 @@ internal fun EntryEditContent(
             textFieldModifier = Modifier.focusRequester(titleFocus),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Next
-            )
+                imeAction = ImeAction.Next,
+            ),
         )
     }
 
@@ -69,7 +69,7 @@ internal fun EntryEditContent(
             onValueChange = { onDraftChange(draft.copy(username = it)) },
             placeholder = stringResource(R.string.username),
             containerColor = fieldColour,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
         )
     }
 
@@ -88,10 +88,10 @@ internal fun EntryEditContent(
                         R.drawable.ic_edit,
                         stringResource(R.string.edit_password),
                         onGeneratePassword,
-                        tint = iconTint
+                        tint = iconTint,
                     )
                 }
-            }
+            },
         )
     }
 
@@ -101,7 +101,7 @@ internal fun EntryEditContent(
             onValueChange = { onDraftChange(draft.copy(url = it)) },
             placeholder = "https://",
             containerColor = fieldColour,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         )
     }
 
@@ -113,7 +113,7 @@ internal fun EntryEditContent(
             containerColor = fieldColour,
             singleLine = false,
             minLines = 4,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
     }
 }
@@ -125,7 +125,7 @@ private fun LabeledField(label: String, field: @Composable () -> Unit) {
         text = label,
         style = MaterialTheme.typography.labelLarge,
         color = KeeCapsuleTheme.colors.textSecondary,
-        modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp)
+        modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp),
     )
     field()
 }

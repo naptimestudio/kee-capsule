@@ -32,7 +32,7 @@ private fun AppColors.toMaterial(base: ColorScheme): ColorScheme = base.copy(
     surfaceVariant = mutedBackground,
     onSurfaceVariant = textSecondary,
     outlineVariant = divider,
-    error = error
+    error = error,
 )
 
 @Composable
@@ -41,14 +41,14 @@ fun KeeCapsuleTheme(
     //  isSystemInDarkTheme() (and the theme parent in res/values/themes.xml) to re-enable.
     //  DarkColors in Color.kt is kept as the starting point for that work.
     darkTheme: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) DarkColors else LightColors
     CompositionLocalProvider(LocalAppColors provides colors) {
         MaterialTheme(
             colorScheme = colors.toMaterial(if (darkTheme) darkColorScheme() else lightColorScheme()),
             typography = Typography,
-            content = content
+            content = content,
         )
     }
 }

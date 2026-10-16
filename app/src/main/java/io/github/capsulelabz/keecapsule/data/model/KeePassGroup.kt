@@ -10,7 +10,7 @@ data class KeePassGroup(
     // Real counts from the database. A shallow group (a list row) has empty [entries] and
     // [subGroups] because its contents are not loaded, so the row's subtitle must use these.
     val entryCount: Int = entries.size,
-    val groupCount: Int = subGroups.size
+    val groupCount: Int = subGroups.size,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

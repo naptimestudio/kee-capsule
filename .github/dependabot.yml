@@ -1,0 +1,24 @@
+version: 2
+
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      androidx:
+        patterns:
+          - "androidx.*"
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+
+  # The composite actions under .github/actions hold pinned actions too.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup/java
+      - /.github/actions/setup/gradle
+    schedule:
+      interval: weekly

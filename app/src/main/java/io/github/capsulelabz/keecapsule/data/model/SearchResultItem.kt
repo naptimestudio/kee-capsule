@@ -8,8 +8,4 @@ package io.github.capsulelabz.keecapsule.data.model
  *  match, or the group containing the entry for an entry match.
  * @property path Where the match lives, e.g. "Personal › Email".
  */
-data class SearchResultItem(
-    val item: Any,
-    val groupUuid: String,
-    val path: String
-)
+data class SearchResultItem(val item: Any, val groupUuid: String, val path: String)

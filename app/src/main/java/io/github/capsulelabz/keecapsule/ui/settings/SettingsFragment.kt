@@ -38,43 +38,37 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
  */
 class SettingsFragment : Fragment() {
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View = ComposeView(requireContext()).apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
-            KeeCapsuleTheme {
-                SettingsScreen()
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                KeeCapsuleTheme {
+                    SettingsScreen()
+                }
             }
         }
-    }
 }
 
 @Composable
-private fun SettingsScreen(
-    modifier: Modifier = Modifier,
-    versionName: String = BuildConfig.VERSION_NAME
-) {
+private fun SettingsScreen(modifier: Modifier = Modifier, versionName: String = BuildConfig.VERSION_NAME) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(KeeCapsuleTheme.colors.primaryBackground)
             .statusBarsPadding()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
         // Sized and styled like the Vault screen's toolbar title.
         Box(
             contentAlignment = Alignment.CenterStart,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(56.dp),
         ) {
             Text(
                 text = stringResource(R.string.settings),
                 style = MaterialTheme.typography.titleLarge,
-                color = KeeCapsuleTheme.colors.textPrimary
+                color = KeeCapsuleTheme.colors.textPrimary,
             )
         }
 
@@ -85,23 +79,23 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 18.dp)
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.version),
                         style = MaterialTheme.typography.bodyLarge,
                         color = KeeCapsuleTheme.colors.textPrimary,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = versionName,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = KeeCapsuleTheme.colors.textSecondary
+                        color = KeeCapsuleTheme.colors.textSecondary,
                     )
                 }
             },
             // White, to stand out from the screen's light grey.
-            containerColor = KeeCapsuleTheme.colors.cardBackground
+            containerColor = KeeCapsuleTheme.colors.cardBackground,
         )
     }
 }
@@ -115,7 +109,7 @@ private fun SectionLabel(text: String) {
         color = KeeCapsuleTheme.colors.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, bottom = 8.dp)
+            .padding(start = 4.dp, bottom = 8.dp),
     )
 }
 

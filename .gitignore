@@ -12,6 +12,7 @@
 .gradle/
 build/
 **/build/
+.kotlin/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Local configuration file (contains SDK path, etc.)

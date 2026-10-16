@@ -23,13 +23,13 @@ internal fun ActionIcon(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = KeeCapsuleTheme.colors.brand
+    tint: Color = KeeCapsuleTheme.colors.brand,
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = contentDescription,
-            tint = tint
+            tint = tint,
         )
     }
 }

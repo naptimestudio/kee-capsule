@@ -25,11 +25,11 @@ internal fun SheetHeader(title: String, onClose: () -> Unit) {
         IconButton(
             onClick = onClose,
             colors = IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon),
-            modifier = Modifier.align(Alignment.CenterStart)
+            modifier = Modifier.align(Alignment.CenterStart),
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_close),
-                contentDescription = stringResource(R.string.close)
+                contentDescription = stringResource(R.string.close),
             )
         }
 
@@ -39,7 +39,7 @@ internal fun SheetHeader(title: String, onClose: () -> Unit) {
             fontWeight = FontWeight.Bold,
             color = KeeCapsuleTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center)
+            modifier = Modifier.align(Alignment.Center),
         )
     }
 }

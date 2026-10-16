@@ -61,7 +61,7 @@ fun CreateDrawer(
     location: String,
     onAction: (action: CreateAction, groupName: String?) -> Unit,
     onClose: () -> Unit,
-    onHidden: () -> Unit
+    onHidden: () -> Unit,
 ) {
     LaunchedEffect(visibleState.isIdle, visibleState.currentState) {
         if (visibleState.isIdle && !visibleState.currentState) onHidden()
@@ -73,7 +73,7 @@ fun CreateDrawer(
                 Modifier
                     .fillMaxSize()
                     .background(KeeCapsuleTheme.colors.scrim)
-                    .clickable(interactionSource = null, indication = null, onClick = onClose)
+                    .clickable(interactionSource = null, indication = null, onClick = onClose),
             )
         }
 
@@ -81,7 +81,7 @@ fun CreateDrawer(
             visibleState = visibleState,
             enter = slideInVertically { it },
             exit = slideOutVertically { it },
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             // Registered while open, after the screens' own Back handlers, so it runs first.
             BackHandler(onBack = onClose)
@@ -116,14 +116,14 @@ fun CreateDrawer(
                             } else {
                                 dragOffset.animateTo(0f)
                             }
-                        }
-                    )
+                        },
+                    ),
             ) {
                 CreateSheet(
                     vaultOpen = vaultOpen,
                     location = location,
                     onAction = onAction,
-                    onClose = onClose
+                    onClose = onClose,
                 )
             }
         }

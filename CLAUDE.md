@@ -9,9 +9,14 @@ through `ComposeView`. The only XML layout left is the activity's.
 ```bash
 ./gradlew :app:assembleDebug        # build
 ./gradlew :app:testDebugUnitTest    # unit tests (app/src/test)
+./gradlew :app:lintDebug            # Android Lint (fails on any warning)
+./gradlew ktlintCheck               # Kotlin style
+./gradlew ktlintFormat              # fix Kotlin style
+./gradlew :app:checkNoInternetPermission  # the release manifest must not contain INTERNET
 ```
 
-Treat any compiler warning (`w:`) in the build output as something to fix, not to ignore.
+Kotlin warnings fail the build (`allWarningsAsErrors`): fix them, don't ignore them. CI runs all of the
+above on every pull request.
 
 ## Code layout
 
@@ -68,7 +73,7 @@ change nothing, and post the plan. If the issue is unclear, ask questions instea
 **Implementing** (the `claude:implement` label, or an `@claude` comment asking for changes):
 
 1. Follow the approved plan, including any changes requested in the issue's comments.
-2. Run the build and the unit tests. Fix failures and warnings before going on.
+2. Run the build, the unit tests, Android Lint and ktlint. Fix failures and warnings before going on.
 3. Ask the `reviewer` subagent to check the diff, wait for its findings, and fix them.
 4. Commit with a Conventional Commits message and push.
 5. On an **issue**: open a pull request into `main` using the structure of

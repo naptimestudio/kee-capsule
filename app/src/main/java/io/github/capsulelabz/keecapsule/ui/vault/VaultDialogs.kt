@@ -24,12 +24,7 @@ import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
 /** Renames the open group, or the database at the root. Starts with [currentName] filled in. */
 @Composable
-internal fun RenameDialog(
-    title: String,
-    currentName: String,
-    onRename: (String) -> Unit,
-    onCancel: () -> Unit
-) {
+internal fun RenameDialog(title: String, currentName: String, onRename: (String) -> Unit, onCancel: () -> Unit) {
     // The old name starts selected, so typing replaces it.
     var name by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(currentName, selection = TextRange(0, currentName.length)))
@@ -47,14 +42,14 @@ internal fun RenameDialog(
             containerColor = KeeCapsuleTheme.colors.fieldBackground,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onRename(name.text) }),
-            textFieldModifier = Modifier.focusRequester(focusRequester)
+            textFieldModifier = Modifier.focusRequester(focusRequester),
         )
         DialogActions(
             confirmLabel = stringResource(R.string.rename),
             confirmEnabled = true,
             isBusy = false,
             onConfirm = { onRename(name.text) },
-            onCancel = onCancel
+            onCancel = onCancel,
         )
     }
 }

@@ -19,13 +19,13 @@ internal fun ConfirmDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
-    cancelLabel: String = stringResource(R.string.cancel)
+    cancelLabel: String = stringResource(R.string.cancel),
 ) {
     DialogCard(title = title, onDismiss = onCancel) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            color = KeeCapsuleTheme.colors.textPrimary
+            color = KeeCapsuleTheme.colors.textPrimary,
         )
         DialogActions(
             confirmLabel = confirmLabel,
@@ -33,7 +33,7 @@ internal fun ConfirmDialog(
             isBusy = false,
             onConfirm = onConfirm,
             onCancel = onCancel,
-            cancelLabel = cancelLabel
+            cancelLabel = cancelLabel,
         )
     }
 }
@@ -47,7 +47,7 @@ private fun ConfirmDialogPreview() {
             message = "Delete 'Proton'? This cannot be undone.",
             confirmLabel = "Delete",
             onConfirm = {},
-            onCancel = {}
+            onCancel = {},
         )
     }
 }

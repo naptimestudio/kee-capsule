@@ -27,19 +27,17 @@ class KdbxRepository(private val context: Context) {
     /**
      * Opens and decrypts a KDBX database using raw password bytes.
      */
-    fun openDatabase(fileUri: Uri, passwordBytes: ByteArray): KeePassDatabase {
-        return try {
-            val credentials = Credentials.from(EncryptedValue.fromBinary(passwordBytes))
-            val stream: InputStream =
-                context.contentResolver.openInputStream(fileUri)
-                    ?: throw IllegalStateException("Unable to open input stream for Uri: $fileUri")
+    fun openDatabase(fileUri: Uri, passwordBytes: ByteArray): KeePassDatabase = try {
+        val credentials = Credentials.from(EncryptedValue.fromBinary(passwordBytes))
+        val stream: InputStream =
+            context.contentResolver.openInputStream(fileUri)
+                ?: throw IllegalStateException("Unable to open input stream for Uri: $fileUri")
 
-            stream.use { inputStream ->
-                KeePassDatabase.decode(inputStream, credentials)
-            }
-        } finally {
-            Arrays.fill(passwordBytes, 0.toByte())
+        stream.use { inputStream ->
+            KeePassDatabase.decode(inputStream, credentials)
         }
+    } finally {
+        Arrays.fill(passwordBytes, 0.toByte())
     }
 
     /**
@@ -76,39 +74,37 @@ class KdbxRepository(private val context: Context) {
         passwordBytes: ByteArray,
         memoryInMb: Int = 32,
         iterations: Int = 2,
-        parallelism: Int = 2
-    ): KeePassDatabase {
-        return try {
-            val credentials = Credentials.from(EncryptedValue.fromBinary(passwordBytes))
-            val meta = Meta(name = databaseName)
+        parallelism: Int = 2,
+    ): KeePassDatabase = try {
+        val credentials = Credentials.from(EncryptedValue.fromBinary(passwordBytes))
+        val meta = Meta(name = databaseName)
 
-            val random = SecureRandom()
-            val defaultHeader = DatabaseHeader.Ver4x.create(random)
-            val argon2Params = (defaultHeader.kdfParameters as? KdfParameters.Argon2)?.copy(
-                parallelism = parallelism.toUInt(),
-                memory = (memoryInMb.toULong() * 1024UL * 1024UL),
-                iterations = iterations.toULong()
-            ) ?: defaultHeader.kdfParameters
+        val random = SecureRandom()
+        val defaultHeader = DatabaseHeader.Ver4x.create(random)
+        val argon2Params = (defaultHeader.kdfParameters as? KdfParameters.Argon2)?.copy(
+            parallelism = parallelism.toUInt(),
+            memory = (memoryInMb.toULong() * 1024UL * 1024UL),
+            iterations = iterations.toULong(),
+        ) ?: defaultHeader.kdfParameters
 
-            val header = defaultHeader.copy(kdfParameters = argon2Params)
-            val rootGroup = Group(
-                uuid = UUID.randomUUID(),
-                name = databaseName,
-                enableAutoType = GroupOverride.Enabled,
-                enableSearching = GroupOverride.Enabled
-            )
-            val db = KeePassDatabase.Ver4x(
-                credentials = credentials,
-                header = header,
-                content = DatabaseContent(meta = meta, group = rootGroup, deletedObjects = listOf()),
-                innerHeader = DatabaseInnerHeader.create(random)
-            )
+        val header = defaultHeader.copy(kdfParameters = argon2Params)
+        val rootGroup = Group(
+            uuid = UUID.randomUUID(),
+            name = databaseName,
+            enableAutoType = GroupOverride.Enabled,
+            enableSearching = GroupOverride.Enabled,
+        )
+        val db = KeePassDatabase.Ver4x(
+            credentials = credentials,
+            header = header,
+            content = DatabaseContent(meta = meta, group = rootGroup, deletedObjects = listOf()),
+            innerHeader = DatabaseInnerHeader.create(random),
+        )
 
-            saveDatabase(fileUri, db)
-            db
-        } finally {
-            Arrays.fill(passwordBytes, 0.toByte())
-        }
+        saveDatabase(fileUri, db)
+        db
+    } finally {
+        Arrays.fill(passwordBytes, 0.toByte())
     }
 
     companion object {

@@ -9,13 +9,19 @@ enum class PasswordStrengthLevel(
     val progressPercent: Int,
     @get:StringRes val labelResId: Int,
     @get:ColorRes val colorResId: Int,
-    @get:StringRes val descriptionResId: Int
+    @get:StringRes val descriptionResId: Int,
 ) {
     VERY_WEAK(0, 20, R.string.strength_very_weak, R.color.strength_very_weak, R.string.strength_desc_very_weak),
     WEAK(1, 40, R.string.strength_weak, R.color.strength_weak, R.string.strength_desc_weak),
     FAIR(2, 60, R.string.strength_fair, R.color.strength_fair, R.string.strength_desc_fair),
     STRONG(3, 80, R.string.strength_strong, R.color.strength_strong, R.string.strength_desc_strong),
-    VERY_STRONG(4, 100, R.string.strength_very_strong, R.color.strength_very_strong, R.string.strength_desc_very_strong)
+    VERY_STRONG(
+        4,
+        100,
+        R.string.strength_very_strong,
+        R.color.strength_very_strong,
+        R.string.strength_desc_very_strong,
+    ),
 }
 
 object PasswordStrengthCalculator {
@@ -49,11 +55,13 @@ object PasswordStrengthCalculator {
         if (hasDigit) varietyCount++
         if (hasSymbol) varietyCount++
 
+        val isVeryStrong = varietyCount >= 3 && (length >= 16 || (varietyCount == 4 && length >= 14))
+
         return when {
             length < 6 -> PasswordStrengthLevel.VERY_WEAK
             varietyCount == 1 || length < 8 -> PasswordStrengthLevel.WEAK
             varietyCount == 2 -> if (length >= 16) PasswordStrengthLevel.FAIR else PasswordStrengthLevel.WEAK
-            varietyCount >= 3 && (length >= 16 || (varietyCount == 4 && length >= 14)) -> PasswordStrengthLevel.VERY_STRONG
+            isVeryStrong -> PasswordStrengthLevel.VERY_STRONG
             (varietyCount >= 3 && length >= 12) || (varietyCount == 4 && length >= 10) -> PasswordStrengthLevel.STRONG
             else -> PasswordStrengthLevel.FAIR
         }

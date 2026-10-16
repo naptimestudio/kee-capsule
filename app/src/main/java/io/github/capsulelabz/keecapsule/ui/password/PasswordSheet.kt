@@ -54,7 +54,7 @@ fun PasswordSheet(
     onRegenerate: () -> Unit,
     onUsePassword: (String) -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var mode by rememberSaveable { mutableStateOf(PasswordSheetMode.Edit) }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
@@ -69,23 +69,26 @@ fun PasswordSheet(
             // generate options stay reachable.
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp)
+            .padding(bottom = 24.dp),
     ) {
         DragHandle()
 
         SheetHeader(
             title = stringResource(
-                if (mode == PasswordSheetMode.Generate) R.string.generate_password
-                else R.string.edit_password
+                if (mode == PasswordSheetMode.Generate) {
+                    R.string.generate_password
+                } else {
+                    R.string.edit_password
+                },
             ),
-            onClose = onClose
+            onClose = onClose,
         )
 
         Spacer(Modifier.height(8.dp))
 
         SegmentedModeToggle(
             selected = mode,
-            onSelect = { mode = it }
+            onSelect = { mode = it },
         )
 
         Spacer(Modifier.height(20.dp))
@@ -94,13 +97,13 @@ fun PasswordSheet(
         // reserves the height of the taller section and does not jump when switching tabs.
         EqualHeightSwitcher(
             selectedIndex = if (mode == PasswordSheetMode.Generate) 1 else 0,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             EditPasswordSection(
                 password = editedPassword,
                 onPasswordChange = onEditedPasswordChange,
                 passwordVisible = passwordVisible,
-                onToggleVisibility = { passwordVisible = !passwordVisible }
+                onToggleVisibility = { passwordVisible = !passwordVisible },
             )
 
             GeneratePasswordSection(
@@ -109,7 +112,7 @@ fun PasswordSheet(
                 password = generatedPassword,
                 onRegenerate = onRegenerate,
                 passwordVisible = generatedPasswordVisible,
-                onToggleVisibility = { generatedPasswordVisible = !generatedPasswordVisible }
+                onToggleVisibility = { generatedPasswordVisible = !generatedPasswordVisible },
             )
         }
 
@@ -121,50 +124,42 @@ fun PasswordSheet(
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(52.dp),
         ) {
             Text(
                 text = stringResource(R.string.use_password),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         }
     }
 }
 
 @Composable
-private fun SegmentedModeToggle(
-    selected: PasswordSheetMode,
-    onSelect: (PasswordSheetMode) -> Unit
-) {
+private fun SegmentedModeToggle(selected: PasswordSheetMode, onSelect: (PasswordSheetMode) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(KeeCapsuleTheme.colors.mutedBackground, RoundedCornerShape(24.dp))
-            .padding(4.dp)
+            .padding(4.dp),
     ) {
         SegmentButton(
             label = stringResource(R.string.edit_password),
             selected = selected == PasswordSheetMode.Edit,
             onClick = { onSelect(PasswordSheetMode.Edit) },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         SegmentButton(
             label = stringResource(R.string.generate_password),
             selected = selected == PasswordSheetMode.Generate,
             onClick = { onSelect(PasswordSheetMode.Generate) },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
 @Composable
-private fun SegmentButton(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun SegmentButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(20.dp)
     Box(
         contentAlignment = Alignment.Center,
@@ -173,16 +168,16 @@ private fun SegmentButton(
             .clip(shape)
             .background(
                 if (selected) KeeCapsuleTheme.colors.cardBackground else Color.Transparent,
-                shape
+                shape,
             )
             .then(
                 if (selected) {
                     Modifier.border(1.dp, KeeCapsuleTheme.colors.divider, shape)
                 } else {
                     Modifier
-                }
+                },
             )
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     ) {
         Text(
             text = label,
@@ -192,7 +187,7 @@ private fun SegmentButton(
                 KeeCapsuleTheme.colors.textPrimary
             } else {
                 KeeCapsuleTheme.colors.textSecondary
-            }
+            },
         )
     }
 }
@@ -213,7 +208,7 @@ private fun PasswordSheetPreview() {
             onConfigChange = {},
             onRegenerate = {},
             onUsePassword = {},
-            onClose = {}
+            onClose = {},
         )
     }
 }

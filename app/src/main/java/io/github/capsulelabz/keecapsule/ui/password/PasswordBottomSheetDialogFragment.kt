@@ -29,11 +29,7 @@ class PasswordBottomSheetDialogFragment : BottomSheetDialogFragment() {
         if (!viewModel.isOpen) dismissAllowingStateLoss()
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View =
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
@@ -49,7 +45,7 @@ class PasswordBottomSheetDialogFragment : BottomSheetDialogFragment() {
                             viewModel.choose(password)
                             dismiss()
                         },
-                        onClose = { dismiss() }
+                        onClose = { dismiss() },
                     )
                 }
             }

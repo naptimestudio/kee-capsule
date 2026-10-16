@@ -10,12 +10,7 @@ import java.util.UUID
  * @property parentUuid The group the match sits in. Opening the result navigates there first.
  * @property path The groups from the root down to [parentUuid], for "Personal › Email" labels.
  */
-data class VaultSearchHit(
-    val group: Group?,
-    val entry: Entry?,
-    val parentUuid: UUID,
-    val path: List<Group>
-)
+data class VaultSearchHit(val group: Group?, val entry: Entry?, val parentUuid: UUID, val path: List<Group>)
 
 /**
  * Whole-vault search over the kotpass group tree.
@@ -58,7 +53,6 @@ object VaultSearch {
         return groupHits + entryHits
     }
 
-    private fun Entry.matches(needle: String): Boolean =
-        listOf(fields.title, fields.userName, fields.url)
-            .any { it?.content?.contains(needle, ignoreCase = true) == true }
+    private fun Entry.matches(needle: String): Boolean = listOf(fields.title, fields.userName, fields.url)
+        .any { it?.content?.contains(needle, ignoreCase = true) == true }
 }

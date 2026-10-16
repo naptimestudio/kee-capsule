@@ -33,7 +33,7 @@ internal fun DialogCard(
     title: String,
     onDismiss: () -> Unit,
     dismissible: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -43,8 +43,8 @@ internal fun DialogCard(
             // Dialogs have their own window, so the screenshot block is set on this one too.
             securePolicy = SecureFlagPolicy.SecureOn,
             // Full width with a side margin, rather than the platform's narrow card.
-            usePlatformDefaultWidth = false
-        )
+            usePlatformDefaultWidth = false,
+        ),
     ) {
         Column(
             modifier = Modifier
@@ -52,13 +52,13 @@ internal fun DialogCard(
                 .fillMaxWidth()
                 .background(KeeCapsuleTheme.colors.sheetBackground, RoundedCornerShape(24.dp))
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp)
+                .padding(24.dp),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = KeeCapsuleTheme.colors.textSecondary
+                color = KeeCapsuleTheme.colors.textSecondary,
             )
             Spacer(Modifier.height(8.dp))
             content()
@@ -74,14 +74,14 @@ private fun DialogCardPreview() {
             Text(
                 text = "Delete 'Proton'? This cannot be undone.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = KeeCapsuleTheme.colors.textPrimary
+                color = KeeCapsuleTheme.colors.textPrimary,
             )
             DialogActions(
                 confirmLabel = "Delete",
                 confirmEnabled = true,
                 isBusy = false,
                 onConfirm = {},
-                onCancel = {}
+                onCancel = {},
             )
         }
     }

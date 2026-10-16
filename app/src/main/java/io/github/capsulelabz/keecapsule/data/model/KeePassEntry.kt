@@ -12,7 +12,7 @@ data class KeePassEntry(
     val notes: String = "",
     val lastModified: Long = 0L,
     val iconIndex: Int = 0,
-    val customIcon: ByteArray? = null
+    val customIcon: ByteArray? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

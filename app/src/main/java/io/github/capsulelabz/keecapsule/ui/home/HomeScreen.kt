@@ -52,7 +52,7 @@ internal fun HomeScreen(
     onRemove: (RecentVault) -> Unit,
     onOpenFile: () -> Unit,
     onCreateFile: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
@@ -60,7 +60,7 @@ internal fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // The logo carries the app's name, so no title is shown beside it.
         Image(
@@ -68,7 +68,7 @@ internal fun HomeScreen(
             contentDescription = stringResource(R.string.app_name),
             modifier = Modifier
                 .size(128.dp)
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(28.dp)),
         )
         Spacer(Modifier.height(32.dp))
 
@@ -80,14 +80,14 @@ internal fun HomeScreen(
                 color = KeeCapsuleTheme.colors.textSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 4.dp, bottom = 8.dp)
+                    .padding(start = 4.dp, bottom = 8.dp),
             )
             CardGroup(
                 rows = vaults.map { vault ->
                     @Composable { DatabaseRow(vault, onUnlock = { onUnlock(vault) }, onRemove = { onRemove(vault) }) }
                 },
                 // White, to stand out from the screen's light grey.
-                containerColor = KeeCapsuleTheme.colors.cardBackground
+                containerColor = KeeCapsuleTheme.colors.cardBackground,
             )
         } else {
             // With databases listed, opening or creating another is left to the bottom bar's +.
@@ -96,7 +96,7 @@ internal fun HomeScreen(
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(56.dp),
             ) {
                 Icon(painter = painterResource(R.drawable.ic_folder), contentDescription = null)
                 Spacer(Modifier.width(12.dp))
@@ -108,7 +108,7 @@ internal fun HomeScreen(
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(56.dp),
             ) {
                 Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
                 Spacer(Modifier.width(12.dp))
@@ -132,15 +132,15 @@ private fun DatabaseRow(vault: RecentVault, onUnlock: () -> Unit, onRemove: () -
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onRemove()
-                }
+                },
             )
-            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp)
+            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_vault_shield),
             contentDescription = null,
             tint = KeeCapsuleTheme.colors.icon,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -149,19 +149,19 @@ private fun DatabaseRow(vault: RecentVault, onUnlock: () -> Unit, onRemove: () -
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.tap_to_unlock),
                 style = MaterialTheme.typography.bodySmall,
-                color = KeeCapsuleTheme.colors.textSecondary
+                color = KeeCapsuleTheme.colors.textSecondary,
             )
         }
         ActionIcon(
             iconRes = R.drawable.ic_delete,
             contentDescription = stringResource(R.string.remove_database),
             onClick = onRemove,
-            tint = KeeCapsuleTheme.colors.icon
+            tint = KeeCapsuleTheme.colors.icon,
         )
     }
 }
@@ -173,12 +173,12 @@ private fun HomeScreenPreview() {
         HomeScreen(
             vaults = listOf(
                 RecentVault("content://a", "Passwords.kdbx"),
-                RecentVault("content://b", "Work.kdbx")
+                RecentVault("content://b", "Work.kdbx"),
             ),
             onUnlock = {},
             onRemove = {},
             onOpenFile = {},
-            onCreateFile = {}
+            onCreateFile = {},
         )
     }
 }
@@ -192,7 +192,7 @@ private fun HomeScreenEmptyPreview() {
             onUnlock = {},
             onRemove = {},
             onOpenFile = {},
-            onCreateFile = {}
+            onCreateFile = {},
         )
     }
 }

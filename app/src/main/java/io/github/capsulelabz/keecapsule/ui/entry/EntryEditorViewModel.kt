@@ -12,7 +12,7 @@ data class EntryDraft(
     val username: String = "",
     val password: String = "",
     val url: String = "",
-    val notes: String = ""
+    val notes: String = "",
 ) {
     /** Leaves the password and notes out. */
     override fun toString(): String = "EntryDraft(title=$title, username=$username, url=$url)"

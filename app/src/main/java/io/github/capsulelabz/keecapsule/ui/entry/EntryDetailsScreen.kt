@@ -67,7 +67,7 @@ fun EntryDetailsScreen(
     canSave: Boolean,
     isSaving: Boolean,
     actions: EntryDetailsActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
@@ -75,21 +75,21 @@ fun EntryDetailsScreen(
             .background(KeeCapsuleTheme.colors.primaryBackground)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .imePadding()
+            .imePadding(),
     ) {
         if (isEditing) {
             EditTopBar(
                 title = stringResource(if (entry == null) R.string.new_entry else R.string.edit_entry),
                 saveEnabled = canSave && !isSaving,
                 onCancel = actions::onCancelEdit,
-                onSave = actions::onSave
+                onSave = actions::onSave,
             )
         } else {
             ViewTopBar(
                 enabled = !isSaving,
                 onBack = actions::onBack,
                 onEdit = actions::onEdit,
-                onDelete = actions::onDelete
+                onDelete = actions::onDelete,
             )
         }
 
@@ -100,14 +100,14 @@ fun EntryDetailsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(top = 8.dp, bottom = 24.dp)
+                .padding(top = 8.dp, bottom = 24.dp),
         ) {
             if (isEditing) {
                 EntryEditContent(
                     draft = draft,
                     isNew = entry == null,
                     onDraftChange = actions::onDraftChange,
-                    onGeneratePassword = actions::onGeneratePassword
+                    onGeneratePassword = actions::onGeneratePassword,
                 )
             } else if (entry != null) {
                 EntryViewContent(entry = entry, onCopy = actions::onCopy, onOpenUrl = actions::onOpenUrl)
@@ -126,7 +126,7 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = 4.dp),
     ) {
         IconButton(onClick = onBack, enabled = enabled, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
@@ -137,7 +137,10 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
         }
         Box {
             IconButton(onClick = { menuOpen = true }, enabled = enabled, colors = greyIconButtonColors()) {
-                Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.more_options))
+                Icon(
+                    painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.more_options),
+                )
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
@@ -146,13 +149,13 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
                         Icon(
                             painterResource(R.drawable.ic_delete),
                             contentDescription = null,
-                            tint = KeeCapsuleTheme.colors.error
+                            tint = KeeCapsuleTheme.colors.error,
                         )
                     },
                     onClick = {
                         menuOpen = false
                         onDelete()
-                    }
+                    },
                 )
             }
         }
@@ -166,12 +169,12 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = 4.dp),
     ) {
         IconButton(
             onClick = onCancel,
             colors = greyIconButtonColors(),
-            modifier = Modifier.align(Alignment.CenterStart)
+            modifier = Modifier.align(Alignment.CenterStart),
         ) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.cancel))
         }
@@ -181,17 +184,17 @@ private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit
             fontWeight = FontWeight.Bold,
             color = KeeCapsuleTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center)
+            modifier = Modifier.align(Alignment.Center),
         )
         TextButton(
             onClick = onSave,
             enabled = saveEnabled,
-            modifier = Modifier.align(Alignment.CenterEnd)
+            modifier = Modifier.align(Alignment.CenterEnd),
         ) {
             Text(
                 text = stringResource(R.string.save),
                 fontWeight = FontWeight.Bold,
-                color = if (saveEnabled) KeeCapsuleTheme.colors.brand else KeeCapsuleTheme.colors.textSecondary
+                color = if (saveEnabled) KeeCapsuleTheme.colors.brand else KeeCapsuleTheme.colors.textSecondary,
             )
         }
     }
@@ -215,13 +218,12 @@ private val previewEntry = KeePassEntry(
     username = "work.steve@gmail.com",
     password = ProtectedPassword.fromText("Cz&nW!HBqVw#"),
     url = "https://adobe.com",
-    notes = "Recovery codes are in the safe.\nTeam account, shared with design."
+    notes = "Recovery codes are in the safe.\nTeam account, shared with design.",
 )
 
 /** Grey icons for the top bar, like the Home screen's row icons. */
 @Composable
-private fun greyIconButtonColors() =
-    IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
+private fun greyIconButtonColors() = IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 720, name = "View")
 @Composable
@@ -233,7 +235,7 @@ private fun EntryDetailsViewPreview() {
             draft = EntryDraft(),
             canSave = false,
             isSaving = false,
-            actions = previewActions
+            actions = previewActions,
         )
     }
 }
@@ -248,7 +250,7 @@ private fun EntryDetailsEditPreview() {
             draft = EntryDraft.from(previewEntry),
             canSave = false,
             isSaving = false,
-            actions = previewActions
+            actions = previewActions,
         )
     }
 }
