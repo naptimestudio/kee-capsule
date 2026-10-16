@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
+import io.github.capsulelabz.keecapsule.data.model.ProtectedPassword
 import io.github.capsulelabz.keecapsule.ui.components.LoadingBar
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 
@@ -212,7 +213,7 @@ private val previewEntry = KeePassEntry(
     uuid = "preview",
     title = "Proton",
     username = "work.steve@gmail.com",
-    password = "Cz&nW!HBqVw#",
+    password = ProtectedPassword.fromText("Cz&nW!HBqVw#"),
     url = "https://adobe.com",
     notes = "Recovery codes are in the safe.\nTeam account, shared with design."
 )

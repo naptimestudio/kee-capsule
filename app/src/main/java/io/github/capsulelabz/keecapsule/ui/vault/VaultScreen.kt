@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
+import io.github.capsulelabz.keecapsule.data.model.ProtectedPassword
 import io.github.capsulelabz.keecapsule.data.model.SearchResultItem
 import io.github.capsulelabz.keecapsule.ui.components.ActionIcon
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
@@ -302,12 +303,12 @@ private val previewActions = object : VaultActions {
     override fun onDeleteEntry(entry: KeePassEntry) {}
 }
 
-private val previewProton = KeePassEntry(uuid = "e1", title = "Proton", username = "work.steve@gmail.com", password = "")
+private val previewProton = KeePassEntry(uuid = "e1", title = "Proton", username = "work.steve@gmail.com")
 private val previewGroup = KeePassGroup(
     uuid = "g1",
     name = "Vault",
     subGroups = listOf(KeePassGroup(uuid = "g2", name = "Personal", entryCount = 4, groupCount = 1)),
-    entries = listOf(previewProton, KeePassEntry(uuid = "e2", title = "Bank", username = "", password = ""))
+    entries = listOf(previewProton, KeePassEntry(uuid = "e2", title = "Bank", username = ""))
 )
 
 @Preview(showBackground = true, widthDp = 380, heightDp = 720, name = "Group")

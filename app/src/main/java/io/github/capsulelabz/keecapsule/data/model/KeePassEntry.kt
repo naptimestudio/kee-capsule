@@ -7,7 +7,7 @@ data class KeePassEntry(
     val uuid: String,
     val title: String,
     val username: String,
-    val password: String = "",
+    val password: ProtectedPassword = ProtectedPassword.EMPTY,
     val url: String = "",
     val notes: String = "",
     val lastModified: Long = 0L,
@@ -37,6 +37,10 @@ data class KeePassEntry(
 
         return true
     }
+
+    /** Leaves the password, notes and custom icon out. */
+    override fun toString(): String =
+        "KeePassEntry(uuid=$uuid, title=$title, username=$username, url=$url, lastModified=$lastModified)"
 
     override fun hashCode(): Int {
         var result = uuid.hashCode()

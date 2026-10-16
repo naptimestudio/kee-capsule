@@ -14,9 +14,12 @@ data class EntryDraft(
     val url: String = "",
     val notes: String = ""
 ) {
+    /** Leaves the password and notes out. */
+    override fun toString(): String = "EntryDraft(title=$title, username=$username, url=$url)"
+
     companion object {
         fun from(entry: KeePassEntry) =
-            EntryDraft(entry.title, entry.username, entry.password, entry.url, entry.notes)
+            EntryDraft(entry.title, entry.username, entry.password.reveal(), entry.url, entry.notes)
     }
 }
 
@@ -50,8 +53,11 @@ class EntryEditorViewModel : ViewModel() {
         isEditing = true
     }
 
+    /** Ends edit mode, saved or cancelled, and drops the draft with its password. */
     fun stopEditing() {
         isEditing = false
+        original = EntryDraft()
+        draft = original
     }
 
     val hasChanges: Boolean get() = draft != original

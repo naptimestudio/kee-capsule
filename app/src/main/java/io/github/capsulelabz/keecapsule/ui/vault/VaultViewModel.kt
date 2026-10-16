@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.keemobile.kotpass.constants.BasicField
-import app.keemobile.kotpass.cryptography.EncryptedValue
 import app.keemobile.kotpass.database.KeePassDatabase
 import app.keemobile.kotpass.database.getGroupBy
 import app.keemobile.kotpass.database.modifiers.modifyContent
@@ -21,6 +20,7 @@ import app.keemobile.kotpass.models.EntryValue
 import app.keemobile.kotpass.models.Group
 import io.github.capsulelabz.keecapsule.data.model.KeePassEntry
 import io.github.capsulelabz.keecapsule.data.model.KeePassGroup
+import io.github.capsulelabz.keecapsule.data.model.ProtectedPassword
 import io.github.capsulelabz.keecapsule.data.model.SearchResultItem
 import io.github.capsulelabz.keecapsule.data.model.VaultSession
 import io.github.capsulelabz.keecapsule.data.repository.KdbxRepository
@@ -327,6 +327,7 @@ class VaultViewModel : ViewModel() {
             try {
                 val groupUuid = UUID.fromString(currentGroupUuidStr)
                 val entryUuid = if (uuidString.isNullOrEmpty()) UUID.randomUUID() else UUID.fromString(uuidString)
+                val protectedPassword = ProtectedPassword.fromText(newPassword)
 
                 val updatedDatabase = if (uuidString.isNullOrEmpty()) {
                     // Create new entry in current group
@@ -335,7 +336,7 @@ class VaultViewModel : ViewModel() {
                         fields = EntryFields.createDefault() + listOf(
                             BasicField.Title() to EntryValue.Plain(newTitle),
                             BasicField.UserName() to EntryValue.Plain(newUsername),
-                            BasicField.Password() to EntryValue.Encrypted(EncryptedValue.fromString(newPassword)),
+                            BasicField.Password() to protectedPassword.toEntryValue(),
                             BasicField.Url() to EntryValue.Plain(newUrl),
                             BasicField.Notes() to EntryValue.Plain(newNotes)
                         )
@@ -350,7 +351,7 @@ class VaultViewModel : ViewModel() {
                             fields = fields + listOf(
                                 BasicField.Title() to EntryValue.Plain(newTitle),
                                 BasicField.UserName() to EntryValue.Plain(newUsername),
-                                BasicField.Password() to EntryValue.Encrypted(EncryptedValue.fromString(newPassword)),
+                                BasicField.Password() to protectedPassword.toEntryValue(),
                                 BasicField.Url() to EntryValue.Plain(newUrl),
                                 BasicField.Notes() to EntryValue.Plain(newNotes)
                             )
@@ -375,7 +376,7 @@ class VaultViewModel : ViewModel() {
                                 uuid = entryUuid.toString(),
                                 title = newTitle,
                                 username = newUsername,
-                                password = newPassword,
+                                password = protectedPassword,
                                 url = newUrl,
                                 notes = newNotes
                             )
@@ -642,7 +643,7 @@ class VaultViewModel : ViewModel() {
             uuid = entry.uuid.toString(),
             title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
             username = entry.fields.userName?.content ?: "",
-            password = entry.fields.password?.content ?: "",
+            password = ProtectedPassword.of(entry.fields.password),
             url = entry.fields.url?.content ?: "",
             notes = entry.fields.notes?.content ?: "",
             lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,

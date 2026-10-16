@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,16 +86,18 @@ internal fun EntryViewContent(
                 }, tint = iconTint)
             }
         }
-        if (entry.password.isNotEmpty()) add {
+        if (!entry.password.isEmpty()) add {
+            // Text only while revealed; hiding it drops the remembered copy.
+            val shown = if (passwordRevealed) remember(entry.password) { entry.password.reveal() } else MASKED_PASSWORD
             DetailField(
                 label = passwordLabel,
-                value = if (passwordRevealed) entry.password else MASKED_PASSWORD,
+                value = shown,
                 monospace = passwordRevealed,
                 selectable = false
             ) {
                 PasswordVisibilityToggle(passwordRevealed, tint = iconTint) { passwordRevealed = !passwordRevealed }
                 ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_password), {
-                    onCopy(passwordLabel, entry.password, true)
+                    onCopy(passwordLabel, entry.password.reveal(), true)
                 }, tint = iconTint)
             }
         }
