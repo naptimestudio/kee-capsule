@@ -1,7 +1,6 @@
-# Stage 2: Claude implements an issue when the `claude:implement` label is added, and answers
-# `@claude` comments on issues and pull requests (approving with extra instructions, or
-# follow-up changes on its pull request). The steps it follows are in CLAUDE.md.
 name: Claude
+description: |
+  This workflow runs the Claude agent to implement issues and comments that request it.
 
 on:
   issues:
@@ -15,17 +14,11 @@ on:
 
 jobs:
   claude:
-    # Start a runner only for the label or a mention. Every other comment, including Claude's
-    # own, still creates a run, which shows as skipped. The action checks again itself, and
-    # also rejects anyone without write access to the repository.
     if: |
       (github.event_name == 'issues' && github.event.label.name == 'claude:implement') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
-    # Shared with claude-plan.yml: one Claude run per issue or pull request at a time. Set on
-    # the job, not the workflow, so the `if` above is checked first: a skipped run never joins
-    # the queue, where it could push out a real request (a group keeps one waiting run only).
     concurrency:
       group: claude-issue-${{ github.event.issue.number || github.event.pull_request.number }}
       cancel-in-progress: false
@@ -35,23 +28,20 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-      id-token: write # lets the action sign in as the Claude GitHub App
-      actions: read # lets Claude read CI results on pull requests
+      id-token: write
+      actions: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # full history, so the reviewer can diff against main
+          fetch-depth: 0
 
-      # Local actions, read from the checkout above, so they must come after it.
       - uses: ./.github/actions/setup/java
       - uses: ./.github/actions/setup/gradle
 
-      - uses: anthropics/claude-code-action@v1
+      - uses: anthropics/claude-code-action@f27be6b65a4652f08a2ba3cff79114829b588967 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           label_trigger: claude:implement
-          # Building and testing, read-only git for the reviewer, the subagents, and opening the
-          # pull request through GitHub's own tool server (as the Claude app).
           claude_args: |
             --max-turns 80
             --allowedTools "Agent,Bash(./gradlew:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),mcp__github__create_pull_request"
