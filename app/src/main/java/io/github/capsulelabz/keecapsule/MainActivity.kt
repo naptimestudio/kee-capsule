@@ -1,6 +1,7 @@
 package io.github.capsulelabz.keecapsule
 
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.MutableTransitionState
@@ -59,6 +60,32 @@ class MainActivity : AppCompatActivity() {
         outState.putBoolean(KEY_CREATE_OPEN, createState.targetState)
     }
 
+    override fun onStart() {
+        super.onStart()
+        vaultViewModel.onAppForegrounded(SystemClock.elapsedRealtime())
+        leaveVaultIfLocked()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A rotation recreates the activity; it is not a trip to the background.
+        if (!isChangingConfigurations) vaultViewModel.onAppBackgrounded(SystemClock.elapsedRealtime())
+    }
+
+    /**
+     * Returns to Home when the vault locked itself while a vault screen was open. Settings stays
+     * where it is: it shows no vault data, and going back from it reaches Home through the
+     * vault screen.
+     */
+    private fun leaveVaultIfLocked() {
+        if (vaultViewModel.isUnlocked) return
+        vaultOpen = false
+        val current = navController.currentDestination?.id
+        if (current == R.id.settingsFragment || current == R.id.homeFragment) return
+        closeCreateDrawer()
+        navController.popBackStack(R.id.homeFragment, false)
+    }
+
     private fun setupBottomBar() {
         // The screens the bar's tabs lead to. Anything else, such as entry details, hides it.
         val tabDestinations = setOf(R.id.homeFragment, R.id.vaultFragment, R.id.settingsFragment)
@@ -76,6 +103,11 @@ class MainActivity : AppCompatActivity() {
         // No creating while a save is still being written to the file.
         vaultViewModel.isSaving.observe(this) { isSaving ->
             addEnabled = isSaving != true
+        }
+
+        // Cleared by every lock, including one that waited for a save to finish.
+        vaultViewModel.currentGroup.observe(this) { group ->
+            if (group == null) leaveVaultIfLocked()
         }
 
         val bottomBar = findViewById<ComposeView>(R.id.bottom_bar)

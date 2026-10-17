@@ -112,6 +112,18 @@ class EntryDetailsFragment :
         viewModel.selectedEntry.observe(viewLifecycleOwner) { entry = it }
         viewModel.isSaving.observe(viewLifecycleOwner) { isSaving = it == true }
 
+        // A lock can come while the app is in the background, when this screen cannot be closed
+        // yet. The typed and generated passwords are dropped now; MainActivity closes the screen
+        // when the app comes back.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.locked.collect {
+                editor.stopEditing()
+                passwordSheet.close()
+                passwordSheet.consumeChosen()
+                entry = null
+            }
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 passwordSheet.chosenPassword.collect { password ->

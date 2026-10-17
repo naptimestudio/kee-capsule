@@ -62,6 +62,12 @@ class VaultFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Restored by Android after the process was killed: nothing is unlocked, so go Home.
+        if (!viewModel.isUnlocked) {
+            findNavController().popBackStack(R.id.homeFragment, false)
+            return
+        }
+
         // Seeded now so the first frame already shows the vault, not an empty screen.
         query = viewModel.searchQuery.value.orEmpty()
         showGroup(viewModel.currentGroup.value)

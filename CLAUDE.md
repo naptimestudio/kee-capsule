@@ -42,6 +42,8 @@ above on every pull request.
 - **Colours by name.** Compose reads `KeeCapsuleTheme.colors.<name>` (`cardBackground`,
   `textSecondary`, ...; see `AppColors` in `ui/theme/Color.kt`), never a hex value or
   `MaterialTheme.colorScheme`. XML reads the same names from `res/values/colors.xml`.
+- **Test names are sentences in backticks** saying what should happen, one behaviour per
+  test: `` `due exactly at the delay` ``, `` `ending edit mode clears the draft` ``. This is for unit tests in `app/src/test` only; on-device tests in `app/src/androidTest` cannot have   spaces in their names below Android 11, so those use `camelCase_withUnderscores`.
 - All user-visible text goes in `res/values/strings.xml`.
 - Match the surrounding code: comment density, naming, and the existing flat style
   (`FlatTextField`, `CardGroup`, `ActionIcon`).

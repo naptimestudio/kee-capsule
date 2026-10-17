@@ -24,10 +24,14 @@ import io.github.capsulelabz.keecapsule.data.model.ProtectedPassword
 import io.github.capsulelabz.keecapsule.data.model.SearchResultItem
 import io.github.capsulelabz.keecapsule.data.model.VaultSession
 import io.github.capsulelabz.keecapsule.data.repository.KdbxRepository
+import io.github.capsulelabz.keecapsule.data.util.AutoLock
 import io.github.capsulelabz.keecapsule.data.util.KdbxIconHelper
 import io.github.capsulelabz.keecapsule.data.util.VaultSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -75,6 +79,23 @@ class VaultViewModel : ViewModel() {
     /** Whole-vault search results, or null when no search is active. */
     val searchResults: LiveData<List<SearchResultItem>?> get() = _searchResults
     private var searchJob: Job? = null
+
+    private var autoLockJob: Job? = null
+
+    // When the app left the screen; null while it is on screen.
+    private var backgroundedAt: Long? = null
+
+    // A lock that fired during a save and waits for the file to be written. Locking mid-save
+    // would let the save's refresh put the vault back on screen after the lock.
+    private var lockPending = false
+
+    private val _locked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /**
+     * Fires on every lock, also while the app is in the background, when LiveData observers are
+     * paused and a screen cannot be closed yet.
+     */
+    val locked: SharedFlow<Unit> get() = _locked
 
     private val _searchQuery = MutableLiveData("")
 
@@ -206,6 +227,8 @@ class VaultViewModel : ViewModel() {
                     _canGoBack.value = false
                     _currentGroup.value = rootGroupModel
                     _opening.value = VaultOpening.Opened
+                    // Opened while the app is in the background: the clock is already running.
+                    if (backgroundedAt != null) startAutoLockTimer()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
@@ -266,6 +289,8 @@ class VaultViewModel : ViewModel() {
                     _canGoBack.value = false
                     _currentGroup.value = rootGroupModel
                     _opening.value = VaultOpening.Opened
+                    // Opened while the app is in the background: the clock is already running.
+                    if (backgroundedAt != null) startAutoLockTimer()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
@@ -367,6 +392,8 @@ class VaultViewModel : ViewModel() {
                 refreshCurrentView()
                 success = true
                 withContext(Dispatchers.Main) {
+                    // Locked while the file was written: nothing may bring the entry back.
+                    if (session !== currentSession) return@withContext
                     val savedEntry = updatedDatabase.getGroupBy { uuid == groupUuid }
                         ?.entries?.find { it.uuid == entryUuid }
                     // Mapped like the list does, so the entry keeps its custom icon.
@@ -389,8 +416,7 @@ class VaultViewModel : ViewModel() {
                 }
             } finally {
                 withContext(Dispatchers.Main) {
-                    _isSaving.value = false
-                    onComplete(success)
+                    endSave(success, onComplete)
                 }
             }
         }
@@ -432,8 +458,7 @@ class VaultViewModel : ViewModel() {
                 }
             } finally {
                 withContext(Dispatchers.Main) {
-                    _isSaving.value = false
-                    onComplete(success)
+                    endSave(success, onComplete)
                 }
             }
         }
@@ -489,8 +514,7 @@ class VaultViewModel : ViewModel() {
                 }
             } finally {
                 withContext(Dispatchers.Main) {
-                    _isSaving.value = false
-                    onComplete(success)
+                    endSave(success, onComplete)
                 }
             }
         }
@@ -523,8 +547,7 @@ class VaultViewModel : ViewModel() {
                 }
             } finally {
                 withContext(Dispatchers.Main) {
-                    _isSaving.value = false
-                    onComplete(success)
+                    endSave(success, onComplete)
                 }
             }
         }
@@ -561,8 +584,7 @@ class VaultViewModel : ViewModel() {
                 }
             } finally {
                 withContext(Dispatchers.Main) {
-                    _isSaving.value = false
-                    onComplete(success)
+                    endSave(success, onComplete)
                 }
             }
         }
@@ -579,14 +601,58 @@ class VaultViewModel : ViewModel() {
         _currentGroup.postValue(mapped)
     }
 
+    /** Ends a save: re-enables saving, reports the result, then applies a lock that waited for it. */
+    private fun endSave(success: Boolean, onComplete: (Boolean) -> Unit) {
+        _isSaving.value = false
+        onComplete(success)
+        if (lockPending) lockVault()
+    }
+
+    /**
+     * The app left the screen. Locks after [AutoLock.DELAY_MS] unless it returns first. [now] is
+     * a reading of a monotonic clock that keeps counting while the device sleeps.
+     */
+    fun onAppBackgrounded(now: Long) {
+        backgroundedAt = now
+        if (session != null) startAutoLockTimer()
+    }
+
+    private fun startAutoLockTimer() {
+        autoLockJob?.cancel()
+        autoLockJob = viewModelScope.launch {
+            delay(AutoLock.DELAY_MS)
+            lockWhenIdle()
+        }
+    }
+
+    /**
+     * The app is back on screen. The timer may not have fired if Android paused the app, so the
+     * elapsed time is checked here, before any vault screen is shown.
+     */
+    fun onAppForegrounded(now: Long) {
+        autoLockJob?.cancel()
+        if (session != null && AutoLock.isDue(backgroundedAt, now)) lockWhenIdle()
+        backgroundedAt = null
+    }
+
+    /** Locks now, or as soon as a save that is being written has finished. */
+    private fun lockWhenIdle() {
+        if (_isSaving.value == true) lockPending = true else lockVault()
+    }
+
     fun lockVault() {
+        autoLockJob?.cancel()
+        lockPending = false
         session?.close()
         session = null
         navigationHistory.clear()
         _currentGroup.value = null
         _selectedEntry.value = null
         _canGoBack.value = false
+        // An unlock that finished in the background must not send Home into an empty vault.
+        if (_opening.value == VaultOpening.Opened) _opening.value = VaultOpening.Idle
         clearSearch()
+        _locked.tryEmit(Unit)
     }
 
     override fun onCleared() {
