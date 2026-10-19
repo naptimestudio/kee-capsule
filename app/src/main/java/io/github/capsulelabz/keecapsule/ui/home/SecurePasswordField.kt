@@ -74,7 +74,7 @@ internal class SecurePasswordState(context: Context) {
         input.requestFocus()
         input.post {
             val keyboard = input.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            keyboard.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+            keyboard.showSoftInput(input, 0)
         }
     }
 }

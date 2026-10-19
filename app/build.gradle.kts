@@ -16,7 +16,7 @@ kotlin {
 configure<ApplicationExtension> {
     namespace = "io.github.capsulelabz.keecapsule"
     //noinspection GradleDependency
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.capsulelabz.keecapsule"
