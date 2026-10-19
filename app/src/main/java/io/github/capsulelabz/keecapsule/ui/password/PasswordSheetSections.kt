@@ -29,7 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsulelabz.keecapsule.data.util.PasswordStrengthCalculator
+import io.github.capsulelabz.keecapsule.data.util.PasswordStrengthLevel
 import io.github.capsulelabz.keecapsule.ui.components.FlatTextField
 import io.github.capsulelabz.keecapsule.ui.components.PasswordVisibilityToggle
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
@@ -93,7 +94,7 @@ internal fun GeneratePasswordSection(
     onToggleVisibility: () -> Unit,
 ) {
     val strength = PasswordStrengthCalculator.calculate(password)
-    val strengthColor = colorResource(strength.colorResId)
+    val strengthColor = strength.color()
 
     // Guard: never let the user switch off the last remaining character set.
     val enabledCount = listOf(
@@ -110,9 +111,8 @@ internal fun GeneratePasswordSection(
                 // One dot per character: the slider shows the length anyway.
                 text = if (passwordVisible) password else "•".repeat(password.length),
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 4.dp),
+                color = KeeCapsuleTheme.colors.textPrimary,
+                modifier = Modifier.weight(1f).padding(vertical = 4.dp),
             )
             PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility)
             IconButton(onClick = onRegenerate) {
@@ -135,11 +135,13 @@ internal fun GeneratePasswordSection(
             Text(
                 text = stringResource(R.string.password_length),
                 style = MaterialTheme.typography.bodyLarge,
+                color = KeeCapsuleTheme.colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = config.length.toString(),
                 style = MaterialTheme.typography.bodyLarge,
+                color = KeeCapsuleTheme.colors.textPrimary,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -196,7 +198,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
         onValueChange = { onLengthChange(it.toInt()) },
         valueRange = MIN_LENGTH.toFloat()..MAX_LENGTH.toFloat(),
         colors = SliderDefaults.colors(
-            thumbColor = KeeCapsuleTheme.colors.onBrand,
+            thumbColor = KeeCapsuleTheme.colors.brand,
             activeTrackColor = activeColor,
             inactiveTrackColor = inactiveColor,
         ),
@@ -205,8 +207,7 @@ private fun LengthSlider(length: Int, onLengthChange: (Int) -> Unit) {
                 modifier = Modifier
                     .size(20.dp)
                     .shadow(2.dp, CircleShape)
-                    .background(KeeCapsuleTheme.colors.onBrand, CircleShape)
-                    .border(1.dp, inactiveColor, CircleShape),
+                    .background(KeeCapsuleTheme.colors.brand, CircleShape),
             )
         },
         track = {
@@ -246,6 +247,7 @@ private fun OptionSwitchRow(label: String, checked: Boolean, onCheckedChange: (B
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
+                color = KeeCapsuleTheme.colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
             Switch(
@@ -276,8 +278,20 @@ private fun StrengthSummary(password: String) {
             stringResource(strength.labelResId),
             stringResource(strength.descriptionResId),
         ),
-        color = colorResource(strength.colorResId),
+        color = strength.color(),
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** This level's colour, from the theme so it follows dark mode. */
+@Composable
+private fun PasswordStrengthLevel.color(): Color = with(KeeCapsuleTheme.colors) {
+    when (this@color) {
+        PasswordStrengthLevel.VERY_WEAK -> strengthVeryWeak
+        PasswordStrengthLevel.WEAK -> strengthWeak
+        PasswordStrengthLevel.FAIR -> strengthFair
+        PasswordStrengthLevel.STRONG -> strengthStrong
+        PasswordStrengthLevel.VERY_STRONG -> strengthVeryStrong
+    }
 }

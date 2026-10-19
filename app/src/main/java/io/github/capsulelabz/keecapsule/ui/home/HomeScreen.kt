@@ -150,6 +150,7 @@ private fun DatabaseRow(vault: RecentVault, onUnlock: () -> Unit, onRemove: () -
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                color = KeeCapsuleTheme.colors.textPrimary,
             )
             Text(
                 text = stringResource(R.string.tap_to_unlock),

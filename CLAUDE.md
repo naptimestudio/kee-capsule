@@ -47,7 +47,8 @@ above on every pull request.
 - All user-visible text goes in `res/values/strings.xml`.
 - Match the surrounding code: comment density, naming, and the existing flat style
   (`FlatTextField`, `CardGroup`, `ActionIcon`).
-- Dark mode is disabled for now; don't add dark colours.
+- Dark colours go in `DarkColors` (`ui/theme/Color.kt`) and `res/values-night/colors.xml`; a colour
+  added to one palette needs a value in the other.
 
 ## Security rules
 

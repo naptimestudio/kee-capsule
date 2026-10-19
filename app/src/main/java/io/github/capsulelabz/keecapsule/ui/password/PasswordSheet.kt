@@ -184,7 +184,7 @@ private fun SegmentButton(label: String, selected: Boolean, onClick: () -> Unit,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) {
-                KeeCapsuleTheme.colors.textPrimary
+                KeeCapsuleTheme.colors.brand
             } else {
                 KeeCapsuleTheme.colors.textSecondary
             },

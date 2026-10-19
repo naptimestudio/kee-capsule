@@ -17,22 +17,10 @@
     <!-- Headings, second lines and placeholders. -->
     <color name="text_secondary">#5A6D91</color>
 
-    <!-- Filled buttons and anything else drawn in the brand colour. -->
+    <!-- The password field's cursor and selection handles. -->
     <color name="brand">#1E468D</color>
-    <!-- Text and icons on top of the brand colour. -->
-    <color name="on_brand">#FFFFFF</color>
 
-    <!--
-      XML only: the status bar, the round grey behind a close button, and the highlight behind
-      selected text in the password field.
-    -->
+    <!-- XML only: the status bar, and the highlight behind selected text in the password field. -->
     <color name="status_bar">#17366D</color>
     <color name="text_selection">#17366D</color>
-
-    <!-- Password strength, from weakest to strongest. -->
-    <color name="strength_very_weak">#EF4444</color>
-    <color name="strength_weak">#F97316</color>
-    <color name="strength_fair">#F59E0B</color>
-    <color name="strength_strong">#10B981</color>
-    <color name="strength_very_strong">#059669</color>
 </resources>

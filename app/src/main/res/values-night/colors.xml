@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The dark values of the names in res/values/colors.xml, copied from DarkColors in
+      ui/theme/Color.kt. A value changed there must be changed here too.
+    -->
+    <color name="primary_background">#121A27</color>
+    <color name="sheet_background">#121A27</color>
+
+    <color name="text_primary">#E6E0E9</color>
+    <color name="text_secondary">#94A3B8</color>
+
+    <color name="brand">#65ABFF</color>
+
+    <!-- The status bar blends into the screen; selected text is highlighted in the brand colour. -->
+    <color name="status_bar">#121A27</color>
+    <color name="text_selection">#65ABFF</color>
+</resources>

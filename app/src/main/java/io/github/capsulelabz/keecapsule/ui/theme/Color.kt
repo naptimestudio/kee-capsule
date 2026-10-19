@@ -69,6 +69,13 @@ data class AppColors(
     val error: Color,
     /** Dims the screen behind the create drawer. */
     val scrim: Color,
+
+    // Password strength, from weakest to strongest: the generator's bar and summary.
+    val strengthVeryWeak: Color,
+    val strengthWeak: Color,
+    val strengthFair: Color,
+    val strengthStrong: Color,
+    val strengthVeryStrong: Color,
 )
 
 val LightColors = AppColors(
@@ -85,30 +92,37 @@ val LightColors = AppColors(
     divider = Color(0xFFE9EEF3),
     brand = Color(0xFF1E468D),
     onBrand = Color(0xFFFFFFFF),
-    cursor = Color(0xFF00B4D8),
+    cursor = Color(0xFF1E468D),
     error = Color(0xFFB3261E),
     scrim = Color(0x52000000),
+    strengthVeryWeak = Color(0xFFEF4444),
+    strengthWeak = Color(0xFFF97316),
+    strengthFair = Color(0xFFF59E0B),
+    strengthStrong = Color(0xFF10B981),
+    strengthVeryStrong = Color(0xFF059669),
 )
 
-// Dark mode is disabled for now (see Theme.kt). These are the untuned values the old dark
-// scheme had, kept as the starting point for that work.
 val DarkColors = AppColors(
-    primaryBackground = Color(0xFF0F172A),
-    sheetBackground = Color(0xFF0F172A),
-    cardBackground = Color(0xFF1E293B),
-    fieldBackground = Color(0xFF1E293B),
-    bottomBarBackground = Color(0xFF1E293B),
+    primaryBackground = Color(0xFF121A27),
+    sheetBackground = Color(0xFF121A27),
+    cardBackground = Color(0xFF202733),
+    fieldBackground = Color(0xFF202733),
+    bottomBarBackground = Color(0xFF202733),
     mutedBackground = Color(0xFF243044),
     textPrimary = Color(0xFFE6E0E9),
     textSecondary = Color(0xFF94A3B8),
     textPlaceholder = Color(0xFF94A3B8),
     icon = Color(0xFF94A3B8),
     divider = Color(0xFF334155),
-    brand = Color(0xFF00B4D8),
-    onBrand = Color(0xFFFFFFFF),
-    cursor = Color(0xFF00B4D8),
+    brand = Color(0xFF65ABFF),
+    // Dark, because white on this cyan is only about 2.3:1.
+    onBrand = Color(0xFF0F172A),
+    cursor = Color(0xFF65ABFF),
     error = Color(0xFFF2B8B5),
     scrim = Color(0x52000000),
+    strengthVeryWeak = Color(0xFFEF4444),
+    strengthWeak = Color(0xFFF97316),
+    strengthFair = Color(0xFFF59E0B),
+    strengthStrong = Color(0xFF10B981),
+    strengthVeryStrong = Color(0xFF059669),
 )
-
-// Strength colours stay in colors.xml, reached through PasswordStrengthLevel.colorResId.

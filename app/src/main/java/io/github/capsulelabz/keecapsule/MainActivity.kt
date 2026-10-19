@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.isVisible
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import io.github.capsulelabz.keecapsule.data.util.AppPreferences
 import io.github.capsulelabz.keecapsule.ui.bottombar.AppBottomBar
 import io.github.capsulelabz.keecapsule.ui.bottombar.BottomBarTab
 import io.github.capsulelabz.keecapsule.ui.bottombar.CreateAction
@@ -69,7 +70,9 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         // A rotation recreates the activity; it is not a trip to the background.
-        if (!isChangingConfigurations) vaultViewModel.onAppBackgrounded(SystemClock.elapsedRealtime())
+        if (!isChangingConfigurations) {
+            vaultViewModel.onAppBackgrounded(SystemClock.elapsedRealtime(), AppPreferences.lockDelay(this).millis)
+        }
     }
 
     /**

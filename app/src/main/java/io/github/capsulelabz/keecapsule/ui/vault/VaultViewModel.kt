@@ -26,6 +26,7 @@ import io.github.capsulelabz.keecapsule.data.model.VaultSession
 import io.github.capsulelabz.keecapsule.data.repository.KdbxRepository
 import io.github.capsulelabz.keecapsule.data.util.AutoLock
 import io.github.capsulelabz.keecapsule.data.util.KdbxIconHelper
+import io.github.capsulelabz.keecapsule.data.util.LockDelay
 import io.github.capsulelabz.keecapsule.data.util.VaultSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -84,6 +85,9 @@ class VaultViewModel : ViewModel() {
 
     // When the app left the screen; null while it is on screen.
     private var backgroundedAt: Long? = null
+
+    // The "Lock after" choice in force since the app left the screen.
+    private var lockDelayMs = LockDelay.MINUTE_1.millis
 
     // A lock that fired during a save and waits for the file to be written. Locking mid-save
     // would let the save's refresh put the vault back on screen after the lock.
@@ -609,18 +613,19 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * The app left the screen. Locks after [AutoLock.DELAY_MS] unless it returns first. [now] is
-     * a reading of a monotonic clock that keeps counting while the device sleeps.
+     * The app left the screen. Locks after [delayMs] (the "Lock after" setting) unless it returns
+     * first. [now] is a reading of a monotonic clock that keeps counting while the device sleeps.
      */
-    fun onAppBackgrounded(now: Long) {
+    fun onAppBackgrounded(now: Long, delayMs: Long) {
         backgroundedAt = now
+        lockDelayMs = delayMs
         if (session != null) startAutoLockTimer()
     }
 
     private fun startAutoLockTimer() {
         autoLockJob?.cancel()
         autoLockJob = viewModelScope.launch {
-            delay(AutoLock.DELAY_MS)
+            delay(lockDelayMs)
             lockWhenIdle()
         }
     }
@@ -631,7 +636,7 @@ class VaultViewModel : ViewModel() {
      */
     fun onAppForegrounded(now: Long) {
         autoLockJob?.cancel()
-        if (session != null && AutoLock.isDue(backgroundedAt, now)) lockWhenIdle()
+        if (session != null && AutoLock.isDue(backgroundedAt, now, lockDelayMs)) lockWhenIdle()
         backgroundedAt = null
     }
 

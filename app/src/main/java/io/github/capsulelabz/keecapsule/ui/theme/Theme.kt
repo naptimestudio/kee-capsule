@@ -1,5 +1,6 @@
 package io.github.capsulelabz.keecapsule.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -37,10 +38,8 @@ private fun AppColors.toMaterial(base: ColorScheme): ColorScheme = base.copy(
 
 @Composable
 fun KeeCapsuleTheme(
-    // TODO: dark mode is disabled until the dark palette is tuned. Restore the default to
-    //  isSystemInDarkTheme() (and the theme parent in res/values/themes.xml) to re-enable.
-    //  DarkColors in Color.kt is kept as the starting point for that work.
-    darkTheme: Boolean = false,
+    // AppCompat writes the Theme setting into the activity's configuration, so this follows it.
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) DarkColors else LightColors

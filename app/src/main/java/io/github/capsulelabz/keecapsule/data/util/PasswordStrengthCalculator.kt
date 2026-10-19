@@ -1,6 +1,5 @@
 package io.github.capsulelabz.keecapsule.data.util
 
-import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import io.github.capsulelabz.keecapsule.R
 
@@ -8,20 +7,13 @@ enum class PasswordStrengthLevel(
     val score: Int,
     val progressPercent: Int,
     @get:StringRes val labelResId: Int,
-    @get:ColorRes val colorResId: Int,
     @get:StringRes val descriptionResId: Int,
 ) {
-    VERY_WEAK(0, 20, R.string.strength_very_weak, R.color.strength_very_weak, R.string.strength_desc_very_weak),
-    WEAK(1, 40, R.string.strength_weak, R.color.strength_weak, R.string.strength_desc_weak),
-    FAIR(2, 60, R.string.strength_fair, R.color.strength_fair, R.string.strength_desc_fair),
-    STRONG(3, 80, R.string.strength_strong, R.color.strength_strong, R.string.strength_desc_strong),
-    VERY_STRONG(
-        4,
-        100,
-        R.string.strength_very_strong,
-        R.color.strength_very_strong,
-        R.string.strength_desc_very_strong,
-    ),
+    VERY_WEAK(0, 20, R.string.strength_very_weak, R.string.strength_desc_very_weak),
+    WEAK(1, 40, R.string.strength_weak, R.string.strength_desc_weak),
+    FAIR(2, 60, R.string.strength_fair, R.string.strength_desc_fair),
+    STRONG(3, 80, R.string.strength_strong, R.string.strength_desc_strong),
+    VERY_STRONG(4, 100, R.string.strength_very_strong, R.string.strength_desc_very_strong),
 }
 
 object PasswordStrengthCalculator {
