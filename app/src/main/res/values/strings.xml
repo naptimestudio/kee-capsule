@@ -1,7 +1,9 @@
 <resources>
+    <string name="about">About</string>
     <string name="add">Add</string>
     <string name="advanced_settings">Advanced Security Settings</string>
     <string name="app_name">Kee Capsule</string>
+    <string name="appearance">Appearance</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="confirm_delete_entry">Are you sure you want to delete \"%s\"?</string>
@@ -15,27 +17,22 @@
     <string name="create_location">In: %1$s</string>
     <string name="database_name">Database Name</string>
     <string name="databases">Databases</string>
-    <string name="details">Details</string>
     <string name="default_database_name">Database</string>
     <string name="delete">Delete</string>
     <string name="delete_entry">Delete Entry</string>
     <string name="delete_group">Delete Group</string>
+    <string name="details">Details</string>
     <string name="group_name">Group name</string>
-
-    <plurals name="entry_count">
-        <item quantity="one">%d entry</item>
-        <item quantity="other">%d entries</item>
-    </plurals>
-    <plurals name="group_count">
-        <item quantity="one">%d group</item>
-        <item quantity="other">%d groups</item>
-    </plurals>
-
     <string name="group_subtitle">%1$s, %2$s</string>
     <string name="home">Home</string>
     <string name="invalid_kdf_settings">Memory must be at least 16 MiB, iterations at least 1, and parallelism at least 1</string>
     <string name="iterations">Transform Rounds (Iterations)</string>
     <string name="kdf_warning">Higher memory and iteration values increase protection against brute-force cracking, but will increase database opening time on mobile devices.</string>
+    <string name="lock_1_minute">1 minute</string>
+    <string name="lock_30_seconds">30 seconds</string>
+    <string name="lock_5_minutes">5 minutes</string>
+    <string name="lock_after">Lock after</string>
+    <string name="lock_immediately">Immediately</string>
     <string name="lock_vault">Lock Vault</string>
     <string name="master_password">Master Password</string>
     <string name="memory_mb">Memory (MiB)</string>
@@ -51,51 +48,53 @@
     <string name="remove_database">Remove database</string>
     <string name="remove_database_message">\"%s\" will be removed from this list. The file itself will not be deleted.</string>
     <string name="remove_database_title">Remove from Databases?</string>
+    <string name="rename">Rename</string>
     <string name="rename_database">Rename Database</string>
     <string name="rename_group">Rename Group</string>
-    <string name="rename">Rename</string>
     <string name="reset_defaults">Reset to Defaults</string>
     <string name="save">Save</string>
     <string name="search_no_results">No matching entries or groups</string>
     <string name="search_vault">Search vault</string>
-    <string name="settings">Settings</string>
-    <string name="appearance">Appearance</string>
-    <string name="theme">Theme</string>
-    <string name="theme_system">System</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
     <string name="security">Security</string>
-    <string name="lock_after">Lock after</string>
-    <string name="lock_immediately">Immediately</string>
-    <string name="lock_30_seconds">30 seconds</string>
-    <string name="lock_1_minute">1 minute</string>
-    <string name="lock_5_minutes">5 minutes</string>
-    <string name="about">About</string>
-    <string name="version">Version</string>
+    <string name="settings">Settings</string>
+    <string name="tap_to_unlock">Tap to unlock</string>
+    <string name="theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
     <string name="title">Title</string>
     <string name="unlock">Unlock</string>
     <string name="username">Username</string>
     <string name="vault">Vault</string>
-    <string name="tap_to_unlock">Tap to unlock</string>
+    <string name="version">Version</string>
+
+    <plurals name="entry_count">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <plurals name="group_count">
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
+    </plurals>
 
     <!-- Entry screen -->
-    <string name="edit">Edit</string>
-    <string name="edit_entry">Edit Entry</string>
-    <string name="more_options">More options</string>
-    <string name="website">Website</string>
-    <string name="copy_website">Copy website</string>
+    <string name="cannot_open_link">No app can open this link</string>
+    <string name="clipboard_cleared">Clipboard cleared</string>
+    <string name="copied_to_clipboard">%1$s copied. Clears in 15 seconds.</string>
     <string name="copy_notes">Copy notes</string>
-    <string name="open_website">Open website</string>
-    <string name="show_password">Show password</string>
-    <string name="hide_password">Hide password</string>
+    <string name="copy_website">Copy website</string>
+    <string name="discard">Discard</string>
     <string name="discard_changes">Discard changes?</string>
     <string name="discard_changes_message">Your changes to this entry will be lost.</string>
-    <string name="discard">Discard</string>
+    <string name="edit">Edit</string>
+    <string name="edit_entry">Edit Entry</string>
+    <string name="hide_password">Hide password</string>
     <string name="keep_editing">Keep editing</string>
-    <string name="copied_to_clipboard">%1$s copied. Clears in 15 seconds.</string>
-    <string name="clipboard_cleared">Clipboard cleared</string>
-    <string name="cannot_open_link">No app can open this link</string>
-    
+    <string name="more_options">More options</string>
+    <string name="open_website">Open website</string>
+    <string name="show_password">Show password</string>
+    <string name="website">Website</string>
+
     <!-- Password Generator / Editor -->
     <string name="clear_search">Clear search</string>
     <string name="close">Close</string>
@@ -114,9 +113,34 @@
     <string name="strength_fair">Fair</string>
     <string name="strength_strong">Strong</string>
     <string name="strength_very_strong">Very Strong</string>
+    <string name="strength_very_weak">Very Weak</string>
     <string name="strength_weak">Weak</string>
     <string name="symbols">Symbols</string>
     <string name="uppercase_letters">Uppercase Letters</string>
     <string name="use_password">Use Password</string>
-    <string name="strength_very_weak">Very Weak</string>
+
+    <!--
+      Quick unlock. Names ending in _biometric are for Android 8 to 10, where only a fingerprint
+      or face can be used.
+    -->
+    <string name="not_now">Not now</string>
+    <string name="quick_unlock">Quick unlock</string>
+    <string name="quick_unlock_description">Unlock with your phone\'s lock instead of the password.</string>
+    <string name="quick_unlock_description_biometric">Unlock with your fingerprint or face instead of the password.</string>
+    <string name="quick_unlock_invalidated">Quick unlock was reset because the phone\'s fingerprints or screen lock changed. Enter the password to turn it on again.</string>
+    <string name="quick_unlock_no_databases">Databases you open appear here.</string>
+    <string name="quick_unlock_offer_message">Next time, unlock %s without typing its password?</string>
+    <string name="quick_unlock_password_changed">The saved password no longer opens this database. Enter the current one.</string>
+    <string name="quick_unlock_pending">Turns on at the next unlock</string>
+    <string name="quick_unlock_prompt_title">Unlock %s</string>
+    <string name="quick_unlock_setup_prompt_subtitle">Confirm with your phone\'s lock. Next time, this is all you\'ll need.</string>
+    <string name="quick_unlock_setup_prompt_title">Turn on quick unlock for %s</string>
+    <string name="quick_unlock_turn_off_message">Every database will ask for its password again. To use quick unlock later, you will set it up for each database once more.</string>
+    <string name="quick_unlock_turn_off_title">Turn off quick unlock?</string>
+    <string name="quick_unlock_turn_on_message">Your databases can then open with your phone\'s lock instead of their password: your fingerprint or face, or your PIN or pattern if you have not set them up. Anyone who knows your PIN or pattern will be able to open them.</string>
+    <string name="quick_unlock_turn_on_message_biometric">Your databases can then open with your fingerprint or face instead of their password.</string>
+    <string name="quick_unlock_turn_on_title">Turn on quick unlock?</string>
+    <string name="turn_off">Turn off</string>
+    <string name="turn_on">Turn on</string>
+    <string name="use_password_instead">Use password instead</string>
 </resources>

@@ -14,6 +14,7 @@ import app.keemobile.kotpass.database.modifiers.modifyEntry
 import app.keemobile.kotpass.database.modifiers.modifyGroup
 import app.keemobile.kotpass.database.modifiers.removeEntry
 import app.keemobile.kotpass.database.modifiers.removeGroup
+import app.keemobile.kotpass.errors.CryptoError
 import app.keemobile.kotpass.models.Entry
 import app.keemobile.kotpass.models.EntryFields
 import app.keemobile.kotpass.models.EntryValue
@@ -46,6 +47,9 @@ sealed interface VaultOpening {
     data object Working : VaultOpening
     data object Opened : VaultOpening
     data class Failed(val message: String) : VaultOpening
+
+    /** The password saved for quick unlock no longer opens [uriString], for instance after it was changed. */
+    data class QuickUnlockRejected(val uriString: String) : VaultOpening
 }
 
 class VaultViewModel : ViewModel() {
@@ -198,12 +202,44 @@ class VaultViewModel : ViewModel() {
         return null
     }
 
+    // A copy of the password just typed, held only until quick unlock has encrypted it or the
+    // user declined; the database keeps just a hash. Wiped by [takeEnrolmentPassword] (by the
+    // caller), [discardEnrolmentPassword], on lock and when the view model is cleared.
+    private var enrolmentPassword: ByteArray? = null
+
+    /** The URI of the open database, or null when none is open. */
+    val unlockedUriString: String? get() = session?.uri?.toString()
+
+    /** True while a typed password waits to be encrypted for quick unlock. */
+    val hasEnrolmentPassword: Boolean get() = enrolmentPassword != null
+
+    /** Hands over the waiting password; the caller wipes it. Null when there is none. */
+    fun takeEnrolmentPassword(): ByteArray? = enrolmentPassword.also { enrolmentPassword = null }
+
+    fun discardEnrolmentPassword() {
+        enrolmentPassword?.fill(0)
+        enrolmentPassword = null
+    }
+
     /**
      * Unlocks the KDBX database, initializes the session, and prepares UI models. How it goes is
      * reported through [opening].
+     *
+     * @param viaQuickUnlock The bytes came from quick unlock, so a wrong password is reported as
+     *  [VaultOpening.QuickUnlockRejected].
+     * @param keepForEnrolment Keep a copy of the password for [takeEnrolmentPassword] if the
+     *  unlock works, because quick unlock is about to be set up.
      */
-    fun unlock(context: Context, uri: Uri, passwordBytes: ByteArray) {
+    fun unlock(
+        context: Context,
+        uri: Uri,
+        passwordBytes: ByteArray,
+        viaQuickUnlock: Boolean = false,
+        keepForEnrolment: Boolean = false,
+    ) {
         _opening.value = VaultOpening.Working
+        discardEnrolmentPassword()
+        val copy = if (keepForEnrolment) passwordBytes.copyOf() else null
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val repository = KdbxRepository(context)
@@ -228,6 +264,7 @@ class VaultViewModel : ViewModel() {
                     .saveRecentVault(context, uri, fileName)
 
                 withContext(Dispatchers.Main) {
+                    enrolmentPassword = copy
                     _canGoBack.value = false
                     _currentGroup.value = rootGroupModel
                     _opening.value = VaultOpening.Opened
@@ -235,8 +272,13 @@ class VaultViewModel : ViewModel() {
                     if (backgroundedAt != null) startAutoLockTimer()
                 }
             } catch (e: Exception) {
+                copy?.fill(0)
                 withContext(Dispatchers.Main) {
-                    _opening.value = VaultOpening.Failed(e.message ?: "Failed to unlock vault")
+                    _opening.value = if (viaQuickUnlock && e is CryptoError.InvalidKey) {
+                        VaultOpening.QuickUnlockRejected(uri.toString())
+                    } else {
+                        VaultOpening.Failed(e.message ?: "Failed to unlock vault")
+                    }
                 }
             }
         }
@@ -650,6 +692,7 @@ class VaultViewModel : ViewModel() {
         lockPending = false
         session?.close()
         session = null
+        discardEnrolmentPassword()
         navigationHistory.clear()
         _currentGroup.value = null
         _selectedEntry.value = null
@@ -662,6 +705,7 @@ class VaultViewModel : ViewModel() {
 
     override fun onCleared() {
         super.onCleared()
+        discardEnrolmentPassword()
         session?.close()
     }
 

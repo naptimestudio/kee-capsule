@@ -1,6 +1,7 @@
 package io.github.capsulelabz.keecapsule.data.util
 
 import io.github.capsulelabz.keecapsule.data.model.RecentVault
+import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences.droppedBy
 import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences.withVault
 import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences.withoutVault
 import org.junit.Assert.assertEquals
@@ -39,5 +40,18 @@ class RecentVaultPreferencesTest {
     fun withoutVault_ignoresUnknownUri() {
         val list = listOf(vault(1), vault(2))
         assertEquals(list, list.withoutVault("content://db/other"))
+    }
+
+    @Test
+    fun `the database pushed off a full list is reported so its quick unlock can be forgotten`() {
+        val full = (1..RecentVaultPreferences.MAX_RECENT_VAULTS).map { vault(it) }
+        val dropped = full.droppedBy(full.withVault(vault(99)))
+        assertEquals(listOf(vault(RecentVaultPreferences.MAX_RECENT_VAULTS)), dropped)
+    }
+
+    @Test
+    fun `nothing is reported when a known database moves to the top`() {
+        val list = listOf(vault(1), vault(2))
+        assertEquals(emptyList<RecentVault>(), list.droppedBy(list.withVault(vault(2))))
     }
 }

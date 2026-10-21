@@ -11,6 +11,9 @@ composeBom = "2026.05.00"
 # Added mannualy
 activity = "1.13.0"
 appcompat = "1.7.1"
+biometric = "1.1.0"
+# Real org.json for unit tests; the android.jar one is a stub.
+json = "20250517"
 constraintlayout = "2.2.1"
 kotpass = "0.13.0"
 ktlint = "1.8.0"
@@ -35,6 +38,8 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 # Added mannualy
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+json = { group = "org.json", name = "json", version.ref = "json" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }

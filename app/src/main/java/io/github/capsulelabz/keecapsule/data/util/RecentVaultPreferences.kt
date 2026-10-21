@@ -21,8 +21,16 @@ object RecentVaultPreferences {
      */
     @Synchronized
     fun saveRecentVault(context: Context, uri: Uri, name: String) {
-        save(context, getRecentVaults(context).withVault(RecentVault(uriString = uri.toString(), name = name)))
+        val before = getRecentVaults(context)
+        val after = before.withVault(RecentVault(uriString = uri.toString(), name = name))
+        save(context, after)
+        // The oldest one falls off a full list: it is forgotten, so its quick unlock goes too.
+        before.droppedBy(after).forEach { QuickUnlockPreferences.forget(context, it.uriString) }
     }
+
+    /** The entries of this list that [kept] no longer has. */
+    internal fun List<RecentVault>.droppedBy(kept: List<RecentVault>): List<RecentVault> =
+        filterNot { old -> kept.any { it.uriString == old.uriString } }
 
     /** Puts [vault] first, dropping any earlier entry for the same URI, and keeps at most [MAX_RECENT_VAULTS]. */
     internal fun List<RecentVault>.withVault(vault: RecentVault): List<RecentVault> =
@@ -107,6 +115,7 @@ object RecentVaultPreferences {
     fun removeRecentVault(context: Context, uriString: String) {
         save(context, getRecentVaults(context).withoutVault(uriString))
         releaseAccess(context, uriString.toUri())
+        QuickUnlockPreferences.forget(context, uriString)
     }
 
     /** Gives back the persisted permission for [uri] so grants do not pile up toward Android's limit. */
@@ -150,7 +159,10 @@ object RecentVaultPreferences {
             if (missing.isEmpty()) return@synchronized current
             val kept = current.filterNot { it.uriString in missing }
             save(context, kept)
-            current.filter { it.uriString in missing }.forEach { releaseAccess(context, it.uriString.toUri()) }
+            current.filter { it.uriString in missing }.forEach {
+                releaseAccess(context, it.uriString.toUri())
+                QuickUnlockPreferences.forget(context, it.uriString)
+            }
             kept
         }
     }
