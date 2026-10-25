@@ -143,4 +143,22 @@
     <string name="turn_off">Turn off</string>
     <string name="turn_on">Turn on</string>
     <string name="use_password_instead">Use password instead</string>
+    <string name="app_lock">Lock the app</string>
+    <string name="app_lock_change_pin">Change PIN</string>
+    <string name="app_lock_choose_pin">Choose a PIN</string>
+    <string name="app_lock_confirm_pin">Enter the PIN again</string>
+    <string name="app_lock_current_pin">Enter your current PIN</string>
+    <string name="app_lock_delete_digit">Delete digit</string>
+    <string name="app_lock_description">Ask for a PIN of its own when the app opens.</string>
+    <string name="app_lock_enter_pin">Enter your PIN</string>
+    <string name="app_lock_pin_failed">The PIN could not be saved. Try again.</string>
+    <string name="app_lock_pin_length">Use 6 to 10 digits</string>
+    <string name="app_lock_pin_mismatch">The PINs don\'t match. Try again.</string>
+    <string name="app_lock_wait">Too many attempts. Try again in %1$s.</string>
+    <string name="app_lock_wrong_pin">Wrong PIN</string>
+    <string name="next">Next</string>
+    <plurals name="app_lock_pin_digits">
+        <item quantity="one">%1$d digit entered</item>
+        <item quantity="other">%1$d digits entered</item>
+    </plurals>
 </resources>

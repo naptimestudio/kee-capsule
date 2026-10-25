@@ -4,8 +4,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="quick_unlock.xml" />
+        <exclude domain="sharedpref" path="keecapsule_app_lock.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="quick_unlock.xml" />
+        <exclude domain="sharedpref" path="keecapsule_app_lock.xml" />
     </device-transfer>
 </data-extraction-rules>

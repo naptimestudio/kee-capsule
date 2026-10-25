@@ -22,7 +22,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import io.github.capsulelabz.keecapsule.R
 import io.github.capsulelabz.keecapsule.data.model.RecentVault
@@ -32,6 +34,7 @@ import io.github.capsulelabz.keecapsule.data.util.QuickUnlockRecord
 import io.github.capsulelabz.keecapsule.data.util.QuickUnlockStatus
 import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences
 import io.github.capsulelabz.keecapsule.data.util.keepPasswordForQuickUnlock
+import io.github.capsulelabz.keecapsule.ui.applock.AppLockViewModel
 import io.github.capsulelabz.keecapsule.ui.bottombar.CreateAction
 import io.github.capsulelabz.keecapsule.ui.components.ConfirmDialog
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
@@ -65,6 +68,7 @@ private sealed interface PromptTarget {
 
 class HomeFragment : Fragment() {
     private val vaultViewModel: VaultViewModel by activityViewModels()
+    private val appLockViewModel: AppLockViewModel by activityViewModels()
 
     // The fingerprint prompt, and what it is open for. Made once per screen in onCreate, not per
     // tap: after a rotation, this new prompt receives the result of the one still on screen.
@@ -110,6 +114,7 @@ class HomeFragment : Fragment() {
 
     private val openFileLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            appLockViewModel.holdLock = false
             uri?.let { selectedUri ->
                 takePersistablePermissions(selectedUri)
                 dialog = HomeDialog.Unlock(selectedUri.toString())
@@ -118,6 +123,7 @@ class HomeFragment : Fragment() {
 
     private val createFileLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
+            appLockViewModel.holdLock = false
             uri?.let { selectedUri ->
                 takePersistablePermissions(selectedUri)
                 dialog = HomeDialog.Create(selectedUri.toString())
@@ -161,7 +167,8 @@ class HomeFragment : Fragment() {
 
         // A dialog open before a rotation opens again with empty password fields. An unlock or
         // create it had started carries on, and the dialog shows it as busy until it ends.
-        savedInstanceState?.getString(STATE_DIALOG_URI)?.let { uri ->
+        // Not while the app is locked: the dialog would show over the lock screen.
+        savedInstanceState?.takeUnless { appLockViewModel.locked.value }?.getString(STATE_DIALOG_URI)?.let { uri ->
             dialog = when (savedInstanceState.getString(STATE_DIALOG_KIND)) {
                 KIND_UNLOCK -> HomeDialog.Unlock(uri)
                 KIND_CREATE -> HomeDialog.Create(uri)
@@ -178,6 +185,12 @@ class HomeFragment : Fragment() {
             vaultViewModel.hasEnrolmentPassword && orphanedUri != null
         ) {
             view.post { finishWithoutEnrolling(orphanedUri) }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                appLockViewModel.locked.collect { locked -> if (locked) onAppLocked() }
+            }
         }
 
         vaultViewModel.opening.observe(viewLifecycleOwner) { opening ->
@@ -523,11 +536,20 @@ class HomeFragment : Fragment() {
     }
 
     private fun openExistingDatabase() {
+        appLockViewModel.holdLock = true
         openFileLauncher.launch(arrayOf("application/octet-stream", "*/*"))
     }
 
     private fun createNewDatabase() {
+        appLockViewModel.holdLock = true
         createFileLauncher.launch("Passwords.kdbx")
+    }
+
+    // Dialogs are windows of their own, which the lock screen does not cover.
+    private fun onAppLocked() {
+        val current = dialog ?: return
+        closeDialog()
+        if (current is HomeDialog.QuickUnlockOffer) finishWithoutEnrolling(current.uriString)
     }
 
     companion object {

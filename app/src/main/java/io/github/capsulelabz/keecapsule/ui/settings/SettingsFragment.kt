@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,8 +45,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import io.github.capsulelabz.keecapsule.BuildConfig
 import io.github.capsulelabz.keecapsule.R
+import io.github.capsulelabz.keecapsule.data.util.AppLockPreferences
 import io.github.capsulelabz.keecapsule.data.util.AppPreferences
 import io.github.capsulelabz.keecapsule.data.util.LockDelay
 import io.github.capsulelabz.keecapsule.data.util.QuickUnlockPreferences
@@ -52,6 +56,10 @@ import io.github.capsulelabz.keecapsule.data.util.QuickUnlockStatus
 import io.github.capsulelabz.keecapsule.data.util.RecentVaultPreferences
 import io.github.capsulelabz.keecapsule.data.util.ThemeMode
 import io.github.capsulelabz.keecapsule.data.util.screenLockSupported
+import io.github.capsulelabz.keecapsule.ui.applock.AppLockViewModel
+import io.github.capsulelabz.keecapsule.ui.applock.PinCheck
+import io.github.capsulelabz.keecapsule.ui.applock.PinDialogs
+import io.github.capsulelabz.keecapsule.ui.applock.PinStep
 import io.github.capsulelabz.keecapsule.ui.components.CardGroup
 import io.github.capsulelabz.keecapsule.ui.components.ConfirmDialog
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
@@ -62,6 +70,16 @@ import io.github.capsulelabz.keecapsule.ui.util.QuickUnlockAvailability
  * not depend on a vault being open.
  */
 class SettingsFragment : Fragment() {
+    private val appLockViewModel: AppLockViewModel by activityViewModels()
+
+    private var appLockOn by mutableStateOf(false)
+    private var pinStep by mutableStateOf<PinStep?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        appLockOn = AppLockPreferences.isEnabled(requireContext())
+    }
+
     /** The quick unlock rows, or null when the phone cannot do quick unlock. */
     private fun loadQuickUnlock(context: Context): QuickUnlockSettings? {
         if (!QuickUnlockAvailability.isAvailable(context)) return null
@@ -83,9 +101,30 @@ class SettingsFragment : Fragment() {
                     var themeMode by remember { mutableStateOf(AppPreferences.themeMode(context)) }
                     var lockDelay by remember { mutableStateOf(AppPreferences.lockDelay(context)) }
                     var quickUnlock by remember { mutableStateOf(loadQuickUnlock(context)) }
+                    val locked by appLockViewModel.locked.collectAsState()
+                    // Not even a dialog, which the lock screen would not cover.
+                    if (locked) return@KeeCapsuleTheme
                     SettingsScreen(
                         themeMode = themeMode,
                         lockDelay = lockDelay,
+                        appLockOn = appLockOn,
+                        onCheckPin = { pin, onResult -> appLockViewModel.checkPin(pin, false, onResult) },
+                        onSavePin = { pin, onDone ->
+                            appLockViewModel.savePin(pin) { saved ->
+                                if (saved) {
+                                    appLockOn = AppLockPreferences.isEnabled(context)
+                                } else {
+                                    Toast.makeText(context, R.string.app_lock_pin_failed, Toast.LENGTH_LONG).show()
+                                }
+                                onDone()
+                            }
+                        },
+                        pinStep = pinStep,
+                        onPinStepChange = { pinStep = it },
+                        onAppLockOff = {
+                            AppLockPreferences.turnOff(context)
+                            appLockOn = false
+                        },
                         quickUnlock = quickUnlock,
                         onQuickUnlockEnabledChange = {
                             QuickUnlockPreferences.setEnabled(context, it)
@@ -119,6 +158,12 @@ class SettingsFragment : Fragment() {
 private fun SettingsScreen(
     themeMode: ThemeMode,
     lockDelay: LockDelay,
+    appLockOn: Boolean,
+    onCheckPin: (pin: CharArray, onResult: (PinCheck) -> Unit) -> Unit,
+    onSavePin: (pin: CharArray, onDone: () -> Unit) -> Unit,
+    pinStep: PinStep?,
+    onPinStepChange: (PinStep?) -> Unit,
+    onAppLockOff: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onLockDelayChange: (LockDelay) -> Unit,
     quickUnlock: QuickUnlockSettings?,
@@ -179,6 +224,15 @@ private fun SettingsScreen(
                         onClick = { choosingLockDelay = true },
                     )
                 }
+                add {
+                    AppLockSetting(
+                        on = appLockOn,
+                        onCheckedChange = { on ->
+                            onPinStepChange(if (on) PinStep.NewPin else PinStep.CurrentPin(turningOff = true))
+                        },
+                        onChangePin = { onPinStepChange(PinStep.CurrentPin(turningOff = false)) },
+                    )
+                }
                 // Nothing about quick unlock shows on a phone that cannot do it.
                 if (quickUnlock != null) {
                     add {
@@ -210,6 +264,17 @@ private fun SettingsScreen(
             onDismiss = { choosingTheme = false },
         )
     }
+    PinDialogs(
+        step = pinStep,
+        checkPin = onCheckPin,
+        savePin = onSavePin,
+        onCurrentPinCorrect = { turningOff ->
+            onPinStepChange(if (turningOff) null else PinStep.NewPin)
+            if (turningOff) onAppLockOff()
+        },
+        onPinSaved = { onPinStepChange(null) },
+        onDismiss = { onPinStepChange(null) },
+    )
     if (quickUnlock != null) {
         confirmingQuickUnlock?.let { turningOn ->
             ConfirmDialog(
@@ -365,15 +430,35 @@ private fun SwitchSettingRow(
     }
 }
 
+@Composable
+private fun AppLockSetting(on: Boolean, onCheckedChange: (Boolean) -> Unit, onChangePin: () -> Unit) {
+    Column {
+        SwitchSettingRow(
+            label = stringResource(R.string.app_lock),
+            description = stringResource(R.string.app_lock_description),
+            checked = on,
+            onCheckedChange = onCheckedChange,
+        )
+        if (on) {
+            SettingRow(
+                label = stringResource(R.string.app_lock_change_pin),
+                value = "",
+                onClick = onChangePin,
+                startPadding = NestedIndent,
+            )
+        }
+    }
+}
+
 /** A label on the left and its current value on the right; the row is clickable when [onClick] is given. */
 @Composable
-private fun SettingRow(label: String, value: String, onClick: (() -> Unit)? = null) {
+private fun SettingRow(label: String, value: String, onClick: (() -> Unit)? = null, startPadding: Dp = 16.dp) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 18.dp),
+            .padding(start = startPadding, end = 16.dp, top = 18.dp, bottom = 18.dp),
     ) {
         Text(
             text = label,
@@ -418,6 +503,12 @@ private fun SettingsScreenPreview() {
         SettingsScreen(
             themeMode = ThemeMode.SYSTEM,
             lockDelay = LockDelay.MINUTE_1,
+            appLockOn = false,
+            onCheckPin = { _, _ -> },
+            onSavePin = { _, _ -> },
+            pinStep = null,
+            onPinStepChange = {},
+            onAppLockOff = {},
             onThemeModeChange = {},
             onLockDelayChange = {},
             quickUnlock = previewQuickUnlock,
@@ -435,6 +526,12 @@ private fun SettingsScreenDarkPreview() {
         SettingsScreen(
             themeMode = ThemeMode.DARK,
             lockDelay = LockDelay.MINUTE_1,
+            appLockOn = true,
+            onCheckPin = { _, _ -> },
+            onSavePin = { _, _ -> },
+            pinStep = null,
+            onPinStepChange = {},
+            onAppLockOff = {},
             onThemeModeChange = {},
             onLockDelayChange = {},
             quickUnlock = previewQuickUnlock,

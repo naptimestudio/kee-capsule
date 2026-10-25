@@ -4,4 +4,6 @@
 <full-backup-content>
     <!-- Quick unlock: keystore keys are never backed up, so a restored record would have no key. -->
     <exclude domain="sharedpref" path="quick_unlock.xml" />
+    <!-- App lock: its keystore key is not backed up either, so a restored PIN hash could never match. -->
+    <exclude domain="sharedpref" path="keecapsule_app_lock.xml" />
 </full-backup-content>

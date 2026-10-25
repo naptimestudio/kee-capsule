@@ -2,20 +2,29 @@ package io.github.capsulelabz.keecapsule
 
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import io.github.capsulelabz.keecapsule.data.util.AppPreferences
+import io.github.capsulelabz.keecapsule.ui.applock.AppLockScreen
+import io.github.capsulelabz.keecapsule.ui.applock.AppLockViewModel
 import io.github.capsulelabz.keecapsule.ui.bottombar.AppBottomBar
 import io.github.capsulelabz.keecapsule.ui.bottombar.BottomBarTab
 import io.github.capsulelabz.keecapsule.ui.bottombar.CreateAction
@@ -24,6 +33,7 @@ import io.github.capsulelabz.keecapsule.ui.home.HomeFragment
 import io.github.capsulelabz.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsulelabz.keecapsule.ui.util.applySecureFlag
 import io.github.capsulelabz.keecapsule.ui.vault.VaultViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     // Same instance the fragments get through activityViewModels().
@@ -44,6 +54,13 @@ class MainActivity : AppCompatActivity() {
     private var createLocation by mutableStateOf("")
     private lateinit var createDrawerView: ComposeView
 
+    private val appLockViewModel: AppLockViewModel by viewModels()
+    private lateinit var appLockView: ComposeView
+
+    private val lockedBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The drawer is part of this window, so it is covered too.
@@ -54,6 +71,50 @@ class MainActivity : AppCompatActivity() {
         // Drawer first: the bar's destination listener runs at once and may close it.
         setupCreateDrawer(reopen = savedInstanceState?.getBoolean(KEY_CREATE_OPEN) == true)
         setupBottomBar()
+        setupAppLock()
+    }
+
+    private fun setupAppLock() {
+        onBackPressedDispatcher.addCallback(this, lockedBackCallback)
+
+        appLockView = findViewById(R.id.app_lock)
+        appLockView.setContent {
+            KeeCapsuleTheme {
+                val locked by appLockViewModel.locked.collectAsState()
+                if (locked) {
+                    val waitMs = remember { appLockViewModel.remainingWaitMs() }
+                    AppLockScreen(
+                        initialWaitMs = waitMs,
+                        onSubmitPin = { pin, onResult ->
+                            appLockViewModel.checkPin(pin, unlockOnSuccess = true, onResult = onResult)
+                        },
+                    )
+                }
+            }
+        }
+
+        applyLock(appLockViewModel.locked.value)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { appLockViewModel.locked.collect(::applyLock) }
+        }
+    }
+
+    // The covered views are made invisible, not just overlaid, so touches and TalkBack cannot reach them.
+    private fun applyLock(locked: Boolean) {
+        val covered = if (locked) View.INVISIBLE else View.VISIBLE
+        findViewById<View>(R.id.nav_host_fragment).visibility = covered
+        findViewById<View>(R.id.bottom_bar).visibility = covered
+        if (locked) {
+            closeCreateDrawer()
+            createDrawerView.isVisible = false
+        }
+        appLockView.isVisible = locked
+        if (locked) {
+            // Added again so it comes before the callbacks the screens added since.
+            lockedBackCallback.remove()
+            onBackPressedDispatcher.addCallback(this, lockedBackCallback)
+        }
+        lockedBackCallback.isEnabled = locked
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -63,7 +124,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        vaultViewModel.onAppForegrounded(SystemClock.elapsedRealtime())
+        val now = SystemClock.elapsedRealtime()
+        appLockViewModel.onAppForegrounded(now)
+        vaultViewModel.onAppForegrounded(now)
         leaveVaultIfLocked()
     }
 
@@ -71,7 +134,9 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         // A rotation recreates the activity; it is not a trip to the background.
         if (!isChangingConfigurations) {
-            vaultViewModel.onAppBackgrounded(SystemClock.elapsedRealtime(), AppPreferences.lockDelay(this).millis)
+            val now = SystemClock.elapsedRealtime()
+            appLockViewModel.onAppBackgrounded(now)
+            vaultViewModel.onAppBackgrounded(now, AppPreferences.lockDelay(this).millis)
         }
     }
 
