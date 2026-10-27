@@ -704,7 +704,6 @@ class VaultViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         discardEnrolmentPassword()
         session?.close()
     }
