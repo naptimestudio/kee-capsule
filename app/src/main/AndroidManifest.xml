@@ -15,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AndroidKeepassLite">
         <activity
-            android:name="io.github.capsulelabz.keecapsule.MainActivity"
+            android:name="io.github.capsuleentropy.keecapsule.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.AndroidKeepassLite">
             <intent-filter>
