@@ -96,17 +96,19 @@ dependencies {
     implementation(libs.kotpass)
 }
 
-// The app has no internet access, and no library should add it. Reads the merged release manifest.
+// The app has no internet access and no network checks, and no library should add either. Reads the merged
+// release manifest.
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
-        tasks.register("checkNoInternetPermission") {
-            description = "Fails if the merged release manifest contains android.permission.INTERNET."
+        tasks.register("checkNoNetworkPermissions") {
+            description = "Fails if the merged release manifest contains INTERNET or ACCESS_NETWORK_STATE."
             group = "verification"
             inputs.file(manifest)
             doLast {
-                check(!manifest.get().asFile.readText().contains("android.permission.INTERNET")) {
-                    "The merged release manifest contains android.permission.INTERNET."
+                val text = manifest.get().asFile.readText()
+                listOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE").forEach {
+                    check(!text.contains(it)) { "The merged release manifest contains $it." }
                 }
             }
         }

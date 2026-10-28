@@ -30,7 +30,10 @@ Databases are unlocked with a master password; key files are not supported yet.
 - **No screenshots or screen recording.** Every window, dialogs and sheets included, is marked
   secure, and the app's preview in the recent apps list is blank.
 - **Copied passwords are marked sensitive**, so Android does not show them in its clipboard
-  preview. The clipboard is cleared 15 seconds after copying, as long as the app is still open.
+  preview. The clipboard is cleared 15 seconds after copying, or as soon as the app is swiped
+  away, with a notification while the clear is pending. Some phones, such as Xiaomi's, close the
+  app completely when it is swiped away: locking it in the recent apps list keeps the clear
+  working there.
 - **Quick unlock keys stay in the phone's secure hardware** (Android Keystore). The app lock PIN
   is never stored, only a hash made with another Keystore key.
 - **Quick unlock and the app lock are left out of backups**, since their Keystore keys cannot be
@@ -57,7 +60,7 @@ Before opening a pull request, run the same checks as CI:
 ./gradlew :app:testDebugUnitTest    # unit tests
 ./gradlew :app:lintDebug            # Android Lint, which fails on any warning
 ./gradlew ktlintCheck               # Kotlin style (ktlintFormat fixes most of it)
-./gradlew :app:checkNoInternetPermission
+./gradlew :app:checkNoNetworkPermissions
 ```
 
 Kotlin warnings fail the build, so fix them rather than ignore them.

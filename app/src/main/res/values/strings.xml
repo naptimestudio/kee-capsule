@@ -79,7 +79,8 @@
 
     <!-- Entry screen -->
     <string name="cannot_open_link">No app can open this link</string>
-    <string name="clipboard_cleared">Clipboard cleared</string>
+    <string name="clipboard_clear_channel">Clipboard</string>
+    <string name="clipboard_clear_pending">Clipboard will be cleared in 15 seconds</string>
     <string name="copied_to_clipboard">%1$s copied. Clears in 15 seconds.</string>
     <string name="copy_notes">Copy notes</string>
     <string name="copy_website">Copy website</string>

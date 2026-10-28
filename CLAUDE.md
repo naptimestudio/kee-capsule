@@ -12,7 +12,7 @@ through `ComposeView`. The only XML layout left is the activity's.
 ./gradlew :app:lintDebug            # Android Lint (fails on any warning)
 ./gradlew ktlintCheck               # Kotlin style
 ./gradlew ktlintFormat              # fix Kotlin style
-./gradlew :app:checkNoInternetPermission  # the release manifest must not contain INTERNET
+./gradlew :app:checkNoNetworkPermissions  # the release manifest must not contain INTERNET or ACCESS_NETWORK_STATE
 ```
 
 Kotlin warnings fail the build (`allWarningsAsErrors`): fix them, don't ignore them. CI runs all of the

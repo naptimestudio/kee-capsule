@@ -31,7 +31,7 @@ jobs:
       - name: Build, test and check
         run: >
           ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-          ktlintCheck :app:checkNoInternetPermission --continue
+          ktlintCheck :app:checkNoNetworkPermissions --continue
 
       - name: Upload reports
         if: failure()

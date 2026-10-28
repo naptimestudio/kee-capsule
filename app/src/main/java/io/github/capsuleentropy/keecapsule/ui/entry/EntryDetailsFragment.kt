@@ -30,13 +30,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
+import io.github.capsuleentropy.keecapsule.service.ClipboardClearService
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordBottomSheetDialogFragment
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordSheetViewModel
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsuleentropy.keecapsule.ui.vault.VaultViewModel
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -224,34 +223,7 @@ class EntryDetailsFragment :
             clip.description.extras = PersistableBundle().apply { putBoolean(key, true) }
         }
         clipboard.setPrimaryClip(clip)
-        // Android 13+ shows its own confirmation when something is copied.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(requireContext(), getString(R.string.copied_to_clipboard, label), Toast.LENGTH_SHORT).show()
-        }
-        scheduleClipboardClear()
-    }
-
-    private fun scheduleClipboardClear() {
-        clearClipboardJob?.cancel()
-
-        // Runs on the activity so it still fires after leaving this screen.
-        val activity = activity ?: return
-        val appContext = activity.applicationContext
-        clearClipboardJob =
-            activity.lifecycleScope.launch {
-                delay(CLIPBOARD_CLEAR_DELAY_MS)
-                val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    clipboard.clearPrimaryClip()
-                } else {
-                    clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
-                }
-                Toast.makeText(appContext, R.string.clipboard_cleared, Toast.LENGTH_SHORT).show()
-            }
-    }
-
-    companion object {
-        private const val CLIPBOARD_CLEAR_DELAY_MS = 15_000L
-        private var clearClipboardJob: Job? = null
+        Toast.makeText(requireContext(), getString(R.string.copied_to_clipboard, label), Toast.LENGTH_SHORT).show()
+        ClipboardClearService.start(requireContext())
     }
 }
