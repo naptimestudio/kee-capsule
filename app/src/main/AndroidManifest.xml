@@ -14,10 +14,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AndroidKeepassLite">
+        <!-- adjustResize: the screens move clear of the keyboard themselves (imePadding), so the window must not pan. -->
         <activity
             android:name="io.github.capsuleentropy.keecapsule.MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.AndroidKeepassLite">
+            android:theme="@style/Theme.AndroidKeepassLite"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

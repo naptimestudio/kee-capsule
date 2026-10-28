@@ -17,14 +17,18 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,8 +61,13 @@ fun PasswordSheet(
     modifier: Modifier = Modifier,
 ) {
     var mode by rememberSaveable { mutableStateOf(PasswordSheetMode.Edit) }
+    val passwordFocus = remember { FocusRequester() }
+    LaunchedEffect(mode) {
+        if (mode == PasswordSheetMode.Edit) passwordFocus.requestFocus()
+    }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var generatedPasswordVisible by rememberSaveable { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     val activePassword = if (mode == PasswordSheetMode.Generate) generatedPassword else editedPassword
 
@@ -88,7 +97,11 @@ fun PasswordSheet(
 
         SegmentedModeToggle(
             selected = mode,
-            onSelect = { mode = it },
+            onSelect = {
+                // The hidden section stays composed, so its text field would keep the focus and the keyboard.
+                focusManager.clearFocus()
+                mode = it
+            },
         )
 
         Spacer(Modifier.height(20.dp))
@@ -104,6 +117,7 @@ fun PasswordSheet(
                 onPasswordChange = onEditedPasswordChange,
                 passwordVisible = passwordVisible,
                 onToggleVisibility = { passwordVisible = !passwordVisible },
+                focusRequester = passwordFocus,
             )
 
             GeneratePasswordSection(

@@ -26,15 +26,23 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
@@ -57,11 +65,18 @@ internal fun EditPasswordSection(
     onPasswordChange: (String) -> Unit,
     passwordVisible: Boolean,
     onToggleVisibility: () -> Unit,
+    focusRequester: FocusRequester,
 ) {
+    // Starts with the cursor at the end. Not saveable: the password must never reach the saved state.
+    var field by remember { mutableStateOf(TextFieldValue(password, selection = TextRange(password.length))) }
+
     Column {
         FlatTextField(
-            value = password,
-            onValueChange = onPasswordChange,
+            value = field,
+            onValueChange = {
+                field = it
+                onPasswordChange(it.text)
+            },
             placeholder = stringResource(R.string.password),
             containerColor = KeeCapsuleTheme.colors.fieldBackground,
             // Password keyboards suppress suggestion strips, so what is typed here
@@ -72,6 +87,7 @@ internal fun EditPasswordSection(
             } else {
                 PasswordVisualTransformation()
             },
+            textFieldModifier = Modifier.focusRequester(focusRequester),
             trailingContent = { PasswordVisibilityToggle(passwordVisible, onToggle = onToggleVisibility) },
         )
 
