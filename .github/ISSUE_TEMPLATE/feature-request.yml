@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest something the app could do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste passwords, notes or database content into an issue: issues are public.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What can't you do today, or what is awkward?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How the app could solve it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Optional.

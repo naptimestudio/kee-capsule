@@ -3,6 +3,10 @@
 An Android app for opening and editing KeePass (`.kdbx`) password databases. It has no internet
 access: your database stays wherever you keep it, and the app never sends it anywhere.
 
+## Screenshots
+
+<!-- Screenshots go here. -->
+
 ## Features
 
 - **Your databases, your files.** Create a new database or open an existing one through Android's
@@ -12,6 +16,8 @@ access: your database stays wherever you keep it, and the app never sends it any
   icons and custom icons.
 - **Search** across entry titles, usernames and websites, and group names. Passwords and notes are
   never searched.
+- **Quick copy** of a username or password straight from the list or the search results, and of
+  any field from the entry itself.
 - **Password generator** with a choice of length and character sets, and a strength rating for any
   password you type.
 - **Quick unlock** with your fingerprint, face or the phone's own lock, instead of typing the
@@ -27,17 +33,20 @@ Databases are unlocked with a master password; key files are not supported yet.
 
 - **No internet permission.** The release build is checked on every pull request to make sure no
   library adds it.
-- **No screenshots or screen recording.** Every window, dialogs and sheets included, is marked
-  secure, and the app's preview in the recent apps list is blank.
+- **No screenshots or screen recording.** Every window the app controls, dialogs, sheets and menus
+  included, is marked secure, and the app's preview in the recent apps list is blank. The phone's
+  own fingerprint or face prompt is a system window and is not the app's to mark.
 - **Copied passwords and notes are marked sensitive**, so Android does not show them in its
-  clipboard preview. The clipboard is cleared 15 seconds after copying, or as soon as the app is swiped
-  away, with a notification while the clear is pending. Some phones, such as Xiaomi's, close the
-  app completely when it is swiped away: locking it in the recent apps list keeps the clear
-  working there.
+  clipboard preview. The clipboard is cleared 15 seconds after copying, or as soon as the app is
+  swiped away, with a notification while the clear is pending. Some phones, such as Xiaomi's,
+  close the app completely when it is swiped away: locking it in the recent apps list keeps the
+  clear working there.
 - **Quick unlock keys stay in the phone's secure hardware** (Android Keystore). The app lock PIN
   is never stored, only a hash made with another Keystore key.
-- **Quick unlock and the app lock are left out of backups**, since their Keystore keys cannot be
-  backed up: both start afresh on a new phone.
+- **Backups are switched off**, so nothing is copied to Google Drive or to a new phone: you start
+  afresh there.
+- **Passwords stay protected in memory** (kotpass's protected values, as KeePass does) until you
+  show or copy them.
 
 ## Requirements
 
@@ -54,31 +63,20 @@ both. Then:
 ./gradlew :app:installDebug         # build and install it on a connected phone or emulator
 ```
 
-Before opening a pull request, run the same checks as CI:
-
-```bash
-./gradlew :app:testDebugUnitTest    # unit tests
-./gradlew :app:lintDebug            # Android Lint, which fails on any warning
-./gradlew ktlintCheck               # Kotlin style (ktlintFormat fixes most of it)
-./gradlew :app:checkNoNetworkPermissions
-```
-
-Kotlin warnings fail the build, so fix them rather than ignore them.
+The tests and the checks to run before a pull request are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 
-The conventions (code layout, naming, colours, British English, commit messages and the security
-rules) are in [CLAUDE.md](CLAUDE.md), which applies to people as much as to the AI assistant.
-In short:
-
-- New UI is written in Jetpack Compose.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org) with a capitalised,
-  imperative subject, such as `fix: Keep the custom icon after saving`.
-- Pull requests use the template in `.github/pull_request_template.md`.
-
-A Gradle sync installs a pre-commit hook (`scripts/pre-commit.sh`) that runs ktlint and the unit
-tests before each commit. You can also install it with `./gradlew copyPreCommitHook`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for testing, the conventions and the security rules, and the
+[Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, follow [SECURITY.md](SECURITY.md),
+never a public issue. The [privacy policy](PRIVACY.md) is short: the app collects and sends nothing.
 
 ## Acknowledgements
 
 Kee Capsule reads and writes databases with [kotpass](https://github.com/keemobile/kotpass), a Kotlin library for the KeePass format.
+
+## Licence
+
+The code is licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). The names
+"Kee Capsule" and "Capsule Entropy" and the app's logos and icons are not covered by that licence: see
+[TRADEMARKS.md](TRADEMARKS.md).

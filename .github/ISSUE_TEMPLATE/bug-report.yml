@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in the app does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚠️ Never paste passwords, notes or database content
+        Do not include passwords, notes, entries, screenshots of entries or a database file, here
+        or in any attachment. Issues are public. If you need to show a database, make a new one
+        with made-up data.
+
+        To report a security problem, do **not** open an issue: use the link on the issue chooser
+        page or see SECURITY.md.
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Make and model.
+      placeholder: Pixel 8
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: Android 15
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in Settings.
+      placeholder: "1.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Do not include passwords, notes or database content.
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Do not include passwords, notes or database content.
+    validations:
+      required: true

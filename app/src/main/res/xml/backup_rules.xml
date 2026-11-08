@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?><!--
    Used up to Android 11; Android 12 and later read data_extraction_rules.xml.
+   Backups are switched off (allowBackup="false"); this excludes everything as well.
 -->
 <full-backup-content>
-    <!-- Quick unlock: keystore keys are never backed up, so a restored record would have no key. -->
-    <exclude domain="sharedpref" path="quick_unlock.xml" />
-    <!-- App lock: its keystore key is not backed up either, so a restored PIN hash could never match. -->
-    <exclude domain="sharedpref" path="keecapsule_app_lock.xml" />
+    <exclude domain="root" />
+    <exclude domain="file" />
+    <exclude domain="database" />
+    <exclude domain="sharedpref" />
+    <exclude domain="external" />
 </full-backup-content>

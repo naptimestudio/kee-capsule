@@ -1,5 +1,5 @@
 name: UI change
-description: A change to how the app looks or behaves. Claude plans it as soon as it's opened.
+description: A change to how the app looks or behaves. For maintainers.
 body:
   - type: dropdown
     id: screen
