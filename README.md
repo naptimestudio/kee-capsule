@@ -29,8 +29,8 @@ Databases are unlocked with a master password; key files are not supported yet.
   library adds it.
 - **No screenshots or screen recording.** Every window, dialogs and sheets included, is marked
   secure, and the app's preview in the recent apps list is blank.
-- **Copied passwords are marked sensitive**, so Android does not show them in its clipboard
-  preview. The clipboard is cleared 15 seconds after copying, or as soon as the app is swiped
+- **Copied passwords and notes are marked sensitive**, so Android does not show them in its
+  clipboard preview. The clipboard is cleared 15 seconds after copying, or as soon as the app is swiped
   away, with a notification while the clear is pending. Some phones, such as Xiaomi's, close the
   app completely when it is swiped away: locking it in the recent apps list keeps the clear
   working there.

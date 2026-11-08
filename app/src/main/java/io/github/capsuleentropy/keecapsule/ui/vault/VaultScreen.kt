@@ -58,6 +58,8 @@ internal interface VaultActions {
     fun onOpenSearchResult(result: SearchResultItem)
     fun onDeleteGroup(group: KeePassGroup)
     fun onDeleteEntry(entry: KeePassEntry)
+    fun onCopyUsername(entry: KeePassEntry)
+    fun onCopyPassword(entry: KeePassEntry)
 }
 
 /**
@@ -137,6 +139,7 @@ internal fun VaultScreen(
             if (searchResults != null) {
                 SearchResults(
                     results = searchResults,
+                    actions = actions,
                     onOpen = { result ->
                         groupListStates.removeState(result.groupUuid)
                         actions.onOpenSearchResult(result)
@@ -149,6 +152,7 @@ internal fun VaultScreen(
                 groupListStates.SaveableStateProvider(group.uuid) {
                     GroupList(
                         group = group,
+                        isSaving = isSaving,
                         actions = actions,
                         onOpenGroup = { child ->
                             groupListStates.removeState(child.uuid)
@@ -177,14 +181,24 @@ internal fun VaultScreen(
 // Keeps the last row clear of the bottom bar.
 private val ListBottomPadding = 88.dp
 
+/**
+ * The open group's subgroups, then its entries. The rows' ⋮ menus are off while [isSaving]: a
+ * delete started then would begin from the vault as it was before that save, and one of the two
+ * changes would be lost.
+ */
 @Composable
-private fun GroupList(group: KeePassGroup, actions: VaultActions, onOpenGroup: (KeePassGroup) -> Unit) {
+private fun GroupList(
+    group: KeePassGroup,
+    isSaving: Boolean,
+    actions: VaultActions,
+    onOpenGroup: (KeePassGroup) -> Unit,
+) {
     LazyColumn(contentPadding = PaddingValues(bottom = ListBottomPadding)) {
         items(group.subGroups, key = { "group-${it.uuid}" }) { child ->
             val hasContents = child.entryCount > 0 || child.groupCount > 0
             val entries = pluralStringResource(R.plurals.entry_count, child.entryCount, child.entryCount)
             val groups = pluralStringResource(R.plurals.group_count, child.groupCount, child.groupCount)
-            SwipeToDeleteRow(
+            VaultListRow(
                 title = child.name,
                 subtitle = stringResource(R.string.group_subtitle, entries, groups),
                 customIcon = child.customIcon,
@@ -195,27 +209,43 @@ private fun GroupList(group: KeePassGroup, actions: VaultActions, onOpenGroup: (
                 } else {
                     stringResource(R.string.confirm_delete_group, child.name)
                 },
+                menuEnabled = !isSaving,
                 onClick = { onOpenGroup(child) },
                 onDelete = { actions.onDeleteGroup(child) },
             )
         }
         items(group.entries, key = { "entry-${it.uuid}" }) { entry ->
-            SwipeToDeleteRow(
+            VaultListRow(
                 title = entry.title,
                 subtitle = entry.username.ifEmpty { stringResource(R.string.no_username) },
                 customIcon = entry.customIcon,
                 isGroup = false,
                 deleteTitle = stringResource(R.string.delete_entry),
                 deleteMessage = stringResource(R.string.confirm_delete_entry, entry.title),
+                menuEnabled = !isSaving,
                 onClick = { actions.onOpenEntry(entry) },
                 onDelete = { actions.onDeleteEntry(entry) },
+                onCopyUsername = copyUsernameAction(entry, actions),
+                onCopyPassword = copyPasswordAction(entry, actions),
             )
         }
     }
 }
 
+// A copy action is left out (null) when its field is empty. Checking the password for emptiness
+// does not reveal it.
+private fun copyUsernameAction(entry: KeePassEntry, actions: VaultActions): (() -> Unit)? =
+    if (entry.username.isEmpty()) null else ({ actions.onCopyUsername(entry) })
+
+private fun copyPasswordAction(entry: KeePassEntry, actions: VaultActions): (() -> Unit)? =
+    if (entry.password.isEmpty()) null else ({ actions.onCopyPassword(entry) })
+
 @Composable
-private fun BoxScope.SearchResults(results: List<SearchResultItem>, onOpen: (SearchResultItem) -> Unit) {
+private fun BoxScope.SearchResults(
+    results: List<SearchResultItem>,
+    actions: VaultActions,
+    onOpen: (SearchResultItem) -> Unit,
+) {
     if (results.isEmpty()) {
         Text(
             text = stringResource(R.string.search_no_results),
@@ -234,13 +264,23 @@ private fun BoxScope.SearchResults(results: List<SearchResultItem>, onOpen: (Sea
             }
         }) { result ->
             when (val item = result.item) {
-                is KeePassGroup -> SearchResultRow(item.name, result.path, item.customIcon, true) {
-                    onOpen(result)
-                }
+                is KeePassGroup -> SearchResultRow(
+                    title = item.name,
+                    path = result.path,
+                    customIcon = item.customIcon,
+                    isGroup = true,
+                    onClick = { onOpen(result) },
+                )
 
-                is KeePassEntry -> SearchResultRow(item.title, result.path, item.customIcon, false) {
-                    onOpen(result)
-                }
+                is KeePassEntry -> SearchResultRow(
+                    title = item.title,
+                    path = result.path,
+                    customIcon = item.customIcon,
+                    isGroup = false,
+                    onClick = { onOpen(result) },
+                    onCopyUsername = copyUsernameAction(item, actions),
+                    onCopyPassword = copyPasswordAction(item, actions),
+                )
             }
         }
     }
@@ -303,6 +343,8 @@ private val previewActions = object : VaultActions {
     override fun onOpenSearchResult(result: SearchResultItem) {}
     override fun onDeleteGroup(group: KeePassGroup) {}
     override fun onDeleteEntry(entry: KeePassEntry) {}
+    override fun onCopyUsername(entry: KeePassEntry) {}
+    override fun onCopyPassword(entry: KeePassEntry) {}
 }
 
 private val previewProton = KeePassEntry(uuid = "e1", title = "Proton", username = "work.steve@gmail.com")

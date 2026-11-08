@@ -1,14 +1,8 @@
 package io.github.capsuleentropy.keecapsule.ui.entry
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.os.PersistableBundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -30,11 +24,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
-import io.github.capsuleentropy.keecapsule.service.ClipboardClearService
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordBottomSheetDialogFragment
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordSheetViewModel
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import io.github.capsuleentropy.keecapsule.ui.util.copyToClipboard
 import io.github.capsuleentropy.keecapsule.ui.vault.VaultViewModel
 import kotlinx.coroutines.launch
 
@@ -211,19 +205,6 @@ class EntryDetailsFragment :
     }
 
     override fun onCopy(label: String, value: String, sensitive: Boolean) {
-        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = ClipData.newPlainText(label, value)
-        if (sensitive) {
-            // Keeps the value out of the system's clipboard preview and keyboard suggestions.
-            val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ClipDescription.EXTRA_IS_SENSITIVE
-            } else {
-                "android.content.extra.IS_SENSITIVE"
-            }
-            clip.description.extras = PersistableBundle().apply { putBoolean(key, true) }
-        }
-        clipboard.setPrimaryClip(clip)
-        Toast.makeText(requireContext(), getString(R.string.copied_to_clipboard, label), Toast.LENGTH_SHORT).show()
-        ClipboardClearService.start(requireContext())
+        requireContext().copyToClipboard(label, value, sensitive)
     }
 }

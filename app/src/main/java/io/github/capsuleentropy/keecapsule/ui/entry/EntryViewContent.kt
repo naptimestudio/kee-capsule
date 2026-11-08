@@ -127,7 +127,7 @@ internal fun EntryViewContent(
             add {
                 DetailField(label = notesLabel, value = entry.notes) {
                     ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_notes), {
-                        onCopy(notesLabel, entry.notes, false)
+                        onCopy(notesLabel, entry.notes, true)
                     }, tint = iconTint)
                 }
             }

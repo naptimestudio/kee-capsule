@@ -19,6 +19,7 @@ import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
 import io.github.capsuleentropy.keecapsule.data.model.SearchResultItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import io.github.capsuleentropy.keecapsule.ui.util.copyToClipboard
 
 /**
  * Hosts [VaultScreen]. The screen only draws; this fragment carries out what it asks for,
@@ -147,6 +148,15 @@ class VaultFragment :
 
     override fun onDeleteEntry(entry: KeePassEntry) {
         viewModel.deleteEntry(requireContext(), entry.uuid)
+    }
+
+    override fun onCopyUsername(entry: KeePassEntry) {
+        requireContext().copyToClipboard(getString(R.string.username), entry.username, sensitive = false)
+    }
+
+    // The password is revealed only here, straight into the clipboard.
+    override fun onCopyPassword(entry: KeePassEntry) {
+        requireContext().copyToClipboard(getString(R.string.password), entry.password.reveal(), sensitive = true)
     }
 
     private fun lockAndExit() {

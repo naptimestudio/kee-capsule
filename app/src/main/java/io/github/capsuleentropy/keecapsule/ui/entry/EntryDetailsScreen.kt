@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -23,10 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -39,6 +33,8 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedPassword
 import io.github.capsuleentropy.keecapsule.ui.components.LoadingBar
+import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
+import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
 /** What the entry screen asks its host to do. */
@@ -119,8 +115,6 @@ fun EntryDetailsScreen(
 /** View mode: back on the left; edit and a menu holding Delete on the right. */
 @Composable
 private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -135,30 +129,12 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
         IconButton(onClick = onEdit, enabled = enabled, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit))
         }
-        Box {
-            IconButton(onClick = { menuOpen = true }, enabled = enabled, colors = greyIconButtonColors()) {
-                Icon(
-                    painterResource(R.drawable.ic_more_vert),
-                    contentDescription = stringResource(R.string.more_options),
-                )
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.delete), color = KeeCapsuleTheme.colors.error) },
-                    leadingIcon = {
-                        Icon(
-                            painterResource(R.drawable.ic_delete),
-                            contentDescription = null,
-                            tint = KeeCapsuleTheme.colors.error,
-                        )
-                    },
-                    onClick = {
-                        menuOpen = false
-                        onDelete()
-                    },
-                )
-            }
-        }
+        OverflowMenu(
+            items = listOf(
+                OverflowMenuItem(R.string.delete, R.drawable.ic_delete, destructive = true, onClick = onDelete),
+            ),
+            enabled = enabled,
+        )
     }
 }
 

@@ -2,20 +2,11 @@ package io.github.capsuleentropy.keecapsule.ui.vault
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.AnchoredDraggableState
-import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.anchoredDraggable
-import androidx.compose.foundation.gestures.animateTo
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,30 +15,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
 import io.github.capsuleentropy.keecapsule.ui.components.EntryIcon
+import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
+import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-
-private enum class SwipeState { Closed, Open }
-
-/** The room a swiped-open row leaves for the delete button: 64dp for it and 8dp of spacing. */
-private val SwipeDistance = 72.dp
-private val DeleteButtonWidth = 64.dp
 
 /** A group's grey folder, or an entry's (or group's) own icon. */
 @Composable
@@ -66,7 +48,7 @@ private fun NodeIcon(title: String, customIcon: ByteArray?, isGroup: Boolean) {
     }
 }
 
-/** The white card every row is drawn on: icon, title and subtitle. */
+/** The white card every row is drawn on: icon, title and subtitle, and an optional [trailing] slot. */
 @Composable
 private fun NodeCard(
     title: String,
@@ -75,6 +57,7 @@ private fun NodeCard(
     isGroup: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +69,11 @@ private fun NodeCard(
             .padding(12.dp),
     ) {
         NodeIcon(title = title, customIcon = customIcon, isGroup = isGroup)
-        Column(Modifier.padding(start = 16.dp)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(start = 16.dp),
+        ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -102,80 +89,66 @@ private fun NodeCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        trailing?.invoke()
     }
 }
 
 /**
- * A row of the open group. Swiping it left reveals a delete button; tapping a row that is
- * swiped open only closes it. The button asks for confirmation, and the row closes again when
- * the dialog ends, however it ends.
+ * The ⋮ menu of a row: each action whose callback is not null. With none there is no button.
+ * Kept to 40dp, the height of the row's icon, so the button does not make the row taller.
  */
 @Composable
-internal fun SwipeToDeleteRow(
+private fun RowMenu(
+    onCopyUsername: (() -> Unit)?,
+    onCopyPassword: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
+    enabled: Boolean = true,
+) {
+    val items = buildList {
+        onCopyUsername?.let { add(OverflowMenuItem(R.string.copy_username, R.drawable.ic_content_copy, onClick = it)) }
+        onCopyPassword?.let { add(OverflowMenuItem(R.string.copy_password, R.drawable.ic_content_copy, onClick = it)) }
+        onDelete?.let { add(OverflowMenuItem(R.string.delete, R.drawable.ic_delete, destructive = true, onClick = it)) }
+    }
+    OverflowMenu(items = items, modifier = Modifier.size(40.dp), enabled = enabled)
+}
+
+/**
+ * A row of the open group. Its ⋮ menu holds Delete, which asks for confirmation, and, for an
+ * entry, the copy actions whose callback is not null. With [menuEnabled] false the ⋮ button is
+ * greyed out, as it is while the vault saves.
+ */
+@Composable
+internal fun VaultListRow(
     title: String,
     subtitle: String,
     customIcon: ByteArray?,
     isGroup: Boolean,
     deleteTitle: String,
     deleteMessage: String,
+    menuEnabled: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    onCopyUsername: (() -> Unit)? = null,
+    onCopyPassword: (() -> Unit)? = null,
 ) {
-    val openDistance = with(LocalDensity.current) { SwipeDistance.toPx() }
-    val state = remember(openDistance) {
-        AnchoredDraggableState(
-            initialValue = SwipeState.Closed,
-            anchors = DraggableAnchors {
-                SwipeState.Closed at 0f
-                SwipeState.Open at -openDistance
-            },
-        )
-    }
-    val scope = rememberCoroutineScope()
     var confirmingDelete by remember { mutableStateOf(false) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-    ) {
-        // The delete button sits underneath and is uncovered as the card slides left. It takes
-        // its height from the card: a list row has no height of its own to fill.
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .matchParentSize()
-                .wrapContentWidth(Alignment.End)
-                .width(DeleteButtonWidth)
-                .clip(RoundedCornerShape(12.dp))
-                .background(KeeCapsuleTheme.colors.error)
-                .clickable { confirmingDelete = true },
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_delete),
-                contentDescription = stringResource(R.string.delete),
-                tint = KeeCapsuleTheme.colors.onBrand,
-                modifier = Modifier.size(28.dp),
+    NodeCard(
+        title = title,
+        subtitle = subtitle,
+        customIcon = customIcon,
+        isGroup = isGroup,
+        onClick = onClick,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        trailing = {
+            RowMenu(
+                onCopyUsername = onCopyUsername,
+                onCopyPassword = onCopyPassword,
+                onDelete = { confirmingDelete = true },
+                enabled = menuEnabled,
             )
-        }
-
-        NodeCard(
-            title = title,
-            subtitle = subtitle,
-            customIcon = customIcon,
-            isGroup = isGroup,
-            onClick = {
-                if (state.currentValue == SwipeState.Open) {
-                    scope.launch { state.animateTo(SwipeState.Closed) }
-                } else {
-                    onClick()
-                }
-            },
-            modifier = Modifier
-                .offset { IntOffset(state.requireOffset().roundToInt(), 0) }
-                .anchoredDraggable(state, Orientation.Horizontal),
-        )
-    }
+        },
+    )
 
     if (confirmingDelete) {
         ConfirmDialog(
@@ -184,18 +157,17 @@ internal fun SwipeToDeleteRow(
             confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 confirmingDelete = false
-                scope.launch { state.animateTo(SwipeState.Closed) }
                 onDelete()
             },
-            onCancel = {
-                confirmingDelete = false
-                scope.launch { state.animateTo(SwipeState.Closed) }
-            },
+            onCancel = { confirmingDelete = false },
         )
     }
 }
 
-/** A search result: the same card, with where the match lives as the subtitle, and no swipe. */
+/**
+ * A search result: the same card, with where the match lives as the subtitle. An entry gets the
+ * ⋮ menu with the copy actions whose callback is not null.
+ */
 @Composable
 internal fun SearchResultRow(
     title: String,
@@ -203,6 +175,8 @@ internal fun SearchResultRow(
     customIcon: ByteArray?,
     isGroup: Boolean,
     onClick: () -> Unit,
+    onCopyUsername: (() -> Unit)? = null,
+    onCopyPassword: (() -> Unit)? = null,
 ) {
     NodeCard(
         title = title,
@@ -211,6 +185,9 @@ internal fun SearchResultRow(
         isGroup = isGroup,
         onClick = onClick,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        trailing = {
+            RowMenu(onCopyUsername = onCopyUsername, onCopyPassword = onCopyPassword, onDelete = null)
+        },
     )
 }
 
@@ -219,15 +196,29 @@ internal fun SearchResultRow(
 private fun VaultRowPreview() {
     KeeCapsuleTheme {
         Column {
-            SwipeToDeleteRow(
+            VaultListRow(
                 title = "Personal",
                 subtitle = "4 entries, 2 groups",
                 customIcon = null,
                 isGroup = true,
                 deleteTitle = "Delete Group",
                 deleteMessage = "",
+                menuEnabled = true,
                 onClick = {},
                 onDelete = {},
+            )
+            VaultListRow(
+                title = "Proton",
+                subtitle = "work.steve@gmail.com",
+                customIcon = null,
+                isGroup = false,
+                deleteTitle = "Delete Entry",
+                deleteMessage = "",
+                menuEnabled = true,
+                onClick = {},
+                onDelete = {},
+                onCopyUsername = {},
+                onCopyPassword = {},
             )
             SearchResultRow(
                 title = "Proton",
@@ -235,6 +226,8 @@ private fun VaultRowPreview() {
                 customIcon = null,
                 isGroup = false,
                 onClick = {},
+                onCopyUsername = {},
+                onCopyPassword = {},
             )
         }
     }

@@ -55,9 +55,10 @@ above on every pull request.
 This app holds passwords. These are not optional:
 
 - Never log, print or put in an exception message any password, note or database content.
-- New windows (dialogs, bottom sheets) must set FLAG_SECURE (`applySecureFlag()`), because the
-  activity's flag does not cover other windows.
-- Copy passwords with the sensitive-clip flag and the existing clipboard clear.
+- New windows (dialogs, bottom sheets, menus) must set FLAG_SECURE, because the activity's flag
+  does not cover other windows. In Compose, build dialogs on `DialogCard` and menus on
+  `OverflowMenu`, which set it already; a view-based window calls `applySecureFlag()`.
+- Copy passwords and notes with the sensitive-clip flag and the existing clipboard clear.
 - Search must never match passwords or notes.
 
 ## Working on a GitHub issue (GitHub Actions)
