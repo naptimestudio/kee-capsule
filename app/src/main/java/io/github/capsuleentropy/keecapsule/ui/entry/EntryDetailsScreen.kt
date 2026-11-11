@@ -30,8 +30,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
+import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
-import io.github.capsuleentropy.keecapsule.data.model.ProtectedPassword
+import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
+import io.github.capsuleentropy.keecapsule.data.util.NameError
 import io.github.capsuleentropy.keecapsule.ui.components.LoadingBar
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
@@ -48,6 +50,8 @@ interface EntryDetailsActions {
     fun onCopy(label: String, value: String, sensitive: Boolean)
     fun onOpenUrl(url: String)
     fun onGeneratePassword()
+    fun onToggleAdvanced()
+    fun onAddField()
 }
 
 /**
@@ -64,6 +68,8 @@ fun EntryDetailsScreen(
     isSaving: Boolean,
     actions: EntryDetailsActions,
     modifier: Modifier = Modifier,
+    advancedExpanded: Boolean = false,
+    fieldErrors: List<NameError?> = emptyList(),
 ) {
     Column(
         modifier = modifier
@@ -102,11 +108,21 @@ fun EntryDetailsScreen(
                 EntryEditContent(
                     draft = draft,
                     isNew = entry == null,
+                    fieldErrors = fieldErrors,
+                    advancedExpanded = advancedExpanded,
+                    onToggleAdvanced = actions::onToggleAdvanced,
                     onDraftChange = actions::onDraftChange,
+                    onAddField = actions::onAddField,
                     onGeneratePassword = actions::onGeneratePassword,
                 )
             } else if (entry != null) {
-                EntryViewContent(entry = entry, onCopy = actions::onCopy, onOpenUrl = actions::onOpenUrl)
+                EntryViewContent(
+                    entry = entry,
+                    advancedExpanded = advancedExpanded,
+                    onToggleAdvanced = actions::onToggleAdvanced,
+                    onCopy = actions::onCopy,
+                    onOpenUrl = actions::onOpenUrl,
+                )
             }
         }
     }
@@ -186,15 +202,21 @@ private val previewActions = object : EntryDetailsActions {
     override fun onCopy(label: String, value: String, sensitive: Boolean) {}
     override fun onOpenUrl(url: String) {}
     override fun onGeneratePassword() {}
+    override fun onToggleAdvanced() {}
+    override fun onAddField() {}
 }
 
 private val previewEntry = KeePassEntry(
     uuid = "preview",
     title = "Proton",
     username = "work.steve@gmail.com",
-    password = ProtectedPassword.fromText("Cz&nW!HBqVw#"),
+    password = ProtectedValue.fromText("Cz&nW!HBqVw#"),
     url = "https://adobe.com",
     notes = "Recovery codes are in the safe.\nTeam account, shared with design.",
+    customFields = listOf(
+        CustomField("Security answer", ProtectedValue.fromText("Blue heron")),
+        CustomField("Account number", ProtectedValue.fromText("00123456", protected = false)),
+    ),
 )
 
 /** Grey icons for the top bar, like the Home screen's row icons. */
@@ -212,6 +234,7 @@ private fun EntryDetailsViewPreview() {
             canSave = false,
             isSaving = false,
             actions = previewActions,
+            advancedExpanded = true,
         )
     }
 }
@@ -227,6 +250,8 @@ private fun EntryDetailsEditPreview() {
             canSave = false,
             isSaving = false,
             actions = previewActions,
+            advancedExpanded = true,
+            fieldErrors = listOf(null, null),
         )
     }
 }

@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.keemobile.kotpass.constants.BasicField
 import app.keemobile.kotpass.database.KeePassDatabase
 import app.keemobile.kotpass.database.getGroupBy
 import app.keemobile.kotpass.database.modifiers.modifyContent
@@ -16,16 +15,16 @@ import app.keemobile.kotpass.database.modifiers.removeEntry
 import app.keemobile.kotpass.database.modifiers.removeGroup
 import app.keemobile.kotpass.errors.CryptoError
 import app.keemobile.kotpass.models.Entry
-import app.keemobile.kotpass.models.EntryFields
-import app.keemobile.kotpass.models.EntryValue
 import app.keemobile.kotpass.models.Group
+import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
-import io.github.capsuleentropy.keecapsule.data.model.ProtectedPassword
+import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
 import io.github.capsuleentropy.keecapsule.data.model.SearchResultItem
 import io.github.capsuleentropy.keecapsule.data.model.VaultSession
 import io.github.capsuleentropy.keecapsule.data.repository.KdbxRepository
 import io.github.capsuleentropy.keecapsule.data.util.AutoLock
+import io.github.capsuleentropy.keecapsule.data.util.CustomFields
 import io.github.capsuleentropy.keecapsule.data.util.KdbxIconHelper
 import io.github.capsuleentropy.keecapsule.data.util.LockDelay
 import io.github.capsuleentropy.keecapsule.data.util.VaultSearch
@@ -378,6 +377,8 @@ class VaultViewModel : ViewModel() {
 
     /**
      * Updates an existing entry's properties (or creates a new one if uuid is null/empty) and saves to disk.
+     * [newCustomFields] replaces all of the entry's custom fields, so it has no default: an empty
+     * list deletes them.
      */
     fun saveEntry(
         context: Context,
@@ -387,6 +388,7 @@ class VaultViewModel : ViewModel() {
         newPassword: String,
         newUrl: String,
         newNotes: String,
+        newCustomFields: List<CustomField>,
         onComplete: (Boolean) -> Unit = {},
     ) {
         val currentSession = session ?: return
@@ -398,33 +400,38 @@ class VaultViewModel : ViewModel() {
             try {
                 val groupUuid = UUID.fromString(currentGroupUuidStr)
                 val entryUuid = if (uuidString.isNullOrEmpty()) UUID.randomUUID() else UUID.fromString(uuidString)
-                val protectedPassword = ProtectedPassword.fromText(newPassword)
+                val protectedPassword = ProtectedValue.fromText(newPassword)
 
                 val updatedDatabase = if (uuidString.isNullOrEmpty()) {
                     // Create new entry in current group
                     val newEntry = Entry(
                         uuid = entryUuid,
-                        fields = EntryFields.createDefault() + listOf(
-                            BasicField.Title() to EntryValue.Plain(newTitle),
-                            BasicField.UserName() to EntryValue.Plain(newUsername),
-                            BasicField.Password() to protectedPassword.toEntryValue(),
-                            BasicField.Url() to EntryValue.Plain(newUrl),
-                            BasicField.Notes() to EntryValue.Plain(newNotes),
+                        fields = CustomFields.write(
+                            existing = null,
+                            title = newTitle,
+                            username = newUsername,
+                            password = protectedPassword,
+                            url = newUrl,
+                            notes = newNotes,
+                            custom = newCustomFields,
                         ),
                     )
                     currentSession.database.modifyGroup(groupUuid) {
                         copy(entries = entries + newEntry)
                     }
                 } else {
-                    // Update existing entry
+                    // Update existing entry. Only the fields change: attachments, the icon and the
+                    // rest stay. Fields deleted or renamed in the app are gone from the file.
                     currentSession.database.modifyEntry(entryUuid) {
                         copy(
-                            fields = fields + listOf(
-                                BasicField.Title() to EntryValue.Plain(newTitle),
-                                BasicField.UserName() to EntryValue.Plain(newUsername),
-                                BasicField.Password() to protectedPassword.toEntryValue(),
-                                BasicField.Url() to EntryValue.Plain(newUrl),
-                                BasicField.Notes() to EntryValue.Plain(newNotes),
+                            fields = CustomFields.write(
+                                existing = fields,
+                                title = newTitle,
+                                username = newUsername,
+                                password = protectedPassword,
+                                url = newUrl,
+                                notes = newNotes,
+                                custom = newCustomFields,
                             ),
                         )
                     }
@@ -452,6 +459,7 @@ class VaultViewModel : ViewModel() {
                                 password = protectedPassword,
                                 url = newUrl,
                                 notes = newNotes,
+                                customFields = newCustomFields,
                             )
                     _statusMessage.value =
                         if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
@@ -730,11 +738,12 @@ class VaultViewModel : ViewModel() {
         uuid = entry.uuid.toString(),
         title = entry.fields.title?.content?.ifEmpty { "Untitled" } ?: "Untitled",
         username = entry.fields.userName?.content ?: "",
-        password = ProtectedPassword.of(entry.fields.password),
+        password = ProtectedValue.of(entry.fields.password),
         url = entry.fields.url?.content ?: "",
         notes = entry.fields.notes?.content ?: "",
         lastModified = entry.times?.lastModificationTime?.toEpochMilli() ?: 0L,
         iconIndex = entry.icon.ordinal,
         customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] },
+        customFields = CustomFields.read(entry.fields),
     )
 }

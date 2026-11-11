@@ -39,6 +39,8 @@ private const val MASKED_PASSWORD = "••••••••••••"
 @Composable
 internal fun EntryViewContent(
     entry: KeePassEntry,
+    advancedExpanded: Boolean,
+    onToggleAdvanced: () -> Unit,
     onCopy: (label: String, value: String, sensitive: Boolean) -> Unit,
     onOpenUrl: (String) -> Unit,
 ) {
@@ -150,6 +152,56 @@ internal fun EntryViewContent(
             containerColor = KeeCapsuleTheme.colors.cardBackground,
         )
     }
+
+    if (entry.customFields.isNotEmpty()) {
+        Spacer(Modifier.height(16.dp))
+        AdvancedSection(expanded = advancedExpanded, hasError = false, onToggle = onToggleAdvanced) {
+            CustomFieldRows(entry = entry, onCopy = onCopy)
+        }
+    }
+}
+
+/** The extra fields on one card, in the file's order. Protected ones look like the password. */
+@Composable
+private fun CustomFieldRows(entry: KeePassEntry, onCopy: (label: String, value: String, sensitive: Boolean) -> Unit) {
+    val iconTint = KeeCapsuleTheme.colors.icon
+    // Which protected values are shown, by position. Hidden again for each entry opened, and when
+    // the fields change, so a position never points at a different field.
+    var revealed by rememberSaveable(entry.uuid, entry.customFields) { mutableStateOf(setOf<Int>()) }
+
+    CardGroup(
+        rows = entry.customFields.mapIndexed { index, field ->
+            @Composable {
+                val isProtected = field.value.isProtected
+                // An empty value has nothing to hide or copy, so it shows blank, without buttons.
+                val hasValue = !field.value.isEmpty()
+                val shown = index in revealed
+                DetailField(
+                    label = field.name,
+                    // Text only while revealed, like the password.
+                    value = if (isProtected && hasValue && !shown) MASKED_PASSWORD else field.value.reveal(),
+                    monospace = isProtected && shown,
+                    selectable = !isProtected,
+                ) {
+                    if (isProtected && hasValue) {
+                        PasswordVisibilityToggle(
+                            visible = shown,
+                            tint = iconTint,
+                            showLabel = R.string.show_value,
+                            hideLabel = R.string.hide_value,
+                        ) { revealed = if (shown) revealed - index else revealed + index }
+                    }
+                    if (hasValue) {
+                        ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_field, field.name), {
+                            onCopy(field.name, field.value.reveal(), isProtected)
+                        }, tint = iconTint)
+                    }
+                }
+            }
+        },
+        // White, to stand out from the screen's light grey.
+        containerColor = KeeCapsuleTheme.colors.cardBackground,
+    )
 }
 
 /**

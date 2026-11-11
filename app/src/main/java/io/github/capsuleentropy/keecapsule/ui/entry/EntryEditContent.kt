@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
+import io.github.capsuleentropy.keecapsule.data.util.NameError
 import io.github.capsuleentropy.keecapsule.ui.components.ActionIcon
 import io.github.capsuleentropy.keecapsule.ui.components.FlatTextField
 import io.github.capsuleentropy.keecapsule.ui.components.PasswordVisibilityToggle
@@ -36,7 +37,11 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 internal fun EntryEditContent(
     draft: EntryDraft,
     isNew: Boolean,
+    fieldErrors: List<NameError?>,
+    advancedExpanded: Boolean,
+    onToggleAdvanced: () -> Unit,
     onDraftChange: (EntryDraft) -> Unit,
+    onAddField: () -> Unit,
     onGeneratePassword: () -> Unit,
 ) {
     var passwordRevealed by rememberSaveable { mutableStateOf(false) }
@@ -116,6 +121,15 @@ internal fun EntryEditContent(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
     }
+
+    AdvancedEditSection(
+        draft = draft,
+        errors = fieldErrors,
+        expanded = advancedExpanded,
+        onToggle = onToggleAdvanced,
+        onDraftChange = onDraftChange,
+        onAddField = onAddField,
+    )
 }
 
 /** A small label above an input. Used only here, so it stays private to this file. */

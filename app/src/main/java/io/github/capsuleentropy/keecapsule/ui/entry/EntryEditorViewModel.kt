@@ -4,7 +4,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
+import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
+import io.github.capsuleentropy.keecapsule.data.util.CustomFields
+import io.github.capsuleentropy.keecapsule.data.util.NameError
+
+/**
+ * An extra field as typed so far. [id] is a stable key for its row and its reveal state, as the
+ * name can change and the list can be reordered by deleting.
+ */
+data class CustomFieldDraft(
+    val id: Long,
+    val name: String = "",
+    val value: String = "",
+    val isProtected: Boolean = true,
+) {
+    /** Leaves the value out. */
+    override fun toString(): String = "CustomFieldDraft(id=$id, name=$name, isProtected=$isProtected)"
+
+    /** The field to save: the name without the spaces around it. */
+    fun toCustomField() = CustomField(name.trim(), ProtectedValue.fromText(value, isProtected))
+}
 
 /** The editable fields of an entry. */
 data class EntryDraft(
@@ -13,13 +34,23 @@ data class EntryDraft(
     val password: String = "",
     val url: String = "",
     val notes: String = "",
+    val customFields: List<CustomFieldDraft> = emptyList(),
 ) {
-    /** Leaves the password and notes out. */
-    override fun toString(): String = "EntryDraft(title=$title, username=$username, url=$url)"
+    /** Leaves the password, notes and the custom fields' values out. */
+    override fun toString(): String =
+        "EntryDraft(title=$title, username=$username, url=$url, customFields=$customFields)"
 
     companion object {
-        fun from(entry: KeePassEntry) =
-            EntryDraft(entry.title, entry.username, entry.password.reveal(), entry.url, entry.notes)
+        fun from(entry: KeePassEntry) = EntryDraft(
+            title = entry.title,
+            username = entry.username,
+            password = entry.password.reveal(),
+            url = entry.url,
+            notes = entry.notes,
+            customFields = entry.customFields.mapIndexed { index, field ->
+                CustomFieldDraft(index.toLong(), field.name, field.value.reveal(), field.value.isProtected)
+            },
+        )
     }
 }
 
@@ -36,9 +67,16 @@ class EntryEditorViewModel : ViewModel() {
 
     var draft by mutableStateOf(EntryDraft())
 
+    /**
+     * Whether the Advanced section is open. Collapsed when an entry opens, and kept as it is when
+     * switching between viewing and editing, and through rotation.
+     */
+    var advancedExpanded by mutableStateOf(false)
+
     /** The draft's starting point, to tell whether anything was changed. */
     private var original = EntryDraft()
     private var started = false
+    private var nextFieldId = 0L
 
     /** Called when the screen opens. A new entry ([entry] null) starts in edit mode. */
     fun start(entry: KeePassEntry?) {
@@ -50,17 +88,30 @@ class EntryEditorViewModel : ViewModel() {
     fun beginEditing(entry: KeePassEntry?) {
         original = entry?.let(EntryDraft::from) ?: EntryDraft()
         draft = original
+        nextFieldId = original.customFields.size.toLong()
         isEditing = true
     }
 
-    /** Ends edit mode, saved or cancelled, and drops the draft with its password. */
+    /** Adds an empty field at the end, protected unless the user turns that off. */
+    fun addField() {
+        draft = draft.copy(customFields = draft.customFields + CustomFieldDraft(id = nextFieldId++))
+    }
+
+    /**
+     * Ends edit mode, saved or cancelled, and drops the draft with its password and custom
+     * fields. The Advanced section stays as it was.
+     */
     fun stopEditing() {
         isEditing = false
         original = EntryDraft()
         draft = original
+        nextFieldId = 0L
     }
 
     val hasChanges: Boolean get() = draft != original
 
-    val canSave: Boolean get() = draft.title.isNotBlank() && hasChanges
+    /** Why each custom field's name cannot be saved, in the draft's order; null where it is fine. */
+    val fieldErrors: List<NameError?> get() = CustomFields.nameErrors(draft.customFields.map { it.name })
+
+    val canSave: Boolean get() = draft.title.isNotBlank() && hasChanges && fieldErrors.all { it == null }
 }

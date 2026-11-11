@@ -23,8 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -62,6 +60,7 @@ import io.github.capsuleentropy.keecapsule.ui.applock.PinDialogs
 import io.github.capsuleentropy.keecapsule.ui.applock.PinStep
 import io.github.capsuleentropy.keecapsule.ui.components.CardGroup
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
+import io.github.capsuleentropy.keecapsule.ui.components.FlatSwitch
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsuleentropy.keecapsule.ui.util.QuickUnlockAvailability
 
@@ -416,17 +415,7 @@ private fun SwitchSettingRow(
                 )
             }
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = KeeCapsuleTheme.colors.onBrand,
-                checkedTrackColor = KeeCapsuleTheme.colors.brand,
-                checkedBorderColor = KeeCapsuleTheme.colors.brand,
-                uncheckedTrackColor = KeeCapsuleTheme.colors.mutedBackground,
-                uncheckedBorderColor = KeeCapsuleTheme.colors.mutedBackground,
-            ),
-        )
+        FlatSwitch(checked = checked, onCheckedChange = null)
     }
 }
 

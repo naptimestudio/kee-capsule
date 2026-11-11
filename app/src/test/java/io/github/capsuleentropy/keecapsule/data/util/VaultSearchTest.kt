@@ -58,6 +58,25 @@ class VaultSearchTest {
     }
 
     @Test
+    fun `a word only in a custom field is not found`() {
+        val withField = entry("Bank")
+        val root = group(
+            "Root",
+            entries = listOf(
+                withField.copy(
+                    fields = withField.fields + listOf(
+                        "PIN" to EntryValue.Plain("tangerine"),
+                        "Answer" to EntryValue.Encrypted(EncryptedValue.fromString("marmalade")),
+                    ),
+                ),
+            ),
+        )
+
+        assertTrue(VaultSearch.search(root, "tangerine", null).isEmpty())
+        assertTrue(VaultSearch.search(root, "marmalade", null).isEmpty())
+    }
+
+    @Test
     fun search_neverMatchesNotes() {
         val root = group("Root", entries = listOf(entry("Bank", notes = "recovery code 1234")))
 

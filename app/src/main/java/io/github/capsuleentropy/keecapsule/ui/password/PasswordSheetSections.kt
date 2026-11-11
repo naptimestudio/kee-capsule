@@ -22,8 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +47,7 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsuleentropy.keecapsule.data.util.PasswordStrengthCalculator
 import io.github.capsuleentropy.keecapsule.data.util.PasswordStrengthLevel
+import io.github.capsuleentropy.keecapsule.ui.components.FlatSwitch
 import io.github.capsuleentropy.keecapsule.ui.components.FlatTextField
 import io.github.capsuleentropy.keecapsule.ui.components.PasswordVisibilityToggle
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
@@ -266,20 +265,12 @@ private fun OptionSwitchRow(label: String, checked: Boolean, onCheckedChange: (B
                 color = KeeCapsuleTheme.colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            Switch(
+            FlatSwitch(
                 checked = checked,
                 // Turning the last remaining option off is simply not offered.
                 onCheckedChange = { wantsChecked ->
                     if (wantsChecked || canUncheck) onCheckedChange(wantsChecked)
                 },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = KeeCapsuleTheme.colors.onBrand,
-                    checkedTrackColor = KeeCapsuleTheme.colors.brand,
-                    checkedBorderColor = KeeCapsuleTheme.colors.brand,
-                    // Border matches the track so the off state reads as one soft shape.
-                    uncheckedTrackColor = KeeCapsuleTheme.colors.mutedBackground,
-                    uncheckedBorderColor = KeeCapsuleTheme.colors.mutedBackground,
-                ),
             )
         }
     }

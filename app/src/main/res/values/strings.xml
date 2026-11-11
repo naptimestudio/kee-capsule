@@ -1,15 +1,19 @@
 <resources>
     <string name="about">About</string>
     <string name="add">Add</string>
+    <string name="add_field">Add field</string>
+    <string name="advanced">Advanced</string>
     <string name="advanced_settings">Advanced Security Settings</string>
     <string name="app_name">Kee Capsule</string>
     <string name="appearance">Appearance</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
+    <string name="collapsed">Collapsed</string>
     <string name="confirm_delete_entry">Are you sure you want to delete \"%s\"?</string>
     <string name="confirm_delete_group">Are you sure you want to delete group \"%s\"?</string>
     <string name="confirm_delete_group_warning">Group \"%1$s\" contains %2$s and %3$s. Deleting it will permanently remove all of its contents. Do you want to proceed?</string>
     <string name="confirm_password">Confirm Password</string>
+    <string name="copy_field">Copy %1$s</string>
     <string name="copy_password">Copy password</string>
     <string name="copy_username">Copy username</string>
     <string name="create">Create</string>
@@ -20,8 +24,16 @@
     <string name="default_database_name">Database</string>
     <string name="delete">Delete</string>
     <string name="delete_entry">Delete Entry</string>
+    <string name="delete_field">Delete field</string>
     <string name="delete_group">Delete Group</string>
     <string name="details">Details</string>
+    <string name="expanded">Expanded</string>
+    <string name="field_name">Name</string>
+    <string name="field_name_blank">Enter a name</string>
+    <string name="field_name_duplicate">Another field already has this name</string>
+    <string name="field_name_standard">This name is used by a standard field</string>
+    <string name="field_protected">Protected</string>
+    <string name="field_value">Value</string>
     <string name="group_name">Group name</string>
     <string name="group_subtitle">%1$s, %2$s</string>
     <string name="home">Home</string>
@@ -90,10 +102,12 @@
     <string name="edit">Edit</string>
     <string name="edit_entry">Edit Entry</string>
     <string name="hide_password">Hide password</string>
+    <string name="hide_value">Hide value</string>
     <string name="keep_editing">Keep editing</string>
     <string name="more_options">More options</string>
     <string name="open_website">Open website</string>
     <string name="show_password">Show password</string>
+    <string name="show_value">Show value</string>
     <string name="website">Website</string>
 
     <!-- Password Generator / Editor -->

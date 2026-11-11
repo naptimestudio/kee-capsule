@@ -65,6 +65,8 @@ class EntryDetailsFragment :
                         canSave = editor.canSave,
                         isSaving = isSaving,
                         actions = this@EntryDetailsFragment,
+                        advancedExpanded = editor.advancedExpanded,
+                        fieldErrors = editor.fieldErrors,
                     )
                     entry?.takeIf { confirmingDelete }?.let { current ->
                         ConfirmDialog(
@@ -178,12 +180,21 @@ class EntryDetailsFragment :
             newPassword = draft.password,
             newUrl = draft.url.trim(),
             newNotes = draft.notes,
+            newCustomFields = draft.customFields.map { it.toCustomField() },
             onComplete = { success -> if (success) editor.stopEditing() },
         )
     }
 
     override fun onDraftChange(draft: EntryDraft) {
         editor.draft = draft
+    }
+
+    override fun onToggleAdvanced() {
+        editor.advancedExpanded = !editor.advancedExpanded
+    }
+
+    override fun onAddField() {
+        editor.addField()
     }
 
     override fun onGeneratePassword() {

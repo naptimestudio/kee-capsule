@@ -11,7 +11,7 @@ class KeePassEntryTest {
             uuid = "e1",
             title = "Bank",
             username = "steve",
-            password = ProtectedPassword.fromText("hunter2"),
+            password = ProtectedValue.fromText("hunter2"),
             notes = "pin 1234",
         )
 
@@ -19,5 +19,25 @@ class KeePassEntryTest {
 
         assertFalse(text.contains("hunter2"))
         assertFalse(text.contains("1234"))
+    }
+
+    @Test
+    fun `toString leaves out custom field values`() {
+        val entry = KeePassEntry(
+            uuid = "e1",
+            title = "Bank",
+            username = "steve",
+            customFields = listOf(
+                CustomField("PIN", ProtectedValue.fromText("4821")),
+                CustomField("Account", ProtectedValue.fromText("98765", protected = false)),
+            ),
+        )
+
+        val text = entry.toString()
+
+        assertFalse(text.contains("4821"))
+        assertFalse(text.contains("98765"))
+        assertFalse(entry.customFields.toString().contains("4821"))
+        assertFalse(entry.customFields.toString().contains("98765"))
     }
 }
