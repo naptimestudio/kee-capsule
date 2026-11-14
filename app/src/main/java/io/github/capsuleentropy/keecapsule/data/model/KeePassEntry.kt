@@ -14,6 +14,8 @@ data class KeePassEntry(
     val iconIndex: Int = 0,
     val customIcon: ByteArray? = null,
     val customFields: List<CustomField> = emptyList(),
+    /** KeePassXC's one-time code field as stored: an `otpauth://` link, or whatever another app wrote. */
+    val otp: ProtectedValue = ProtectedValue.EMPTY,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -30,6 +32,7 @@ data class KeePassEntry(
         if (lastModified != other.lastModified) return false
         if (iconIndex != other.iconIndex) return false
         if (customFields != other.customFields) return false
+        if (otp != other.otp) return false
         if (customIcon != null) {
             if (other.customIcon == null) return false
             if (!customIcon.contentEquals(other.customIcon)) return false
@@ -40,7 +43,7 @@ data class KeePassEntry(
         return true
     }
 
-    /** Leaves the password, notes, custom fields and custom icon out. */
+    /** Leaves the password, notes, custom fields, one-time code and custom icon out. */
     override fun toString(): String =
         "KeePassEntry(uuid=$uuid, title=$title, username=$username, url=$url, lastModified=$lastModified)"
 
@@ -54,6 +57,7 @@ data class KeePassEntry(
         result = 31 * result + lastModified.hashCode()
         result = 31 * result + iconIndex
         result = 31 * result + customFields.hashCode()
+        result = 31 * result + otp.hashCode()
         result = 31 * result + (customIcon?.contentHashCode() ?: 0)
         return result
     }

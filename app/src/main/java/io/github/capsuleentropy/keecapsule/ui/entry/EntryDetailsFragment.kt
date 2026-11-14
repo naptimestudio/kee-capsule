@@ -24,7 +24,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
+import io.github.capsuleentropy.keecapsule.data.util.TotpSettings
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
+import io.github.capsuleentropy.keecapsule.ui.otp.OtpBottomSheetDialogFragment
+import io.github.capsuleentropy.keecapsule.ui.otp.OtpSheetViewModel
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordBottomSheetDialogFragment
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordSheetViewModel
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
@@ -42,6 +45,7 @@ class EntryDetailsFragment :
     private val viewModel: VaultViewModel by activityViewModels()
     private val editor: EntryEditorViewModel by viewModels()
     private val passwordSheet: PasswordSheetViewModel by viewModels()
+    private val otpSheet: OtpSheetViewModel by viewModels()
 
     // The view model's LiveData, mirrored as Compose state for the screen.
     private var entry by mutableStateOf<KeePassEntry?>(null)
@@ -115,7 +119,20 @@ class EntryDetailsFragment :
                 editor.stopEditing()
                 passwordSheet.close()
                 passwordSheet.consumeChosen()
+                otpSheet.close()
+                otpSheet.consumeChosen()
                 entry = null
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                otpSheet.chosen.collect { settings ->
+                    if (settings != null) {
+                        editor.setOtp(settings)
+                        otpSheet.consumeChosen()
+                    }
+                }
             }
         }
 
@@ -181,6 +198,7 @@ class EntryDetailsFragment :
             newUrl = draft.url.trim(),
             newNotes = draft.notes,
             newCustomFields = draft.customFields.map { it.toCustomField() },
+            newOtp = draft.otp,
             onComplete = { success -> if (success) editor.stopEditing() },
         )
     }
@@ -203,6 +221,23 @@ class EntryDetailsFragment :
         passwordSheet.open(editor.draft.password)
         PasswordBottomSheetDialogFragment()
             .show(childFragmentManager, "PasswordBottomSheetDialogFragment")
+    }
+
+    override fun onSetUpOtp() = openOtpSheet(null)
+
+    /** An unreadable code opens an empty sheet: its raw value is never shown. */
+    override fun onEditOtp() = openOtpSheet(editor.draft.otp.settingsOrNull())
+
+    override fun onRemoveOtp() {
+        editor.removeOtp()
+    }
+
+    private fun openOtpSheet(existing: TotpSettings?) {
+        // A quick second tap would open a second sheet over the same state.
+        if (otpSheet.isOpen) return
+        otpSheet.open(existing)
+        OtpBottomSheetDialogFragment()
+            .show(childFragmentManager, "OtpBottomSheetDialogFragment")
     }
 
     override fun onOpenUrl(url: String) {

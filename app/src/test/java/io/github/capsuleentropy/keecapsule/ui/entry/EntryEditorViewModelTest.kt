@@ -3,6 +3,8 @@ package io.github.capsuleentropy.keecapsule.ui.entry
 import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
+import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
+import io.github.capsuleentropy.keecapsule.data.util.TotpSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -139,6 +141,119 @@ class EntryEditorViewModelTest {
         editor.stopEditing()
 
         assertTrue(editor.draft.customFields.isEmpty())
+    }
+
+    @Test
+    fun `draft toString leaves out the one-time code key`() {
+        val withOtp = entry.copy(otp = ProtectedValue.fromText("otpauth://totp/a:b?secret=JBSWY3DPEHPK3PXP"))
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(withOtp)
+        editor.setOtp(TotpSettings("MFRGGZDFMZTWQ2LK"))
+
+        assertFalse(EntryDraft.from(withOtp).toString().contains("JBSWY3DPEHPK3PXP"))
+        assertFalse(editor.draft.toString().contains("MFRGGZDFMZTWQ2LK"))
+    }
+
+    @Test
+    fun `an untouched code is carried through as it was`() {
+        val stored = ProtectedValue.fromText("otpauth://totp/a:b?secret=JBSWY3DPEHPK3PXP")
+        val editor = EntryEditorViewModel()
+
+        editor.beginEditing(entry.copy(otp = stored))
+
+        assertEquals(OtpEdit.Unchanged(stored), editor.draft.otp)
+    }
+
+    @Test
+    fun `setting up a code counts as a change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+
+        editor.setOtp(TotpSettings("JBSWY3DPEHPK3PXP"))
+
+        assertTrue(editor.hasChanges)
+        assertTrue(editor.canSave)
+    }
+
+    @Test
+    fun `removing a code counts as a change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry.copy(otp = ProtectedValue.fromText("otpauth://x")))
+
+        editor.removeOtp()
+
+        assertEquals(OtpEdit.Removed, editor.draft.otp)
+        assertTrue(editor.hasChanges)
+    }
+
+    @Test
+    fun `removing a code that was only just set up is not a change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+        editor.setOtp(TotpSettings("JBSWY3DPEHPK3PXP"))
+
+        editor.removeOtp()
+
+        assertEquals(OtpEdit.Unchanged(ProtectedValue.EMPTY), editor.draft.otp)
+        assertFalse(editor.hasChanges)
+    }
+
+    @Test
+    fun `removing a changed code still removes the stored one`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry.copy(otp = ProtectedValue.fromText("otpauth://totp/a:b?secret=JBSWY3DPEHPK3PXP")))
+        editor.setOtp(TotpSettings("MFRGGZDFMZTWQ2LK"))
+
+        editor.removeOtp()
+
+        assertEquals(OtpEdit.Removed, editor.draft.otp)
+    }
+
+    @Test
+    fun `setting the same code again is not a change`() {
+        val stored = ProtectedValue.fromText("otpauth://totp/a:b?secret=JBSWY3DPEHPK3PXP&period=30&digits=6")
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry.copy(otp = stored))
+
+        editor.setOtp(TotpSettings("JBSWY3DPEHPK3PXP"))
+
+        assertEquals(OtpEdit.Unchanged(stored), editor.draft.otp)
+        assertFalse(editor.hasChanges)
+    }
+
+    @Test
+    fun `changing a stored code counts as a change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry.copy(otp = ProtectedValue.fromText("otpauth://totp/a:b?secret=JBSWY3DPEHPK3PXP")))
+
+        editor.setOtp(TotpSettings("JBSWY3DPEHPK3PXP", period = 60))
+
+        assertEquals(OtpEdit.Set(TotpSettings("JBSWY3DPEHPK3PXP", period = 60)), editor.draft.otp)
+        assertTrue(editor.hasChanges)
+    }
+
+    @Test
+    fun `ending edit mode drops a code change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+        editor.setOtp(TotpSettings("JBSWY3DPEHPK3PXP"))
+
+        editor.stopEditing()
+
+        assertEquals(OtpEdit.Unchanged(ProtectedValue.EMPTY), editor.draft.otp)
+    }
+
+    @Test
+    fun `a custom field named otp disables saving`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+        editor.addField()
+        editor.draft = editor.draft.copy(
+            customFields = editor.draft.customFields.dropLast(1) +
+                editor.draft.customFields.last().copy(name = "otp"),
+        )
+
+        assertFalse(editor.canSave)
     }
 
     @Test

@@ -27,6 +27,7 @@ import io.github.capsuleentropy.keecapsule.data.util.AutoLock
 import io.github.capsuleentropy.keecapsule.data.util.CustomFields
 import io.github.capsuleentropy.keecapsule.data.util.KdbxIconHelper
 import io.github.capsuleentropy.keecapsule.data.util.LockDelay
+import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
 import io.github.capsuleentropy.keecapsule.data.util.VaultSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -378,7 +379,7 @@ class VaultViewModel : ViewModel() {
     /**
      * Updates an existing entry's properties (or creates a new one if uuid is null/empty) and saves to disk.
      * [newCustomFields] replaces all of the entry's custom fields, so it has no default: an empty
-     * list deletes them.
+     * list deletes them. [newOtp] decides the one-time code the same way, so it has no default either.
      */
     fun saveEntry(
         context: Context,
@@ -389,6 +390,7 @@ class VaultViewModel : ViewModel() {
         newUrl: String,
         newNotes: String,
         newCustomFields: List<CustomField>,
+        newOtp: OtpEdit,
         onComplete: (Boolean) -> Unit = {},
     ) {
         val currentSession = session ?: return
@@ -414,6 +416,7 @@ class VaultViewModel : ViewModel() {
                             url = newUrl,
                             notes = newNotes,
                             custom = newCustomFields,
+                            otp = newOtp,
                         ),
                     )
                     currentSession.database.modifyGroup(groupUuid) {
@@ -432,6 +435,7 @@ class VaultViewModel : ViewModel() {
                                 url = newUrl,
                                 notes = newNotes,
                                 custom = newCustomFields,
+                                otp = newOtp,
                             ),
                         )
                     }
@@ -460,6 +464,7 @@ class VaultViewModel : ViewModel() {
                                 url = newUrl,
                                 notes = newNotes,
                                 customFields = newCustomFields,
+                                otp = CustomFields.otpValue(newOtp, newTitle, newUsername) ?: ProtectedValue.EMPTY,
                             )
                     _statusMessage.value =
                         if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
@@ -745,5 +750,6 @@ class VaultViewModel : ViewModel() {
         iconIndex = entry.icon.ordinal,
         customIcon = KdbxIconHelper.getEntryIconUuid(entry)?.let { customIcons[it] },
         customFields = CustomFields.read(entry.fields),
+        otp = ProtectedValue.of(entry.fields[CustomFields.OTP_FIELD]),
     )
 }

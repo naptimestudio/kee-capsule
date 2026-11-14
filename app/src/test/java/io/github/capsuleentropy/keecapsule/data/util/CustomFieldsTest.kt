@@ -29,7 +29,101 @@ class CustomFieldsTest {
         url: String = "https://bank.example",
         notes: String = "a note",
         custom: List<CustomField> = emptyList(),
-    ) = CustomFields.write(existing, title, username, ProtectedValue.fromText(password), url, notes, custom)
+        otp: OtpEdit = OtpEdit.Unchanged(ProtectedValue.EMPTY),
+    ) = CustomFields.write(existing, title, username, ProtectedValue.fromText(password), url, notes, custom, otp)
+
+    private val settings = TotpSettings("JBSWY3DPEHPK3PXP")
+
+    // One-time code
+
+    @Test
+    fun `reading leaves out the otp field`() {
+        val fields = fieldsOf("Title" to plain("Bank"), "otp" to encrypted("otpauth://x"), "PIN" to plain("1"))
+
+        assertEquals(listOf("PIN"), CustomFields.read(fields).map { it.name })
+    }
+
+    @Test
+    fun `an untouched otp is kept as it was, even if the title changed`() {
+        val stored = "otpauth://totp/Old:steve?secret=JBSWY3DPEHPK3PXP&period=30&digits=6&issuer=Old"
+        val existing = fieldsOf("Title" to plain("Old"), "otp" to encrypted(stored))
+        val kept = ProtectedValue.of(existing["otp"])
+
+        val saved = write(existing = existing, title = "New", otp = OtpEdit.Unchanged(kept))
+
+        assertEquals(stored, saved["otp"]?.content)
+    }
+
+    @Test
+    fun `an untouched otp keeps the protection it had`() {
+        val existing = fieldsOf("otp" to plain("something else"))
+
+        val saved = write(existing = existing, otp = OtpEdit.Unchanged(ProtectedValue.of(existing["otp"])))
+
+        assertTrue(saved["otp"] is EntryValue.Plain)
+        assertEquals("something else", saved["otp"]?.content)
+    }
+
+    @Test
+    fun `an untouched entry without a code gets none`() {
+        assertNull(write(otp = OtpEdit.Unchanged(ProtectedValue.EMPTY))["otp"])
+    }
+
+    @Test
+    fun `a changed otp is rebuilt from the saved title and username, protected`() {
+        val saved = write(title = "Bank", username = "steve", otp = OtpEdit.Set(settings))
+
+        assertTrue(saved["otp"] is EntryValue.Encrypted)
+        assertEquals(
+            "otpauth://totp/Bank:steve?secret=JBSWY3DPEHPK3PXP&period=30&digits=6&issuer=Bank",
+            saved["otp"]?.content,
+        )
+    }
+
+    @Test
+    fun `setting up a code deletes KeePassXC's older fields`() {
+        val custom = listOf(
+            CustomField("TOTP Seed", ProtectedValue.fromText("old")),
+            CustomField("TOTP Settings", ProtectedValue.fromText("30;6")),
+            CustomField("PIN", ProtectedValue.fromText("4821")),
+        )
+
+        val saved = write(custom = custom, otp = OtpEdit.Set(settings))
+
+        assertNull(saved["TOTP Seed"])
+        assertNull(saved["TOTP Settings"])
+        assertEquals("4821", saved["PIN"]?.content)
+    }
+
+    @Test
+    fun `removing the code deletes otp and the older fields`() {
+        val existing = fieldsOf(
+            "otp" to encrypted("otpauth://x"),
+            "TOTP Seed" to encrypted("old"),
+            "TOTP Settings" to plain("30;6"),
+        )
+        val custom = CustomFields.read(existing)
+
+        val saved = write(existing = existing, custom = custom, otp = OtpEdit.Removed)
+
+        assertNull(saved["otp"])
+        assertNull(saved["TOTP Seed"])
+        assertNull(saved["TOTP Settings"])
+    }
+
+    @Test
+    fun `an untouched code leaves the older fields alone`() {
+        val custom = listOf(CustomField("TOTP Seed", ProtectedValue.fromText("old")))
+
+        val saved = write(custom = custom, otp = OtpEdit.Unchanged(ProtectedValue.EMPTY))
+
+        assertEquals("old", saved["TOTP Seed"]?.content)
+    }
+
+    @Test
+    fun `otp is a reserved field name`() {
+        assertEquals(listOf(NameError.OneTimeCode, null), CustomFields.nameErrors(listOf("otp", "OTP")))
+    }
 
     // Reading
 

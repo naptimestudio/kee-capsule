@@ -334,6 +334,7 @@ private fun NameError.messageRes(): Int = when (this) {
     NameError.Blank -> R.string.field_name_blank
     NameError.Duplicate -> R.string.field_name_duplicate
     NameError.Standard -> R.string.field_name_standard
+    NameError.OneTimeCode -> R.string.field_name_one_time_code
 }
 
 @Preview(showBackground = true, widthDp = 380, name = "Collapsed with an error, then expanded")

@@ -26,6 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
+import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
+import io.github.capsuleentropy.keecapsule.data.util.Totp
 import io.github.capsuleentropy.keecapsule.ui.components.ActionIcon
 import io.github.capsuleentropy.keecapsule.ui.components.CardGroup
 import io.github.capsuleentropy.keecapsule.ui.components.EntryIcon
@@ -72,6 +74,7 @@ internal fun EntryViewContent(
 
     val usernameLabel = stringResource(R.string.username)
     val passwordLabel = stringResource(R.string.password)
+    val otpLabel = stringResource(R.string.one_time_code)
     val websiteLabel = stringResource(R.string.website)
     val notesLabel = stringResource(R.string.notes)
     // Grey like the Home screen's row icons.
@@ -110,6 +113,19 @@ internal fun EntryViewContent(
                     ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_password), {
                         onCopy(passwordLabel, entry.password.reveal(), true)
                     }, tint = iconTint)
+                }
+            }
+        }
+        if (!entry.otp.isEmpty()) {
+            add {
+                // Parsed again only when the stored value changes.
+                val settings = remember(entry.otp) { OtpEdit.Unchanged(entry.otp).settingsOrNull() }
+                OneTimeCodeRow(settings) {
+                    if (settings != null) {
+                        ActionIcon(R.drawable.ic_content_copy, stringResource(R.string.copy_one_time_code), {
+                            onCopy(otpLabel, Totp.generate(settings, System.currentTimeMillis()), true)
+                        }, tint = iconTint)
+                    }
                 }
             }
         }

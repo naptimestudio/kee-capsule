@@ -9,6 +9,8 @@ import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
 import io.github.capsuleentropy.keecapsule.data.util.CustomFields
 import io.github.capsuleentropy.keecapsule.data.util.NameError
+import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
+import io.github.capsuleentropy.keecapsule.data.util.TotpSettings
 
 /**
  * An extra field as typed so far. [id] is a stable key for its row and its reveal state, as the
@@ -35,10 +37,11 @@ data class EntryDraft(
     val url: String = "",
     val notes: String = "",
     val customFields: List<CustomFieldDraft> = emptyList(),
+    val otp: OtpEdit = OtpEdit.Unchanged(ProtectedValue.EMPTY),
 ) {
-    /** Leaves the password, notes and the custom fields' values out. */
+    /** Leaves the password, notes, the custom fields' values and the one-time code's key out. */
     override fun toString(): String =
-        "EntryDraft(title=$title, username=$username, url=$url, customFields=$customFields)"
+        "EntryDraft(title=$title, username=$username, url=$url, customFields=$customFields, otp=$otp)"
 
     companion object {
         fun from(entry: KeePassEntry) = EntryDraft(
@@ -50,6 +53,7 @@ data class EntryDraft(
             customFields = entry.customFields.mapIndexed { index, field ->
                 CustomFieldDraft(index.toLong(), field.name, field.value.reveal(), field.value.isProtected)
             },
+            otp = OtpEdit.Unchanged(entry.otp),
         )
     }
 }
@@ -95,6 +99,24 @@ class EntryEditorViewModel : ViewModel() {
     /** Adds an empty field at the end, protected unless the user turns that off. */
     fun addField() {
         draft = draft.copy(customFields = draft.customFields + CustomFieldDraft(id = nextFieldId++))
+    }
+
+    /**
+     * Sets up or changes the one-time code. Nothing is written until the entry is saved. The same
+     * settings the entry started with keep the stored code as it was, so Done without a change is
+     * not a change.
+     */
+    fun setOtp(settings: TotpSettings) {
+        val unchanged = settings == original.otp.settingsOrNull()
+        draft = draft.copy(otp = if (unchanged) original.otp else OtpEdit.Set(settings))
+    }
+
+    /**
+     * Removes the one-time code when the entry is saved. If the entry started without one, this
+     * only undoes setting one up, so KeePassXC's older fields stay.
+     */
+    fun removeOtp() {
+        draft = draft.copy(otp = if (original.otp.isPresent()) OtpEdit.Removed else original.otp)
     }
 
     /**

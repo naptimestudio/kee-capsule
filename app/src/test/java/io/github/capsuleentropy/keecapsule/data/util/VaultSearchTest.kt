@@ -122,6 +122,26 @@ class VaultSearchTest {
     }
 
     @Test
+    fun `the one-time code key is not found`() {
+        val withOtp = entry("Bank")
+        val root = group(
+            "Root",
+            entries = listOf(
+                withOtp.copy(
+                    fields = withOtp.fields + listOf(
+                        "otp" to EntryValue.Encrypted(
+                            EncryptedValue.fromString("otpauth://totp/Bank:me?secret=JBSWY3DPEHPK3PXP"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        assertTrue(VaultSearch.search(root, "JBSWY3DPEHPK3PXP", null).isEmpty())
+        assertTrue(VaultSearch.search(root, "otpauth", null).isEmpty())
+    }
+
+    @Test
     fun search_blankQuery_returnsNothing() {
         val root = group("Root", entries = listOf(entry("GitHub")))
 

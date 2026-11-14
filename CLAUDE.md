@@ -23,8 +23,8 @@ above on every pull request.
 `app/src/main/java/io/github/capsuleentropy/keecapsule/`
 
 - `data/`: models, the KDBX repository, and pure logic (`data/util`), which is where unit tests go.
-- `ui/<feature>/`: one folder per feature: `home`, `vault`, `entry`, `password`, `bottombar`,
-  `settings`, `applock`. Screens, their view models and anything only they use live here.
+- `ui/<feature>/`: one folder per feature: `home`, `vault`, `entry`, `password`, `otp`,
+  `bottombar`, `settings`, `applock`. Screens, their view models and anything only they use live here.
 - `ui/components/`: Compose components used by **two or more** features, one per file.
 - `ui/theme/`, `ui/util/`: colours, typography, small helpers.
 

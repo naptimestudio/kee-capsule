@@ -1,11 +1,6 @@
 package io.github.capsuleentropy.keecapsule.ui.password
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,11 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +29,7 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.util.PasswordGeneratorConfig
 import io.github.capsuleentropy.keecapsule.ui.components.DragHandle
 import io.github.capsuleentropy.keecapsule.ui.components.EqualHeightSwitcher
+import io.github.capsuleentropy.keecapsule.ui.components.SegmentedToggle
 import io.github.capsuleentropy.keecapsule.ui.components.SheetHeader
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
@@ -151,59 +144,11 @@ fun PasswordSheet(
 
 @Composable
 private fun SegmentedModeToggle(selected: PasswordSheetMode, onSelect: (PasswordSheetMode) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(KeeCapsuleTheme.colors.mutedBackground, RoundedCornerShape(24.dp))
-            .padding(4.dp),
-    ) {
-        SegmentButton(
-            label = stringResource(R.string.edit_password),
-            selected = selected == PasswordSheetMode.Edit,
-            onClick = { onSelect(PasswordSheetMode.Edit) },
-            modifier = Modifier.weight(1f),
-        )
-        SegmentButton(
-            label = stringResource(R.string.generate_password),
-            selected = selected == PasswordSheetMode.Generate,
-            onClick = { onSelect(PasswordSheetMode.Generate) },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun SegmentButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(20.dp)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .height(44.dp)
-            .clip(shape)
-            .background(
-                if (selected) KeeCapsuleTheme.colors.cardBackground else Color.Transparent,
-                shape,
-            )
-            .then(
-                if (selected) {
-                    Modifier.border(1.dp, KeeCapsuleTheme.colors.divider, shape)
-                } else {
-                    Modifier
-                },
-            )
-            .clickable(onClick = onClick),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) {
-                KeeCapsuleTheme.colors.brand
-            } else {
-                KeeCapsuleTheme.colors.textSecondary
-            },
-        )
-    }
+    SegmentedToggle(
+        labels = listOf(stringResource(R.string.edit_password), stringResource(R.string.generate_password)),
+        selectedIndex = selected.ordinal,
+        onSelect = { onSelect(PasswordSheetMode.entries[it]) },
+    )
 }
 
 /**

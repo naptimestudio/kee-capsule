@@ -27,10 +27,12 @@
     <string name="delete_field">Delete field</string>
     <string name="delete_group">Delete Group</string>
     <string name="details">Details</string>
+    <string name="done">Done</string>
     <string name="expanded">Expanded</string>
     <string name="field_name">Name</string>
     <string name="field_name_blank">Enter a name</string>
     <string name="field_name_duplicate">Another field already has this name</string>
+    <string name="field_name_one_time_code">This name is used by the one-time code</string>
     <string name="field_name_standard">This name is used by a standard field</string>
     <string name="field_protected">Protected</string>
     <string name="field_value">Value</string>
@@ -175,5 +177,27 @@
     <plurals name="app_lock_pin_digits">
         <item quantity="one">%1$d digit entered</item>
         <item quantity="other">%1$d digits entered</item>
+    </plurals>
+
+    <!-- One-time code -->
+    <string name="copy_one_time_code">Copy one-time code</string>
+    <string name="edit_one_time_code">Edit one-time code</string>
+    <string name="one_time_code">One-time code</string>
+    <string name="one_time_code_unreadable">This code can\'t be shown</string>
+    <string name="otp_algorithm">Algorithm</string>
+    <string name="otp_algorithm_sha1">SHA-1</string>
+    <string name="otp_algorithm_sha256">SHA-256</string>
+    <string name="otp_algorithm_sha512">SHA-512</string>
+    <string name="otp_digits">Digits</string>
+    <string name="otp_more_options">More options</string>
+    <string name="otp_period">Period (seconds)</string>
+    <string name="otp_period_invalid">Enter 1 to 86400 seconds</string>
+    <string name="otp_setup_key">Setup key or otpauth:// link</string>
+    <string name="otp_setup_key_invalid">This isn\'t a valid setup key or link</string>
+    <string name="remove_one_time_code">Remove one-time code</string>
+    <string name="set_up_one_time_code">Set up one-time code</string>
+    <plurals name="otp_seconds_left">
+        <item quantity="one">%1$d second left</item>
+        <item quantity="other">%1$d seconds left</item>
     </plurals>
 </resources>

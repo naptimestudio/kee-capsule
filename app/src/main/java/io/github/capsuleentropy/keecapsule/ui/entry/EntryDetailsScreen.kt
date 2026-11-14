@@ -50,6 +50,9 @@ interface EntryDetailsActions {
     fun onCopy(label: String, value: String, sensitive: Boolean)
     fun onOpenUrl(url: String)
     fun onGeneratePassword()
+    fun onSetUpOtp()
+    fun onEditOtp()
+    fun onRemoveOtp()
     fun onToggleAdvanced()
     fun onAddField()
 }
@@ -114,6 +117,9 @@ fun EntryDetailsScreen(
                     onDraftChange = actions::onDraftChange,
                     onAddField = actions::onAddField,
                     onGeneratePassword = actions::onGeneratePassword,
+                    onSetUpOtp = actions::onSetUpOtp,
+                    onEditOtp = actions::onEditOtp,
+                    onRemoveOtp = actions::onRemoveOtp,
                 )
             } else if (entry != null) {
                 EntryViewContent(
@@ -202,6 +208,9 @@ private val previewActions = object : EntryDetailsActions {
     override fun onCopy(label: String, value: String, sensitive: Boolean) {}
     override fun onOpenUrl(url: String) {}
     override fun onGeneratePassword() {}
+    override fun onSetUpOtp() {}
+    override fun onEditOtp() {}
+    override fun onRemoveOtp() {}
     override fun onToggleAdvanced() {}
     override fun onAddField() {}
 }
@@ -213,6 +222,9 @@ private val previewEntry = KeePassEntry(
     password = ProtectedValue.fromText("Cz&nW!HBqVw#"),
     url = "https://adobe.com",
     notes = "Recovery codes are in the safe.\nTeam account, shared with design.",
+    otp = ProtectedValue.fromText(
+        "otpauth://totp/Proton:work.steve%40gmail.com?secret=JBSWY3DPEHPK3PXP&period=30&digits=6&issuer=Proton",
+    ),
     customFields = listOf(
         CustomField("Security answer", ProtectedValue.fromText("Blue heron")),
         CustomField("Account number", ProtectedValue.fromText("00123456", protected = false)),
