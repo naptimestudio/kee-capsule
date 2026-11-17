@@ -69,6 +69,7 @@ internal interface VaultActions {
     fun onDeleteEntry(entry: KeePassEntry)
     fun onCopyUsername(entry: KeePassEntry)
     fun onCopyPassword(entry: KeePassEntry)
+    fun onCopyOneTimeCode(entry: KeePassEntry)
     fun onStartReorder()
     fun onMoveInDraft(isGroup: Boolean, from: Int, to: Int)
     fun onDoneReorder()
@@ -312,6 +313,7 @@ private fun GroupList(
                 onMove = { onMove(MoveRequest(entry.uuid, isGroup = false)) },
                 onCopyUsername = copyUsernameAction(entry, actions),
                 onCopyPassword = copyPasswordAction(entry, actions),
+                onCopyOneTimeCode = copyOneTimeCodeAction(entry, actions),
             )
         }
     }
@@ -324,6 +326,11 @@ private fun copyUsernameAction(entry: KeePassEntry, actions: VaultActions): (() 
 
 private fun copyPasswordAction(entry: KeePassEntry, actions: VaultActions): (() -> Unit)? =
     if (entry.password.isEmpty()) null else ({ actions.onCopyPassword(entry) })
+
+// Shown whenever the field is not empty. Whether it can be read is only found out on the tap, so
+// no secret is revealed while the list is drawn.
+private fun copyOneTimeCodeAction(entry: KeePassEntry, actions: VaultActions): (() -> Unit)? =
+    if (entry.otp.isEmpty()) null else ({ actions.onCopyOneTimeCode(entry) })
 
 @Composable
 private fun BoxScope.SearchResults(
@@ -365,6 +372,7 @@ private fun BoxScope.SearchResults(
                     onClick = { onOpen(result) },
                     onCopyUsername = copyUsernameAction(item, actions),
                     onCopyPassword = copyPasswordAction(item, actions),
+                    onCopyOneTimeCode = copyOneTimeCodeAction(item, actions),
                 )
             }
         }
@@ -473,6 +481,7 @@ private val previewActions = object : VaultActions {
     override fun onDeleteEntry(entry: KeePassEntry) {}
     override fun onCopyUsername(entry: KeePassEntry) {}
     override fun onCopyPassword(entry: KeePassEntry) {}
+    override fun onCopyOneTimeCode(entry: KeePassEntry) {}
     override fun onStartReorder() {}
     override fun onMoveInDraft(isGroup: Boolean, from: Int, to: Int) {}
     override fun onDoneReorder() {}

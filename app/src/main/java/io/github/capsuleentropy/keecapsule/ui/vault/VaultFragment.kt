@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,6 +19,8 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
 import io.github.capsuleentropy.keecapsule.data.model.SearchResultItem
+import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
+import io.github.capsuleentropy.keecapsule.data.util.Totp
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsuleentropy.keecapsule.ui.util.copyToClipboard
 
@@ -166,6 +169,20 @@ class VaultFragment :
     // The password is revealed only here, straight into the clipboard.
     override fun onCopyPassword(entry: KeePassEntry) {
         requireContext().copyToClipboard(getString(R.string.password), entry.password.reveal(), sensitive = true)
+    }
+
+    // The secret is revealed only here, and only the code made from it goes to the clipboard.
+    override fun onCopyOneTimeCode(entry: KeePassEntry) {
+        val settings = OtpEdit.Unchanged(entry.otp).settingsOrNull()
+        if (settings == null) {
+            Toast.makeText(requireContext(), R.string.one_time_code_unreadable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        requireContext().copyToClipboard(
+            getString(R.string.one_time_code),
+            Totp.generate(settings, System.currentTimeMillis()),
+            sensitive = true,
+        )
     }
 
     override fun onStartReorder() = viewModel.startReorder()

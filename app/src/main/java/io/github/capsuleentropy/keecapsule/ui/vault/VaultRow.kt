@@ -135,6 +135,7 @@ private fun NodeCard(
 private fun RowMenu(
     onCopyUsername: (() -> Unit)?,
     onCopyPassword: (() -> Unit)?,
+    onCopyOneTimeCode: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     enabled: Boolean = true,
     onMove: (() -> Unit)? = null,
@@ -142,6 +143,9 @@ private fun RowMenu(
     val items = buildList {
         onCopyUsername?.let { add(OverflowMenuItem(R.string.copy_username, R.drawable.ic_content_copy, onClick = it)) }
         onCopyPassword?.let { add(OverflowMenuItem(R.string.copy_password, R.drawable.ic_content_copy, onClick = it)) }
+        onCopyOneTimeCode?.let {
+            add(OverflowMenuItem(R.string.copy_one_time_code, R.drawable.ic_content_copy, onClick = it))
+        }
         onMove?.let { add(OverflowMenuItem(R.string.move_to, R.drawable.ic_drive_file_move, onClick = it)) }
         onDelete?.let { add(OverflowMenuItem(R.string.delete, R.drawable.ic_delete, destructive = true, onClick = it)) }
     }
@@ -167,6 +171,7 @@ internal fun VaultListRow(
     onMove: () -> Unit,
     onCopyUsername: (() -> Unit)? = null,
     onCopyPassword: (() -> Unit)? = null,
+    onCopyOneTimeCode: (() -> Unit)? = null,
 ) {
     var confirmingDelete by remember { mutableStateOf(false) }
 
@@ -181,6 +186,7 @@ internal fun VaultListRow(
             RowMenu(
                 onCopyUsername = onCopyUsername,
                 onCopyPassword = onCopyPassword,
+                onCopyOneTimeCode = onCopyOneTimeCode,
                 onDelete = { confirmingDelete = true },
                 enabled = menuEnabled,
                 onMove = onMove,
@@ -215,6 +221,7 @@ internal fun SearchResultRow(
     onClick: () -> Unit,
     onCopyUsername: (() -> Unit)? = null,
     onCopyPassword: (() -> Unit)? = null,
+    onCopyOneTimeCode: (() -> Unit)? = null,
 ) {
     NodeCard(
         title = title,
@@ -224,7 +231,12 @@ internal fun SearchResultRow(
         onClick = onClick,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         trailing = {
-            RowMenu(onCopyUsername = onCopyUsername, onCopyPassword = onCopyPassword, onDelete = null)
+            RowMenu(
+                onCopyUsername = onCopyUsername,
+                onCopyPassword = onCopyPassword,
+                onCopyOneTimeCode = onCopyOneTimeCode,
+                onDelete = null,
+            )
         },
     )
 }
@@ -319,6 +331,7 @@ private fun VaultRowPreview() {
                 onMove = {},
                 onCopyUsername = {},
                 onCopyPassword = {},
+                onCopyOneTimeCode = {},
             )
             ReorderRow(
                 title = "Proton",
@@ -336,6 +349,7 @@ private fun VaultRowPreview() {
                 onClick = {},
                 onCopyUsername = {},
                 onCopyPassword = {},
+                onCopyOneTimeCode = {},
             )
         }
     }
