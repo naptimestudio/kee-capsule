@@ -20,16 +20,50 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
+import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
+import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
 import io.github.capsuleentropy.keecapsule.ui.components.EntryIcon
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+
+// Every list of the vault keys its rows the same way, so the lists can share a scroll position and
+// a row keeps its place from one list to the next.
+private const val GROUP_KEY_PREFIX = "group-"
+private const val ENTRY_KEY_PREFIX = "entry-"
+
+/** The list key of the row for the subgroup with [uuid]. */
+internal fun groupRowKey(uuid: String) = GROUP_KEY_PREFIX + uuid
+
+/** The list key of the row for the entry with [uuid]. */
+internal fun entryRowKey(uuid: String) = ENTRY_KEY_PREFIX + uuid
+
+/** Whether [key] is the key of a subgroup's row rather than an entry's. */
+internal fun isGroupRowKey(key: String) = key.startsWith(GROUP_KEY_PREFIX)
+
+/** A subgroup row's subtitle: how many entries and groups are in it. */
+@Composable
+internal fun groupSubtitle(group: KeePassGroup): String {
+    val entries = pluralStringResource(R.plurals.entry_count, group.entryCount, group.entryCount)
+    val groups = pluralStringResource(R.plurals.group_count, group.groupCount, group.groupCount)
+    return stringResource(R.string.group_subtitle, entries, groups)
+}
+
+/** An entry row's subtitle: its username, or that it has none. */
+@Composable
+internal fun entrySubtitle(entry: KeePassEntry): String =
+    entry.username.ifEmpty { stringResource(R.string.no_username) }
 
 /** A group's grey folder, or an entry's (or group's) own icon. */
 @Composable
@@ -55,7 +89,7 @@ private fun NodeCard(
     subtitle: String,
     customIcon: ByteArray?,
     isGroup: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -65,7 +99,7 @@ private fun NodeCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(KeeCapsuleTheme.colors.cardBackground)
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(12.dp),
     ) {
         NodeIcon(title = title, customIcon = customIcon, isGroup = isGroup)
@@ -103,19 +137,21 @@ private fun RowMenu(
     onCopyPassword: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     enabled: Boolean = true,
+    onMove: (() -> Unit)? = null,
 ) {
     val items = buildList {
         onCopyUsername?.let { add(OverflowMenuItem(R.string.copy_username, R.drawable.ic_content_copy, onClick = it)) }
         onCopyPassword?.let { add(OverflowMenuItem(R.string.copy_password, R.drawable.ic_content_copy, onClick = it)) }
+        onMove?.let { add(OverflowMenuItem(R.string.move_to, R.drawable.ic_drive_file_move, onClick = it)) }
         onDelete?.let { add(OverflowMenuItem(R.string.delete, R.drawable.ic_delete, destructive = true, onClick = it)) }
     }
     OverflowMenu(items = items, modifier = Modifier.size(40.dp), enabled = enabled)
 }
 
 /**
- * A row of the open group. Its ⋮ menu holds Delete, which asks for confirmation, and, for an
- * entry, the copy actions whose callback is not null. With [menuEnabled] false the ⋮ button is
- * greyed out, as it is while the vault saves.
+ * A row of the open group. Its ⋮ menu holds Move to…, Delete, which asks for confirmation, and,
+ * for an entry, the copy actions whose callback is not null. With [menuEnabled] false the ⋮
+ * button is greyed out, as it is while the vault saves.
  */
 @Composable
 internal fun VaultListRow(
@@ -128,6 +164,7 @@ internal fun VaultListRow(
     menuEnabled: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    onMove: () -> Unit,
     onCopyUsername: (() -> Unit)? = null,
     onCopyPassword: (() -> Unit)? = null,
 ) {
@@ -146,6 +183,7 @@ internal fun VaultListRow(
                 onCopyPassword = onCopyPassword,
                 onDelete = { confirmingDelete = true },
                 enabled = menuEnabled,
+                onMove = onMove,
             )
         },
     )
@@ -191,6 +229,66 @@ internal fun SearchResultRow(
     )
 }
 
+/**
+ * A row in reorder mode: the same card, but it cannot be opened and has no ⋮ menu. Its drag handle
+ * takes [handleModifier] for the drag itself. For TalkBack, which cannot drag, the handle also
+ * offers Move up and Move down, each left out when [onMoveUp] or [onMoveDown] is null. [modifier]
+ * is where the list puts the lift of a row that is being dragged.
+ */
+@Composable
+internal fun ReorderRow(
+    title: String,
+    subtitle: String,
+    customIcon: ByteArray?,
+    isGroup: Boolean,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    handleModifier: Modifier = Modifier,
+) {
+    val handleDescription = stringResource(R.string.reorder_handle, title)
+    val moveUp = stringResource(R.string.move_up)
+    val moveDown = stringResource(R.string.move_down)
+
+    NodeCard(
+        title = title,
+        subtitle = subtitle,
+        customIcon = customIcon,
+        isGroup = isGroup,
+        onClick = null,
+        // The margin comes first, so a lift in [modifier] is drawn around the card alone.
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).then(modifier),
+        trailing = {
+            Icon(
+                painter = painterResource(R.drawable.ic_drag_indicator),
+                contentDescription = null,
+                tint = KeeCapsuleTheme.colors.icon,
+                modifier = Modifier
+                    .size(40.dp)
+                    .padding(8.dp)
+                    .then(handleModifier)
+                    .semantics {
+                        contentDescription = handleDescription
+                        customActions = listOfNotNull(
+                            onMoveUp?.let { action ->
+                                CustomAccessibilityAction(moveUp) {
+                                    action()
+                                    true
+                                }
+                            },
+                            onMoveDown?.let { action ->
+                                CustomAccessibilityAction(moveDown) {
+                                    action()
+                                    true
+                                }
+                            },
+                        )
+                    },
+            )
+        },
+    )
+}
+
 @Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 380, name = "Rows")
 @Composable
 private fun VaultRowPreview() {
@@ -206,6 +304,7 @@ private fun VaultRowPreview() {
                 menuEnabled = true,
                 onClick = {},
                 onDelete = {},
+                onMove = {},
             )
             VaultListRow(
                 title = "Proton",
@@ -217,8 +316,17 @@ private fun VaultRowPreview() {
                 menuEnabled = true,
                 onClick = {},
                 onDelete = {},
+                onMove = {},
                 onCopyUsername = {},
                 onCopyPassword = {},
+            )
+            ReorderRow(
+                title = "Proton",
+                subtitle = "work.steve@gmail.com",
+                customIcon = null,
+                isGroup = false,
+                onMoveUp = {},
+                onMoveDown = null,
             )
             SearchResultRow(
                 title = "Proton",

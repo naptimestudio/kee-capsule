@@ -2,6 +2,7 @@ package io.github.capsuleentropy.keecapsule.ui.vault
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -16,6 +17,7 @@ import app.keemobile.kotpass.database.modifiers.removeGroup
 import app.keemobile.kotpass.errors.CryptoError
 import app.keemobile.kotpass.models.Entry
 import app.keemobile.kotpass.models.Group
+import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
@@ -27,13 +29,19 @@ import io.github.capsuleentropy.keecapsule.data.util.AutoLock
 import io.github.capsuleentropy.keecapsule.data.util.CustomFields
 import io.github.capsuleentropy.keecapsule.data.util.KdbxIconHelper
 import io.github.capsuleentropy.keecapsule.data.util.LockDelay
+import io.github.capsuleentropy.keecapsule.data.util.MoveTarget
 import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
+import io.github.capsuleentropy.keecapsule.data.util.VaultMove
+import io.github.capsuleentropy.keecapsule.data.util.VaultOrder
 import io.github.capsuleentropy.keecapsule.data.util.VaultSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -51,6 +59,22 @@ sealed interface VaultOpening {
     /** The password saved for quick unlock no longer opens [uriString], for instance after it was changed. */
     data class QuickUnlockRejected(val uriString: String) : VaultOpening
 }
+
+/**
+ * The order being set in reorder mode: the subgroups and entries of the group with [groupUuid], as
+ * the user has put them so far. Nothing reaches the file until Done.
+ */
+data class ReorderDraft(val groupUuid: String, val groups: List<KeePassGroup>, val entries: List<KeePassEntry>)
+
+/**
+ * A save that failed, for the screen to tell the user about with [messageRes]. The exception's own
+ * text is never shown: it is not translated, rarely means anything to the user, and can name the
+ * file, in a toast that the screenshot block does not cover.
+ */
+data class VaultError(@param:StringRes val messageRes: Int)
+
+/** A change that cannot go ahead, with the message that tells the user why ([messageRes]). */
+private class ChangeRefusedException(@param:StringRes val messageRes: Int) : Exception()
 
 class VaultViewModel : ViewModel() {
     private var session: VaultSession? = null
@@ -73,8 +97,17 @@ class VaultViewModel : ViewModel() {
     /** Home's unlock or create, from the start until Home has acted on how it ended. */
     val opening: LiveData<VaultOpening> get() = _opening
 
-    private val _statusMessage = MutableLiveData<String?>()
-    val statusMessage: LiveData<String?> get() = _statusMessage
+    // A channel rather than a shared flow, so an error that comes while nothing is collecting (the
+    // app is stopped, or turning round) waits for the next collector instead of being lost.
+    private val _errors = Channel<VaultError>(Channel.BUFFERED)
+
+    /** Every save that failed, so the screen can say so. */
+    val errors: Flow<VaultError> = _errors.receiveAsFlow()
+
+    private val _reorderDraft = MutableLiveData<ReorderDraft?>(null)
+
+    /** The order being set in reorder mode, or null when the mode is off. */
+    val reorderDraft: LiveData<ReorderDraft?> get() = _reorderDraft
 
     /** True while a database is open; false before unlocking and after [lockVault]. */
     val isUnlocked: Boolean get() = session != null
@@ -172,6 +205,7 @@ class VaultViewModel : ViewModel() {
     fun revealGroup(groupUuid: String) {
         val currentSession = session ?: return
         val path = findPath(currentSession.database.content.group, groupUuid) ?: return
+        _reorderDraft.value = null
         navigationHistory.clear()
         navigationHistory.addAll(path.dropLast(1).map { it.uuid.toString() })
         _currentGroup.value = mapGroup(path.last(), currentSession.customIcons)
@@ -351,6 +385,7 @@ class VaultViewModel : ViewModel() {
         // The list's group rows are shallow (no entries or subgroups loaded), so the group has
         // to be loaded in full from the database before it is shown.
         val node = currentSession.database.getGroupBy { uuid.toString() == group.uuid } ?: return
+        _reorderDraft.value = null
         _currentGroup.value?.let { navigationHistory.add(it.uuid) }
         _canGoBack.value = true
         _currentGroup.value = mapGroup(node, currentSession.customIcons)
@@ -368,6 +403,7 @@ class VaultViewModel : ViewModel() {
 
             val foundGroup = currentSession.database.getGroupBy { uuid.toString() == previousUuid }
             if (foundGroup != null) {
+                _reorderDraft.value = null
                 _currentGroup.value = mapGroup(foundGroup, customIcons)
                 _canGoBack.value = navigationHistory.isNotEmpty()
                 return true
@@ -466,13 +502,9 @@ class VaultViewModel : ViewModel() {
                                 customFields = newCustomFields,
                                 otp = CustomFields.otpValue(newOtp, newTitle, newUsername) ?: ProtectedValue.EMPTY,
                             )
-                    _statusMessage.value =
-                        if (uuidString.isNullOrEmpty()) "Entry created successfully" else "Entry saved successfully"
                 }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Failed to save entry: ${e.message}"
-                }
+                reportError(R.string.error_save_entry, e)
             } finally {
                 withContext(Dispatchers.Main) {
                     endSave(success, onComplete)
@@ -508,13 +540,8 @@ class VaultViewModel : ViewModel() {
 
                 refreshCurrentView()
                 success = true
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Group '$name' created"
-                }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Failed to add group: ${e.message}"
-                }
+                reportError(R.string.error_add_group, e)
             } finally {
                 withContext(Dispatchers.Main) {
                     endSave(success, onComplete)
@@ -527,7 +554,7 @@ class VaultViewModel : ViewModel() {
     fun renameCurrentGroup(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
         val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
         val groupUuid = UUID.fromString(currentGroupUuidStr)
-        commitRename(context, newName, onComplete) { database ->
+        commitChange(context, R.string.error_rename, onComplete) { database ->
             database.modifyGroup(groupUuid) { copy(name = newName) }
         }
     }
@@ -538,19 +565,25 @@ class VaultViewModel : ViewModel() {
      * from KeePassXC, whose root folder is called "Root".
      */
     fun renameDatabase(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
-        commitRename(context, newName, onComplete) { database ->
+        commitChange(context, R.string.error_rename, onComplete) { database ->
             database.modifyContent { copy(meta = meta.copy(name = newName)) }
         }
     }
 
-    /** Applies [change], saves the file, and refreshes the open group. Shared by both renames. */
-    private fun commitRename(
+    /**
+     * Applies [change], saves the file, and refreshes the open group. Shared by the renames, the
+     * moves and the new order. A failure is reported with [errorRes]. Does nothing while another
+     * save is running: two quick taps, before the screen has disabled the button, must not write
+     * the file twice at the same time.
+     */
+    private fun commitChange(
         context: Context,
-        newName: String,
+        @StringRes errorRes: Int,
         onComplete: (Boolean) -> Unit,
         change: (KeePassDatabase) -> KeePassDatabase,
     ) {
         val currentSession = session ?: return
+        if (_isSaving.value == true) return
 
         _isSaving.value = true
         viewModelScope.launch(Dispatchers.IO) {
@@ -564,18 +597,124 @@ class VaultViewModel : ViewModel() {
 
                 refreshCurrentView()
                 success = true
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Renamed to '$newName'"
-                }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Failed to rename: ${e.message}"
-                }
+                reportError(errorRes, e)
             } finally {
                 withContext(Dispatchers.Main) {
                     endSave(success, onComplete)
                 }
             }
+        }
+    }
+
+    /**
+     * Tells the screen a save failed, with the app's own message for it: [messageRes], or the one a
+     * refused change carries.
+     */
+    private fun reportError(@StringRes messageRes: Int, e: Exception) {
+        val message = (e as? ChangeRefusedException)?.messageRes ?: messageRes
+        _errors.trySend(VaultError(message))
+    }
+
+    // --- Reorder mode ---
+
+    /**
+     * Starts reorder mode on the open group. Does nothing while a save is running or a search is
+     * on, or when the group has nothing to put in another order.
+     */
+    fun startReorder() {
+        val group = _currentGroup.value ?: return
+        if (_isSaving.value == true || isSearching()) return
+        if (group.subGroups.size < 2 && group.entries.size < 2) return
+        _reorderDraft.value = ReorderDraft(group.uuid, group.subGroups, group.entries)
+    }
+
+    /** Moves a subgroup ([isGroup]) or an entry from position [from] to [to] in the draft. */
+    fun moveInDraft(isGroup: Boolean, from: Int, to: Int) {
+        val draft = _reorderDraft.value ?: return
+        if (_isSaving.value == true) return
+        _reorderDraft.value = if (isGroup) {
+            draft.copy(groups = VaultOrder.move(draft.groups, from, to))
+        } else {
+            draft.copy(entries = VaultOrder.move(draft.entries, from, to))
+        }
+    }
+
+    /** Leaves reorder mode without saving. */
+    fun cancelReorder() {
+        if (_isSaving.value == true) return
+        _reorderDraft.value = null
+    }
+
+    /**
+     * Saves the draft's order with one write and leaves reorder mode. If the save fails the mode
+     * stays open, so the user can try again or cancel. A draft in the group's own order, nothing
+     * moved or everything moved back, just leaves the mode: the file is not written again, which
+     * would take the time of a full save and give sync apps a new version for nothing.
+     */
+    fun saveReorder(context: Context, onComplete: (Boolean) -> Unit = {}) {
+        val draft = _reorderDraft.value ?: return
+        val group = _currentGroup.value
+        if (group?.uuid == draft.groupUuid &&
+            group.subGroups.map { it.uuid } == draft.groups.map { it.uuid } &&
+            group.entries.map { it.uuid } == draft.entries.map { it.uuid }
+        ) {
+            _reorderDraft.value = null
+            onComplete(true)
+            return
+        }
+        val groupUuid = UUID.fromString(draft.groupUuid)
+        val groupOrder = draft.groups.map { UUID.fromString(it.uuid) }
+        val entryOrder = draft.entries.map { UUID.fromString(it.uuid) }
+        commitChange(context, R.string.error_save_order, { success ->
+            if (success) _reorderDraft.value = null
+            onComplete(success)
+        }) { database ->
+            database.modifyGroup(groupUuid) { VaultOrder.applyOrder(this, groupOrder, entryOrder) }
+        }
+    }
+
+    private fun isSearching(): Boolean = _searchResults.value != null || !_searchQuery.value.isNullOrEmpty()
+
+    // --- Moving to another group ---
+
+    /**
+     * The groups the entry or group being moved can go to, in tree order. Pass [movingGroupUuid]
+     * for a group, so it is not offered itself or anything inside it; null for an entry. The open
+     * group is left out, as the item is there already.
+     */
+    fun moveTargets(movingGroupUuid: String?): List<MoveTarget> {
+        val content = session?.database?.content ?: return emptyList()
+        val currentUuid = _currentGroup.value?.uuid ?: return emptyList()
+        return VaultMove.targets(
+            root = content.group,
+            rootName = content.meta.name.ifBlank { content.group.name },
+            currentParent = UUID.fromString(currentUuid),
+            movingGroup = movingGroupUuid?.let(UUID::fromString),
+        )
+    }
+
+    /** Moves the entry to the end of [targetUuid] and saves to disk. */
+    fun moveEntry(context: Context, entryUuid: String, targetUuid: String, onComplete: (Boolean) -> Unit = {}) {
+        commitChange(context, R.string.error_move, onComplete) { database ->
+            val root = VaultMove.moveEntry(
+                database.content.group,
+                UUID.fromString(entryUuid),
+                UUID.fromString(targetUuid),
+            ) ?: throw ChangeRefusedException(R.string.error_move_unavailable)
+            database.modifyContent { copy(group = root) }
+        }
+    }
+
+    /** Moves the group, with everything in it, to the end of [targetUuid] and saves to disk. */
+    fun moveGroup(context: Context, groupUuid: String, targetUuid: String, onComplete: (Boolean) -> Unit = {}) {
+        commitChange(context, R.string.error_move, onComplete) { database ->
+            val root = VaultMove.moveGroup(
+                database.content.group,
+                UUID.fromString(groupUuid),
+                UUID.fromString(targetUuid),
+            ) ?: throw ChangeRefusedException(R.string.error_move_unavailable)
+            database.modifyContent { copy(group = root) }
         }
     }
 
@@ -597,13 +736,8 @@ class VaultViewModel : ViewModel() {
 
                 refreshCurrentView()
                 success = true
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Entry deleted"
-                }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Failed to delete entry: ${e.message}"
-                }
+                reportError(R.string.error_delete_entry, e)
             } finally {
                 withContext(Dispatchers.Main) {
                     endSave(success, onComplete)
@@ -634,13 +768,8 @@ class VaultViewModel : ViewModel() {
 
                 refreshCurrentView()
                 success = true
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Group deleted"
-                }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    _statusMessage.value = "Failed to delete group: ${e.message}"
-                }
+                reportError(R.string.error_delete_group, e)
             } finally {
                 withContext(Dispatchers.Main) {
                     endSave(success, onComplete)
@@ -707,6 +836,7 @@ class VaultViewModel : ViewModel() {
         session = null
         discardEnrolmentPassword()
         navigationHistory.clear()
+        _reorderDraft.value = null
         _currentGroup.value = null
         _selectedEntry.value = null
         _canGoBack.value = false

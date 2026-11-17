@@ -37,6 +37,7 @@ class VaultFragment :
     private var searchResults by mutableStateOf<List<SearchResultItem>?>(null)
     private var query by mutableStateOf("")
     private var isSaving by mutableStateOf(false)
+    private var reorderDraft by mutableStateOf<ReorderDraft?>(null)
 
     // A counter that tells the screen to drop the search field's focus.
     private var clearFocusSignal by mutableIntStateOf(0)
@@ -54,6 +55,7 @@ class VaultFragment :
                         query = query,
                         clearFocusSignal = clearFocusSignal,
                         isSaving = isSaving,
+                        reorderDraft = reorderDraft,
                         actions = this@VaultFragment,
                     )
                 }
@@ -75,6 +77,7 @@ class VaultFragment :
         canGoBack = viewModel.canGoBack.value == true
         searchResults = viewModel.searchResults.value
         isSaving = viewModel.isSaving.value == true
+        reorderDraft = viewModel.reorderDraft.value
         viewModel.currentGroup.observe(viewLifecycleOwner, ::showGroup)
         // No arrow at the root: there is nowhere to go up to, and leaving the vault is done with
         // Lock, the bottom bar, or the system Back gesture.
@@ -82,12 +85,18 @@ class VaultFragment :
         viewModel.searchResults.observe(viewLifecycleOwner) { searchResults = it }
         viewModel.searchQuery.observe(viewLifecycleOwner) { query = it }
         viewModel.isSaving.observe(viewLifecycleOwner) { isSaving = it == true }
+        viewModel.reorderDraft.observe(viewLifecycleOwner) { reorderDraft = it }
 
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     if (isSaving) return
+                    // Leaves reorder mode without saving, and nothing more.
+                    if (reorderDraft != null) {
+                        viewModel.cancelReorder()
+                        return
+                    }
                     navigateUp()
                 }
             },
@@ -157,6 +166,24 @@ class VaultFragment :
     // The password is revealed only here, straight into the clipboard.
     override fun onCopyPassword(entry: KeePassEntry) {
         requireContext().copyToClipboard(getString(R.string.password), entry.password.reveal(), sensitive = true)
+    }
+
+    override fun onStartReorder() = viewModel.startReorder()
+
+    override fun onMoveInDraft(isGroup: Boolean, from: Int, to: Int) = viewModel.moveInDraft(isGroup, from, to)
+
+    override fun onDoneReorder() = viewModel.saveReorder(requireContext())
+
+    override fun onCancelReorder() = viewModel.cancelReorder()
+
+    override fun moveTargets(movingGroupUuid: String?) = viewModel.moveTargets(movingGroupUuid)
+
+    override fun onMoveEntry(entry: KeePassEntry, targetUuid: String) {
+        viewModel.moveEntry(requireContext(), entry.uuid, targetUuid)
+    }
+
+    override fun onMoveGroup(group: KeePassGroup, targetUuid: String) {
+        viewModel.moveGroup(requireContext(), group.uuid, targetUuid)
     }
 
     private fun lockAndExit() {

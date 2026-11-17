@@ -3,6 +3,7 @@ package io.github.capsuleentropy.keecapsule
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -168,9 +169,18 @@ class MainActivity : AppCompatActivity() {
             if (!barVisible) closeCreateDrawer()
         }
 
-        // No creating while a save is still being written to the file.
-        vaultViewModel.isSaving.observe(this) { isSaving ->
-            addEnabled = isSaving != true
+        // No creating while a save is still being written to the file, or while the order is
+        // being set: an item created then would be missing from the order that is saved.
+        vaultViewModel.isSaving.observe(this) { updateAddEnabled() }
+        vaultViewModel.reorderDraft.observe(this) { updateAddEnabled() }
+
+        // A failed save is told to the user wherever they are in the app.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vaultViewModel.errors.collect { error ->
+                    Toast.makeText(this@MainActivity, error.messageRes, Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         // Cleared by every lock, including one that waited for a save to finish.
@@ -218,6 +228,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun updateAddEnabled() {
+        addEnabled = vaultViewModel.isSaving.value != true && vaultViewModel.reorderDraft.value == null
     }
 
     private fun setupCreateDrawer(reopen: Boolean) {

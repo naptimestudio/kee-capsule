@@ -91,6 +91,24 @@
         <item quantity="other">%d groups</item>
     </plurals>
 
+    <!-- Organising the vault -->
+    <string name="error_add_group">Couldn\'t add the group</string>
+    <string name="error_delete_entry">Couldn\'t delete the entry</string>
+    <string name="error_delete_group">Couldn\'t delete the group</string>
+    <string name="error_move">Couldn\'t move it</string>
+    <string name="error_move_unavailable">Couldn\'t move it. It or the group it was going to is no longer there.</string>
+    <string name="error_rename">Couldn\'t rename it</string>
+    <string name="error_save_entry">Couldn\'t save the entry</string>
+    <string name="error_save_order">Couldn\'t save the new order</string>
+    <string name="move_down">Move down</string>
+    <string name="move_no_target">There is no other group to move to</string>
+    <string name="move_to">Move to…</string>
+    <string name="move_to_title">Move \"%1$s\" to</string>
+    <string name="move_up">Move up</string>
+    <string name="reorder">Reorder</string>
+    <string name="reorder_handle">Drag to reorder %1$s</string>
+    <string name="reorder_title">Reorder</string>
+
     <!-- Entry screen -->
     <string name="cannot_open_link">No app can open this link</string>
     <string name="clipboard_clear_channel">Clipboard</string>
