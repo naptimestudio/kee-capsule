@@ -44,7 +44,6 @@ import io.github.capsuleentropy.keecapsule.ui.components.FlatTextField
 import io.github.capsuleentropy.keecapsule.ui.components.SheetHeader
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
-/** What the user chose in the create sheet. */
 enum class CreateAction { NewEntry, NewGroup, NewDatabase, OpenDatabase }
 
 private data class CreateOption(
@@ -54,9 +53,8 @@ private data class CreateOption(
 )
 
 /**
- * The content of the drawer behind the bottom bar's + (see [CreateDrawer]). Inside a vault it
- * offers a new entry or group, created in the open group ([location]); with no vault open it
- * offers a new or existing database.
+ * The content of the [CreateDrawer]: a new entry or group in the open group ([location]), or with
+ * no vault open a new or existing database.
  *
  * @param onAction Called with the chosen action; for [CreateAction.NewGroup] also the name.
  */
@@ -68,7 +66,6 @@ fun CreateSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // "New group" asks for the name inside the sheet rather than in a separate dialog.
     var namingGroup by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -122,7 +119,6 @@ fun CreateSheet(
     }
 }
 
-/** The choices as rows on one white card, separated by hairlines. */
 @Composable
 private fun OptionsCard(options: List<CreateOption>) {
     CardGroup(
@@ -165,7 +161,6 @@ private fun GroupNameStep(onCreate: (String) -> Unit) {
     val focusRequester = remember { FocusRequester() }
     val submit = { if (name.isNotBlank()) onCreate(name.trim()) }
 
-    // Open the keyboard straight away: typing the name is the only thing to do here.
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     FlatTextField(

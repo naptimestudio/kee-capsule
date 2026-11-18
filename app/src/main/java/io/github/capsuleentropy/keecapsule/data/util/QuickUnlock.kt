@@ -7,7 +7,6 @@ import java.util.Base64
 
 /** Where one database stands with quick unlock. */
 enum class QuickUnlockStatus {
-    /** Not set up. */
     OFF,
 
     /** Wanted, but it turns on at the next password unlock. */
@@ -41,7 +40,6 @@ data class QuickUnlockRecord(
     /** The switch in Settings was turned off: everything stored is dropped. */
     fun switchedOff(): QuickUnlockRecord = QuickUnlockRecord(asked = true)
 
-    /** The password was encrypted. */
     fun enrolled(ciphertext: ByteArray, iv: ByteArray): QuickUnlockRecord = QuickUnlockRecord(
         status = QuickUnlockStatus.ON,
         asked = true,

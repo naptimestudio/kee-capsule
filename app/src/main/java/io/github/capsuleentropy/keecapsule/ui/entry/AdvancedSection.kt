@@ -121,7 +121,6 @@ internal fun AdvancedSection(
     }
 }
 
-/** Edit mode's Advanced section: every extra field as an editor, and Add field at the end. */
 @Composable
 internal fun AdvancedEditSection(
     draft: EntryDraft,
@@ -299,14 +298,13 @@ private fun CustomFieldEditor(
             },
         ),
         modifier = Modifier.padding(top = 12.dp),
-        // White, to stand out from the screen's light grey, like the fields above.
         containerColor = KeeCapsuleTheme.colors.fieldBackground,
     )
 }
 
 /**
  * Colours for a text field that is a row of a card: no fill or underline of its own, as the card
- * gives both. The label is grey like view mode's, and red over a name error.
+ * gives both.
  */
 @Composable
 private fun cardFieldColours(): TextFieldColors {

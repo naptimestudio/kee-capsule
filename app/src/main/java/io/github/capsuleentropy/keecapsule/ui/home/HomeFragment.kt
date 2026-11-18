@@ -103,7 +103,6 @@ class HomeFragment : Fragment() {
         }
     }
 
-    // The known databases, shown by [HomeScreen]. Refreshed whenever Home comes back on screen.
     private var vaults by mutableStateOf<List<RecentVault>>(emptyList())
     private var refreshJob: Job? = null
 
@@ -162,7 +161,6 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Shown at once from the saved list; the check for deleted files follows in onResume.
         vaults = RecentVaultPreferences.getRecentVaults(requireContext())
 
         // A dialog open before a rotation opens again with empty password fields. An unlock or
@@ -208,7 +206,6 @@ class HomeFragment : Fragment() {
                 }
 
                 is VaultOpening.QuickUnlockRejected -> {
-                    // The saved password was changed elsewhere: ask for the current one.
                     vaultViewModel.acknowledgeOpening()
                     QuickUnlockPreferences.invalidate(requireContext(), opening.uriString)
                     Toast.makeText(requireContext(), R.string.quick_unlock_password_changed, Toast.LENGTH_LONG).show()
@@ -219,7 +216,6 @@ class HomeFragment : Fragment() {
             }
         }
 
-        // The bottom bar's create sheet asks Home to open the same file pickers.
         parentFragmentManager.setFragmentResultListener(FILE_ACTION_REQUEST_KEY, viewLifecycleOwner) { _, request ->
             when (CreateAction.valueOf(request.getString(FILE_ACTION)!!)) {
                 CreateAction.NewDatabase -> createNewDatabase()
@@ -373,7 +369,6 @@ class HomeFragment : Fragment() {
         )
     }
 
-    /** Decrypts the saved password with the [cipher] the prompt released, and unlocks with it. */
     private fun unlockWith(uriString: String, cipher: Cipher) {
         val context = context ?: return
         val ciphertext = QuickUnlockPreferences.record(context, uriString).ciphertextBytes()
@@ -411,7 +406,6 @@ class HomeFragment : Fragment() {
         val context = requireContext()
         val uriString = uri.toString()
         val record = QuickUnlockPreferences.record(context, uriString)
-        // Turned off in Settings, quick unlock is neither offered nor set up.
         val available = QuickUnlockPreferences.isEnabled(context) && QuickUnlockAvailability.isAvailable(context)
         // A copy of the password is kept only when quick unlock is about to be set up.
         vaultViewModel.unlock(
@@ -422,10 +416,6 @@ class HomeFragment : Fragment() {
         )
     }
 
-    /**
-     * Runs after a database opened: sets up quick unlock if it waits for the password (or asks
-     * once), then shows the vault.
-     */
     private fun afterUnlock() {
         val uriString = vaultViewModel.unlockedUriString
         if (uriString == null || !vaultViewModel.hasEnrolmentPassword) {
@@ -441,7 +431,6 @@ class HomeFragment : Fragment() {
         }
     }
 
-    /** Encrypts the waiting password under a new key, after the fingerprint (or screen lock) check. */
     private fun enrol(uriString: String) {
         val cipher = try {
             QuickUnlockKeystore.encryptCipher(uriString)
@@ -457,12 +446,10 @@ class HomeFragment : Fragment() {
             PromptTarget.Setup(uriString),
             getString(R.string.quick_unlock_setup_prompt_title, name),
             cipher,
-            // Says why the prompt comes straight after the password was typed.
             getString(R.string.quick_unlock_setup_prompt_subtitle),
         )
     }
 
-    /** Encrypts the waiting password with the [cipher] the prompt released, then opens the vault. */
     private fun saveEnrolment(uriString: String, cipher: Cipher) {
         val password = vaultViewModel.takeEnrolmentPassword()
         val sealed = try {
@@ -483,8 +470,8 @@ class HomeFragment : Fragment() {
     }
 
     /**
-     * Quick unlock was declined or could not be set up: the waiting password and any new key go,
-     * the offer is not made again and the vault opens. A database that waited stays waiting.
+     * Quick unlock was declined or could not be set up: wipes the waiting password, and the vault
+     * opens. A database that waited stays waiting.
      */
     private fun finishWithoutEnrolling(uriString: String) {
         val context = context?.applicationContext
@@ -553,7 +540,7 @@ class HomeFragment : Fragment() {
     }
 
     companion object {
-        /** Fragment-result key for asking Home to create or open a database file. */
+        /** Fragment-result key the bottom bar's create sheet uses to ask Home to create or open a file. */
         const val FILE_ACTION_REQUEST_KEY = "request_home_file_action"
 
         /** The [CreateAction] name: NewDatabase or OpenDatabase. */

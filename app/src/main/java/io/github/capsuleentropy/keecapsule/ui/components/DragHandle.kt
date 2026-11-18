@@ -14,8 +14,7 @@ import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
- * The grey pill that marks a bottom sheet as draggable — the Compose equivalent of
- * BottomSheetDragHandleView. 32x4dp is the Material 3 spec size.
+ * The grey pill that marks a bottom sheet as draggable, at the Material 3 size of 32x4dp.
  */
 @Composable
 internal fun DragHandle(modifier: Modifier = Modifier) {

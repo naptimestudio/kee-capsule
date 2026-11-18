@@ -27,13 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.isActive
 
-// How near the top or bottom edge a dragged row has to be before the list scrolls, and how fast it
-// scrolls then: always the same speed, at any refresh rate.
+// Edge scrolling while dragging: how near an edge triggers it, and a speed that is the same at any
+// refresh rate.
 private val EdgeZone = 72.dp
 private val ScrollPerSecond = 600.dp
 private const val NANOS_PER_SECOND = 1_000_000_000f
 
-// The lift of the row being dragged.
 private const val LIFT_SCALE = 1.03f
 private val LiftShadow = 8.dp
 
@@ -56,7 +55,6 @@ internal fun ReorderList(
     val currentDraft by rememberUpdatedState(draft)
     val currentOnMove by rememberUpdatedState(onMove)
 
-    // Where a row is in its own kind's list, from its key; null when it is no longer there.
     fun indexOf(key: String): Int? = when {
         isGroupRowKey(key) -> currentDraft.groups.indexOfFirst { groupRowKey(it.uuid) == key }
         else -> currentDraft.entries.indexOfFirst { entryRowKey(it.uuid) == key }
@@ -79,15 +77,12 @@ internal fun ReorderList(
         return true
     }
 
-    // Where the dragged row is drawn: under the finger, but never past the top or bottom of the
-    // list, nor past the first or last row of its own kind, as it cannot pass rows of the other
-    // kind. A finger moved over the bars around the list leaves the row in sight at that edge, and
-    // one moved over rows of the other kind leaves it at the end of its own.
+    // Where the dragged row is drawn: under the finger, but kept within the list and within the
+    // first and last rows of its own kind, as it cannot pass rows of the other kind.
     fun draggedTop(dragged: LazyListItemInfo): Float {
         val info = listState.layoutInfo
         val groupCount = currentDraft.groups.size
         val isGroup = isGroupRowKey(dragged.key as String)
-        // Where the first and last rows of the dragged row's kind are in the list.
         val first = if (isGroup) 0 else groupCount
         val last = if (isGroup) groupCount - 1 else groupCount + currentDraft.entries.size - 1
         var highest = info.viewportStartOffset
@@ -99,13 +94,11 @@ internal fun ReorderList(
         return (dragged.offset + dragState.offset).coerceIn(highest.toFloat(), maxOf(highest, lowest).toFloat())
     }
 
-    // How far the dragged row is drawn from where the list has laid it out.
     fun liftOffset(key: String): Float {
         val dragged = listState.itemInfo(key) ?: return dragState.offset
         return draggedTop(dragged) - dragged.offset
     }
 
-    // Swaps the dragged row with the neighbour of its own kind that its middle has reached.
     fun swapIfPassed() {
         val key = dragState.key ?: return
         val dragged = listState.itemInfo(key) ?: return
@@ -126,11 +119,9 @@ internal fun ReorderList(
         move(isGroupRowKey(key), from, to)
     }
 
-    // Scrolls at a steady speed while the dragged row is held near the top or bottom edge. Only
-    // towards an edge the row has been away from, or that the finger has gone towards since it
-    // picked the row up, so a row picked up near an edge does not set the list scrolling under it
-    // as it is dragged away. Only while there are rows of its own kind left to pass that way. And
-    // never so far that the row's own place leaves the screen, which would end the drag.
+    // Scrolls while the dragged row is held near an edge, but only towards an edge the row has been
+    // away from or the finger has moved towards, so a row picked up near an edge does not start
+    // scrolling, and never so far that the row's own place leaves the screen (that would end the drag).
     LaunchedEffect(dragState.key) {
         if (dragState.key == null) return@LaunchedEffect
         val zone = with(density) { EdgeZone.toPx() }
@@ -140,8 +131,6 @@ internal fun ReorderList(
         var beenAwayFromBottom = false
         while (isActive) {
             val frame = withFrameNanos { it }
-            // Each step covers the time since the last frame, so the speed does not depend on how
-            // often the screen draws.
             val seconds = (frame - lastFrame) / NANOS_PER_SECOND
             lastFrame = frame
             val key = dragState.key ?: break
@@ -157,8 +146,6 @@ internal fun ReorderList(
             val nearBottom = bottom > info.viewportEndOffset - zone
             if (!nearTop) beenAwayFromTop = true
             if (!nearBottom) beenAwayFromBottom = true
-            // The edge to scroll towards, and how far the list can go before the row's own place
-            // leaves the screen.
             val (edge, room) = when {
                 nearTop && index > 0 && (beenAwayFromTop || dragState.moved < 0) ->
                     -1 to info.viewportEndOffset - (dragged.offset + dragged.size)
@@ -177,8 +164,6 @@ internal fun ReorderList(
         }
     }
 
-    // A row, at [index] among the [count] rows of its kind: lifted while it is the one dragged,
-    // and with Move up and Move down for TalkBack where there is room.
     @Composable
     fun LazyItemScope.ReorderItem(
         key: String,
@@ -233,10 +218,7 @@ internal fun ReorderList(
     }
 }
 
-/**
- * Which row is being dragged and how far the finger has taken it from where the list has laid it
- * out. The row is drawn there, short of the list's edges.
- */
+/** The row being dragged, and how far the finger has taken it from where the list has laid it out. */
 private class DragState {
     var key by mutableStateOf<String?>(null)
     var offset by mutableFloatStateOf(0f)
@@ -272,7 +254,6 @@ private fun sameKind(a: String, b: String) = isGroupRowKey(a) == isGroupRowKey(b
 private fun LazyListState.itemInfo(key: String): LazyListItemInfo? =
     layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
 
-/** The row being dragged, drawn [translation] from its place, slightly lifted and above the others. */
 private fun Modifier.lifted(translation: () -> Float): Modifier = this
     .zIndex(1f)
     .graphicsLayer {

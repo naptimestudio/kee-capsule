@@ -38,10 +38,6 @@ import io.github.capsuleentropy.keecapsule.ui.components.FlatTextField
 import io.github.capsuleentropy.keecapsule.ui.components.PasswordVisibilityToggle
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
-/**
- * Edit mode: every field as a labelled flat input, white on the screen's light grey like the
- * cards elsewhere. The password one opens the generator.
- */
 @Composable
 internal fun EntryEditContent(
     draft: EntryDraft,
@@ -58,12 +54,9 @@ internal fun EntryEditContent(
 ) {
     var passwordRevealed by rememberSaveable { mutableStateOf(false) }
     val titleFocus = remember { FocusRequester() }
-    // White, to stand out from the screen's light grey.
     val fieldColour = KeeCapsuleTheme.colors.fieldBackground
-    // Grey like the Home screen's row icons.
     val iconTint = KeeCapsuleTheme.colors.icon
 
-    // A new entry starts with its title, so the keyboard opens there straight away.
     if (isNew) LaunchedEffect(Unit) { titleFocus.requestFocus() }
 
     LabeledField(stringResource(R.string.title)) {
@@ -165,7 +158,6 @@ private fun OneTimeCodeEdit(otp: OtpEdit, onSetUp: () -> Unit, onEdit: () -> Uni
     if (otp.isPresent()) {
         CardGroup(
             rows = listOf {
-                // Labelled above the card, like the other fields.
                 OneTimeCodeRow(settings, labelled = false) {
                     ActionIcon(R.drawable.ic_edit, stringResource(R.string.edit_one_time_code), onEdit, tint = iconTint)
                     ActionIcon(
@@ -196,7 +188,6 @@ private fun OneTimeCodeEdit(otp: OtpEdit, onSetUp: () -> Unit, onEdit: () -> Uni
     }
 }
 
-/** A small label above an input. Used only here, so it stays private to this file. */
 @Composable
 private fun LabeledField(label: String, field: @Composable () -> Unit) {
     Text(

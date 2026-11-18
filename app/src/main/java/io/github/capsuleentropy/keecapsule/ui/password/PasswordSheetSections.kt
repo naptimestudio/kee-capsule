@@ -55,9 +55,6 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 internal const val MIN_LENGTH = 6
 internal const val MAX_LENGTH = 32
 
-/**
- * Type or paste a password by hand.
- */
 @Composable
 internal fun EditPasswordSection(
     password: String,
@@ -95,10 +92,6 @@ internal fun EditPasswordSection(
     }
 }
 
-/**
- * Generator settings. [config] is the same [PasswordGeneratorConfig] the generator itself
- * consumes, so the settings travel as one value rather than six parameter pairs.
- */
 @Composable
 internal fun GeneratePasswordSection(
     config: PasswordGeneratorConfig,
@@ -197,9 +190,8 @@ internal fun GeneratePasswordSection(
 }
 
 /**
- * Slider with a hand-drawn track and thumb: the Material 3 default paints step ticks,
- * end stop-indicators and a gap around the thumb, none of which the design calls for.
- * No steps are declared, so no ticks are drawn; integer snapping happens in onValueChange.
+ * Slider with a hand-drawn track and thumb, as the Material 3 default paints ticks, stop
+ * indicators and a thumb gap. No steps are declared; integer snapping is in onValueChange.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -267,7 +259,6 @@ private fun OptionSwitchRow(label: String, checked: Boolean, onCheckedChange: (B
             )
             FlatSwitch(
                 checked = checked,
-                // Turning the last remaining option off is simply not offered.
                 onCheckedChange = { wantsChecked ->
                     if (wantsChecked || canUncheck) onCheckedChange(wantsChecked)
                 },
@@ -291,7 +282,6 @@ private fun StrengthSummary(password: String) {
     )
 }
 
-/** This level's colour, from the theme so it follows dark mode. */
 @Composable
 private fun PasswordStrengthLevel.color(): Color = with(KeeCapsuleTheme.colors) {
     when (this@color) {

@@ -25,8 +25,8 @@ data class TotpSettings(
 }
 
 /**
- * One-time codes as KeePassXC stores and reads them (RFC 6238, built on RFC 4226). Pure logic, so
- * it can be unit tested. Nothing here logs or prints a key or a code.
+ * One-time codes as KeePassXC stores and reads them (RFC 6238, built on RFC 4226). Nothing here
+ * logs or prints a key or a code.
  */
 object Totp {
     const val DEFAULT_PERIOD = 30

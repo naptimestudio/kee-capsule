@@ -54,7 +54,8 @@ used on this project. In short:
   `MaterialTheme.colorScheme`. A colour added to the light palette needs a dark value too.
 - **Unit tests** are in `app/src/test` and named as sentences in backticks that say what should
   happen, one behaviour per test.
-- Match the surrounding code: comment density, naming and the existing flat style.
+- Comment only what the code can't say: why, not what. No comments that restate the next line.
+- Match the surrounding code: naming and the existing flat style.
 
 ## Security rules
 

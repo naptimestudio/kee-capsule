@@ -34,11 +34,7 @@ private val BarHeight = 64.dp
 
 enum class BottomBarTab { Main, Settings }
 
-/**
- * The app's bottom bar: two tabs with a + between them. The left tab is Home when no vault is
- * open and Vault inside an unlocked vault; the right one is always Settings. The + is an action,
- * not a tab: it opens the create drawer above the bar, and turns into an × while it is open.
- */
+/** Two tabs with a + between them. The left tab is Home, or Vault in an unlocked vault; the + is an action. */
 @Composable
 fun AppBottomBar(
     vaultOpen: Boolean,
@@ -83,10 +79,6 @@ fun AppBottomBar(
     }
 }
 
-/**
- * A round blue +, flat inside the bar. Disabled while the vault is saving. While the drawer is
- * [open] it turns a quarter of the way round into an ×, which closes it.
- */
 @Composable
 private fun AddButton(enabled: Boolean, open: Boolean, onClick: () -> Unit) {
     val rotation by animateFloatAsState(if (open) 45f else 0f, label = "addRotation")

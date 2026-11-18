@@ -48,7 +48,8 @@ above on every pull request.
 - **Brand artwork names.** New logos, icons and other brand artwork are named `ic_launcher*` or
   `img_logo*`, with dark versions in a `-night` resource folder under the same name, so
   `TRADEMARKS.md` covers them without edits. Other drawables (UI icons) must not use these prefixes.
-- Match the surrounding code: comment density, naming, and the existing flat style
+- **Comment only what the code can't say**: why, not what. No comments that restate the next line.
+- Match the surrounding code: naming and the existing flat style
   (`FlatTextField`, `CardGroup`, `ActionIcon`).
 - Dark colours go in `DarkColors` (`ui/theme/Color.kt`) and `res/values-night/colors.xml`; a colour
   added to one palette needs a value in the other.

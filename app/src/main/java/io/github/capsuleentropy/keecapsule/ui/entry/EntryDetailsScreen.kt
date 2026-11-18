@@ -39,7 +39,6 @@ import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
-/** What the entry screen asks its host to do. */
 interface EntryDetailsActions {
     fun onBack()
     fun onEdit()
@@ -134,7 +133,6 @@ fun EntryDetailsScreen(
     }
 }
 
-/** View mode: back on the left; edit and a menu holding Delete on the right. */
 @Composable
 private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     Row(
@@ -160,7 +158,6 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
     }
 }
 
-/** Edit mode: cancel on the left, the title centred, Save on the right. */
 @Composable
 private fun EditTopBar(title: String, saveEnabled: Boolean, onCancel: () -> Unit, onSave: () -> Unit) {
     Box(
@@ -231,7 +228,6 @@ private val previewEntry = KeePassEntry(
     ),
 )
 
-/** Grey icons for the top bar, like the Home screen's row icons. */
 @Composable
 private fun greyIconButtonColors() = IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
 

@@ -30,7 +30,6 @@ internal fun UnlockDialog(isUnlocking: Boolean, onUnlock: (passwordBytes: ByteAr
         dismissible = !isUnlocking,
     ) {
         // Inside the dialog's content, so the field exists by the time focus is asked for.
-        // Opens the keyboard straight away: typing the password is the only thing to do here.
         LaunchedEffect(Unit) { password.focus() }
 
         SecurePasswordField(

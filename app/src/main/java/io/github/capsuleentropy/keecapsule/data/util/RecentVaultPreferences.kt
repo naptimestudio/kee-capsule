@@ -16,9 +16,6 @@ object RecentVaultPreferences {
     private const val KEY_RECENT_VAULTS_JSON = "recent_vaults_list_json"
     internal const val MAX_RECENT_VAULTS = 5
 
-    /**
-     * Saves a vault to the known list (up to [MAX_RECENT_VAULTS] items, newest first).
-     */
     @Synchronized
     fun saveRecentVault(context: Context, uri: Uri, name: String) {
         val before = getRecentVaults(context)
@@ -56,9 +53,6 @@ object RecentVaultPreferences {
         }
     }
 
-    /**
-     * Retrieves the known vaults, newest first.
-     */
     fun getRecentVaults(context: Context): List<RecentVault> {
         val jsonString =
             context
@@ -81,9 +75,6 @@ object RecentVaultPreferences {
         return list
     }
 
-    /**
-     * Resolves the actual display file name of a content URI via ContentResolver.
-     */
     fun resolveFileName(context: Context, uri: Uri): String {
         if (uri.scheme == "content") {
             try {

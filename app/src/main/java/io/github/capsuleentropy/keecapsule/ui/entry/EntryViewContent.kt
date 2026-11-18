@@ -37,7 +37,6 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 /** Shown in place of a hidden password. Always the same length, so it gives nothing away. */
 private const val MASKED_PASSWORD = "••••••••••••"
 
-/** View mode: the entry's icon, title and username, then its fields on one card. */
 @Composable
 internal fun EntryViewContent(
     entry: KeePassEntry,
@@ -77,12 +76,10 @@ internal fun EntryViewContent(
     val otpLabel = stringResource(R.string.one_time_code)
     val websiteLabel = stringResource(R.string.website)
     val notesLabel = stringResource(R.string.notes)
-    // Grey like the Home screen's row icons.
     val iconTint = KeeCapsuleTheme.colors.icon
     // Hidden again for each entry opened.
     var passwordRevealed by rememberSaveable(entry.uuid) { mutableStateOf(false) }
 
-    // Empty fields are left out rather than shown blank.
     val fields = buildList<@Composable () -> Unit> {
         if (entry.username.isNotEmpty()) {
             add {
@@ -118,7 +115,6 @@ internal fun EntryViewContent(
         }
         if (!entry.otp.isEmpty()) {
             add {
-                // Parsed again only when the stored value changes.
                 val settings = remember(entry.otp) { OtpEdit.Unchanged(entry.otp).settingsOrNull() }
                 OneTimeCodeRow(settings) {
                     if (settings != null) {
@@ -164,7 +160,6 @@ internal fun EntryViewContent(
         )
         CardGroup(
             rows = fields,
-            // White, to stand out from the screen's light grey.
             containerColor = KeeCapsuleTheme.colors.cardBackground,
         )
     }
@@ -177,7 +172,6 @@ internal fun EntryViewContent(
     }
 }
 
-/** The extra fields on one card, in the file's order. Protected ones look like the password. */
 @Composable
 private fun CustomFieldRows(entry: KeePassEntry, onCopy: (label: String, value: String, sensitive: Boolean) -> Unit) {
     val iconTint = KeeCapsuleTheme.colors.icon
@@ -194,7 +188,6 @@ private fun CustomFieldRows(entry: KeePassEntry, onCopy: (label: String, value: 
                 val shown = index in revealed
                 DetailField(
                     label = field.name,
-                    // Text only while revealed, like the password.
                     value = if (isProtected && hasValue && !shown) MASKED_PASSWORD else field.value.reveal(),
                     monospace = isProtected && shown,
                     selectable = !isProtected,
@@ -215,14 +208,13 @@ private fun CustomFieldRows(entry: KeePassEntry, onCopy: (label: String, value: 
                 }
             }
         },
-        // White, to stand out from the screen's light grey.
         containerColor = KeeCapsuleTheme.colors.cardBackground,
     )
 }
 
 /**
- * One read-only field: a small [label] above its [value], with [actions] such as copy on the
- * right. The label sits above rather than beside the value, so a long value simply wraps.
+ * One read-only field: a small [label] above its [value], with [actions] on the right. The
+ * label sits above so a long value wraps.
  */
 @Composable
 private fun DetailField(

@@ -13,10 +13,9 @@ import kotlinx.coroutines.flow.StateFlow
  * The password sheet's state: the entry's password as edited, the generated one, the generator
  * settings and the password the user chose.
  *
- * Scoped to the entry screen, so the sheet keeps its state through rotation. It is kept in memory
- * only, never in saved instance state or a fragment argument or result, so no password is written
- * out with the app's state. After the process is killed the vault is locked anyway, so there would
- * be nothing to go back to.
+ * Scoped to the entry screen, so the sheet keeps its state through rotation. Kept in memory only,
+ * never in saved instance state or a fragment argument or result, so no password is written out.
+ * After the process is killed the vault is locked anyway, so there would be nothing to go back to.
  */
 class PasswordSheetViewModel : ViewModel() {
     /** True from [open] until the sheet is really closed. A rotation does not close it. */
@@ -56,7 +55,6 @@ class PasswordSheetViewModel : ViewModel() {
         generatedPassword = PasswordGenerator.generate(newConfig)
     }
 
-    /** A new password from unchanged settings. */
     fun regenerate() {
         generatedPassword = PasswordGenerator.generate(config)
     }

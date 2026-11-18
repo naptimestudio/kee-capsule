@@ -13,10 +13,9 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * The one-time code sheet's state: the key as typed, the options and the settings the user chose.
  *
- * Scoped to the entry screen, so the sheet keeps its state through rotation. It is kept in memory
- * only, never in saved instance state or a fragment argument or result, so no key is written out
- * with the app's state. After the process is killed the vault is locked anyway, so there would be
- * nothing to go back to.
+ * Scoped to the entry screen, so the sheet keeps its state through rotation. Kept in memory only,
+ * never in saved instance state or a fragment argument or result, so no key is written out. After
+ * the process is killed the vault is locked anyway, so there would be nothing to go back to.
  */
 class OtpSheetViewModel : ViewModel() {
     /** True from [open] until the sheet is really closed. A rotation does not close it. */
@@ -101,7 +100,6 @@ class OtpSheetViewModel : ViewModel() {
         algorithm = value
     }
 
-    /** Picks [result], if it is valid. */
     fun choose() {
         _chosen.value = result
     }

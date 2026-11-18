@@ -104,7 +104,6 @@ internal fun MoveDialog(
 /** Renames the open group, or the database at the root. Starts with [currentName] filled in. */
 @Composable
 internal fun RenameDialog(title: String, currentName: String, onRename: (String) -> Unit, onCancel: () -> Unit) {
-    // The old name starts selected, so typing replaces it.
     var name by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(currentName, selection = TextRange(0, currentName.length)))
     }

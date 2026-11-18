@@ -6,15 +6,11 @@ import app.keemobile.kotpass.database.KeePassDatabase
 import java.util.UUID
 
 class VaultSession(val uri: Uri, var database: KeePassDatabase, val customIcons: Map<UUID, ByteArray> = emptyMap()) {
-    /**
-     * Returns a copy of the credentials bytes.
-     */
     fun getCredentials(): Credentials = database.credentials
 
     /**
-     * Wipes credentials and resets session on lock.
+     * Called on lock. Wipes nothing: kotpass keeps the credentials and protected fields obfuscated
+     * with EncryptedValue in memory.
      */
-    fun close() {
-        // Kotpass keeps protected fields obfuscated with EncryptedValue in memory.
-    }
+    fun close() = Unit
 }

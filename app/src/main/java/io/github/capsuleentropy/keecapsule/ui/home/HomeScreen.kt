@@ -62,7 +62,6 @@ internal fun HomeScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // The logo carries the app's name, so no title is shown beside it.
         Image(
             painter = painterResource(R.drawable.img_logo),
             contentDescription = stringResource(R.string.app_name),
@@ -86,11 +85,9 @@ internal fun HomeScreen(
                 rows = vaults.map { vault ->
                     @Composable { DatabaseRow(vault, onUnlock = { onUnlock(vault) }, onRemove = { onRemove(vault) }) }
                 },
-                // White, to stand out from the screen's light grey.
                 containerColor = KeeCapsuleTheme.colors.cardBackground,
             )
         } else {
-            // With databases listed, opening or creating another is left to the bottom bar's +.
             Button(
                 onClick = onOpenFile,
                 shape = RoundedCornerShape(20.dp),

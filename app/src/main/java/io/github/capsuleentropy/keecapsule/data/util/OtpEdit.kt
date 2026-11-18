@@ -2,9 +2,7 @@ package io.github.capsuleentropy.keecapsule.data.util
 
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
 
-/**
- * What saving does with an entry's `otp` field. None of them prints the stored value or the key.
- */
+/** What saving does with an entry's `otp` field. None of them prints the stored value or the key. */
 sealed interface OtpEdit {
     /** Not touched: written back exactly as it was. */
     data class Unchanged(val value: ProtectedValue) : OtpEdit {

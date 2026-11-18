@@ -43,9 +43,7 @@ import kotlin.math.roundToInt
 private const val FLING_VELOCITY = 1500f
 
 /**
- * The create sheet as a drawer that slides up out of the bottom bar's top edge. It is drawn in
- * the space above the bar, so the bar stays visible and usable while it is open, and the screen
- * behind it is dimmed.
+ * The create sheet as a drawer sliding up from the bottom bar's top edge, so the bar stays usable.
  *
  * @param visibleState Drives the open and close animations; set its target to open or close.
  * @param barHeight How far the bar reaches below this drawer, subtracted from the keyboard's
@@ -86,9 +84,8 @@ fun CreateDrawer(
             // Registered while open, after the screens' own Back handlers, so it runs first.
             BackHandler(onBack = onClose)
 
-            // Dragging down follows the finger. Letting go past a third of the drawer's
-            // height, or with a flick, closes it; otherwise it springs back. The offset
-            // lives here, so every opening starts from zero.
+            // Letting go past a third of the height, or with a flick, closes it. The offset lives
+            // here, so every opening starts from zero.
             val scope = rememberCoroutineScope()
             val dragOffset = remember { Animatable(0f) }
             var panelHeight by remember { mutableIntStateOf(0) }

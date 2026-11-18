@@ -46,10 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-/**
- * How Home's unlock or create is going. It lives in [VaultViewModel] rather than in Home, so it
- * carries on through a rotation and still reaches the Home screen that replaces the old one.
- */
+/** How Home's unlock or create is going. Held here so it survives a rotation and reaches the new Home. */
 sealed interface VaultOpening {
     data object Idle : VaultOpening
     data object Working : VaultOpening
@@ -60,10 +57,7 @@ sealed interface VaultOpening {
     data class QuickUnlockRejected(val uriString: String) : VaultOpening
 }
 
-/**
- * The order being set in reorder mode: the subgroups and entries of the group with [groupUuid], as
- * the user has put them so far. Nothing reaches the file until Done.
- */
+/** The order being set in reorder mode for the group with [groupUuid]. Nothing reaches the file until Done. */
 data class ReorderDraft(val groupUuid: String, val groups: List<KeePassGroup>, val entries: List<KeePassEntry>)
 
 /**
@@ -73,7 +67,6 @@ data class ReorderDraft(val groupUuid: String, val groups: List<KeePassGroup>, v
  */
 data class VaultError(@param:StringRes val messageRes: Int)
 
-/** A change that cannot go ahead, with the message that tells the user why ([messageRes]). */
 private class ChangeRefusedException(@param:StringRes val messageRes: Int) : Exception()
 
 class VaultViewModel : ViewModel() {
@@ -94,36 +87,28 @@ class VaultViewModel : ViewModel() {
 
     private val _opening = MutableLiveData<VaultOpening>(VaultOpening.Idle)
 
-    /** Home's unlock or create, from the start until Home has acted on how it ended. */
     val opening: LiveData<VaultOpening> get() = _opening
 
     // A channel rather than a shared flow, so an error that comes while nothing is collecting (the
     // app is stopped, or turning round) waits for the next collector instead of being lost.
     private val _errors = Channel<VaultError>(Channel.BUFFERED)
 
-    /** Every save that failed, so the screen can say so. */
     val errors: Flow<VaultError> = _errors.receiveAsFlow()
 
     private val _reorderDraft = MutableLiveData<ReorderDraft?>(null)
 
-    /** The order being set in reorder mode, or null when the mode is off. */
     val reorderDraft: LiveData<ReorderDraft?> get() = _reorderDraft
 
-    /** True while a database is open; false before unlocking and after [lockVault]. */
     val isUnlocked: Boolean get() = session != null
 
     private val _searchResults = MutableLiveData<List<SearchResultItem>?>(null)
 
-    /** Whole-vault search results, or null when no search is active. */
     val searchResults: LiveData<List<SearchResultItem>?> get() = _searchResults
     private var searchJob: Job? = null
 
     private var autoLockJob: Job? = null
 
-    // When the app left the screen; null while it is on screen.
     private var backgroundedAt: Long? = null
-
-    // The "Lock after" choice in force since the app left the screen.
     private var lockDelayMs = LockDelay.MINUTE_1.millis
 
     // A lock that fired during a save and waits for the file to be written. Locking mid-save
@@ -132,24 +117,15 @@ class VaultViewModel : ViewModel() {
 
     private val _locked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /**
-     * Fires on every lock, also while the app is in the background, when LiveData observers are
-     * paused and a screen cannot be closed yet.
-     */
+    /** Fires on every lock, also in the background, when LiveData observers are paused. */
     val locked: SharedFlow<Unit> get() = _locked
 
     private val _searchQuery = MutableLiveData("")
 
-    /**
-     * The search field's text. Kept here, beside the results it produced, so the two come back
-     * together when the vault screen is left and returned to.
-     */
+    // Kept beside the results it produced, so the two come back together when the screen is returned to.
     val searchQuery: LiveData<String> get() = _searchQuery
 
-    /**
-     * Toolbar title for [group]. At the root this is the database name from the file's
-     * metadata, because some apps (KeePassXC, for one) name the root group literally "Root".
-     */
+    // At the root this is the database name, because some apps (KeePassXC) name the root group "Root".
     fun titleFor(group: KeePassGroup): String {
         val content = session?.database?.content ?: return group.name
         val isRoot = group.uuid == content.group.uuid.toString()
@@ -157,9 +133,8 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * Searches the whole vault, not just the open group. A blank query ends the search.
-     * Each call cancels the previous one, so results from an older, slower query never
-     * overwrite newer ones.
+     * Searches the whole vault. A blank query ends the search. Each call cancels the previous one,
+     * so results from an older, slower query never overwrite newer ones.
      */
     fun search(query: String) {
         _searchQuery.value = query
@@ -197,11 +172,7 @@ class VaultViewModel : ViewModel() {
         _searchResults.value = null
     }
 
-    /**
-     * Opens the group with [groupUuid] from anywhere in the tree. The Back history is rebuilt
-     * from the group's ancestors, so Back goes to its real parent rather than to the group the
-     * user searched from.
-     */
+    // Back history is rebuilt from the group's ancestors, so Back goes to its real parent.
     fun revealGroup(groupUuid: String) {
         val currentSession = session ?: return
         val path = findPath(currentSession.database.content.group, groupUuid) ?: return
@@ -212,10 +183,7 @@ class VaultViewModel : ViewModel() {
         _canGoBack.value = navigationHistory.isNotEmpty()
     }
 
-    /**
-     * Where new items will be created: the open group's path, e.g. "Personal › Email", with
-     * the root shown by the database name to match the vault title.
-     */
+    /** Where new items will be created, e.g. "Personal › Email", with the root shown as the vault title. */
     fun currentLocationLabel(): String {
         val content = session?.database?.content ?: return ""
         val currentUuid = _currentGroup.value?.uuid ?: return ""
@@ -223,7 +191,6 @@ class VaultViewModel : ViewModel() {
         return pathLabel(path, content.meta.name.ifBlank { content.group.name })
     }
 
-    /** Joins group names with " › ", naming the root [rootTitle]. */
     private fun pathLabel(path: List<Group>, rootTitle: String): String =
         path.mapIndexed { index, group -> if (index == 0) rootTitle else group.name }.joinToString(" › ")
 
@@ -241,10 +208,8 @@ class VaultViewModel : ViewModel() {
     // caller), [discardEnrolmentPassword], on lock and when the view model is cleared.
     private var enrolmentPassword: ByteArray? = null
 
-    /** The URI of the open database, or null when none is open. */
     val unlockedUriString: String? get() = session?.uri?.toString()
 
-    /** True while a typed password waits to be encrypted for quick unlock. */
     val hasEnrolmentPassword: Boolean get() = enrolmentPassword != null
 
     /** Hands over the waiting password; the caller wipes it. Null when there is none. */
@@ -256,8 +221,7 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * Unlocks the KDBX database, initializes the session, and prepares UI models. How it goes is
-     * reported through [opening].
+     * Unlocks the database. How it goes is reported through [opening].
      *
      * @param viaQuickUnlock The bytes came from quick unlock, so a wrong password is reported as
      *  [VaultOpening.QuickUnlockRejected].
@@ -290,7 +254,6 @@ class VaultViewModel : ViewModel() {
                 navigationHistory.clear()
                 val rootGroupModel = mapGroup(database.content.group, customIcons)
 
-                // Save to recent vaults using actual file name
                 val fileName =
                     io.github.capsuleentropy.keecapsule.data.util.RecentVaultPreferences
                         .resolveFileName(context, uri)
@@ -318,15 +281,11 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /** Called by Home once it has moved on to the vault or shown the error. */
     fun acknowledgeOpening() {
         _opening.value = VaultOpening.Idle
     }
 
-    /**
-     * Creates a new KDBX database at the specified Uri, initializes session, and saves to recent.
-     * How it goes is reported through [opening].
-     */
+    /** Creates a new database at [uri]. How it goes is reported through [opening]. */
     fun createVault(
         context: Context,
         uri: Uri,
@@ -413,9 +372,9 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * Updates an existing entry's properties (or creates a new one if uuid is null/empty) and saves to disk.
-     * [newCustomFields] replaces all of the entry's custom fields, so it has no default: an empty
-     * list deletes them. [newOtp] decides the one-time code the same way, so it has no default either.
+     * Updates an entry, or creates one if [uuidString] is null or empty, and saves to disk.
+     * [newCustomFields] replaces all the custom fields (empty deletes them), and [newOtp] decides the
+     * one-time code the same way, so neither has a default.
      */
     fun saveEntry(
         context: Context,
@@ -441,7 +400,6 @@ class VaultViewModel : ViewModel() {
                 val protectedPassword = ProtectedValue.fromText(newPassword)
 
                 val updatedDatabase = if (uuidString.isNullOrEmpty()) {
-                    // Create new entry in current group
                     val newEntry = Entry(
                         uuid = entryUuid,
                         fields = CustomFields.write(
@@ -477,7 +435,6 @@ class VaultViewModel : ViewModel() {
                     }
                 }
 
-                // Save to file
                 val repository = KdbxRepository(context)
                 repository.saveDatabase(currentSession.uri, updatedDatabase)
                 currentSession.database = updatedDatabase
@@ -513,9 +470,6 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Adds a new child group to the currently viewed group and saves to disk.
-     */
     fun addGroup(context: Context, name: String, onComplete: (Boolean) -> Unit = {}) {
         val currentSession = session ?: return
         val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
@@ -559,11 +513,7 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Renames the database itself (the name stored in the file's metadata, shown as the root
-     * title). The root folder keeps its own name, so the two can differ, as they do in files
-     * from KeePassXC, whose root folder is called "Root".
-     */
+    /** Renames the database (the name in the file's metadata); the root folder keeps its own name. */
     fun renameDatabase(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
         commitChange(context, R.string.error_rename, onComplete) { database ->
             database.modifyContent { copy(meta = meta.copy(name = newName)) }
@@ -571,10 +521,8 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * Applies [change], saves the file, and refreshes the open group. Shared by the renames, the
-     * moves and the new order. A failure is reported with [errorRes]. Does nothing while another
-     * save is running: two quick taps, before the screen has disabled the button, must not write
-     * the file twice at the same time.
+     * Applies [change], saves the file, and refreshes the open group. Does nothing while another
+     * save is running: two quick taps must not write the file twice at once.
      */
     private fun commitChange(
         context: Context,
@@ -607,21 +555,11 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Tells the screen a save failed, with the app's own message for it: [messageRes], or the one a
-     * refused change carries.
-     */
     private fun reportError(@StringRes messageRes: Int, e: Exception) {
         val message = (e as? ChangeRefusedException)?.messageRes ?: messageRes
         _errors.trySend(VaultError(message))
     }
 
-    // --- Reorder mode ---
-
-    /**
-     * Starts reorder mode on the open group. Does nothing while a save is running or a search is
-     * on, or when the group has nothing to put in another order.
-     */
     fun startReorder() {
         val group = _currentGroup.value ?: return
         if (_isSaving.value == true || isSearching()) return
@@ -629,7 +567,6 @@ class VaultViewModel : ViewModel() {
         _reorderDraft.value = ReorderDraft(group.uuid, group.subGroups, group.entries)
     }
 
-    /** Moves a subgroup ([isGroup]) or an entry from position [from] to [to] in the draft. */
     fun moveInDraft(isGroup: Boolean, from: Int, to: Int) {
         val draft = _reorderDraft.value ?: return
         if (_isSaving.value == true) return
@@ -640,17 +577,14 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /** Leaves reorder mode without saving. */
     fun cancelReorder() {
         if (_isSaving.value == true) return
         _reorderDraft.value = null
     }
 
     /**
-     * Saves the draft's order with one write and leaves reorder mode. If the save fails the mode
-     * stays open, so the user can try again or cancel. A draft in the group's own order, nothing
-     * moved or everything moved back, just leaves the mode: the file is not written again, which
-     * would take the time of a full save and give sync apps a new version for nothing.
+     * Saves the draft's order and leaves reorder mode; if the save fails the mode stays open. A draft
+     * in the group's own order just leaves the mode, so sync apps get no new version for nothing.
      */
     fun saveReorder(context: Context, onComplete: (Boolean) -> Unit = {}) {
         val draft = _reorderDraft.value ?: return
@@ -676,12 +610,9 @@ class VaultViewModel : ViewModel() {
 
     private fun isSearching(): Boolean = _searchResults.value != null || !_searchQuery.value.isNullOrEmpty()
 
-    // --- Moving to another group ---
-
     /**
-     * The groups the entry or group being moved can go to, in tree order. Pass [movingGroupUuid]
-     * for a group, so it is not offered itself or anything inside it; null for an entry. The open
-     * group is left out, as the item is there already.
+     * The groups the item being moved can go to, in tree order, without the open group. Pass
+     * [movingGroupUuid] for a group, so it is not offered itself or anything inside it; null for an entry.
      */
     fun moveTargets(movingGroupUuid: String?): List<MoveTarget> {
         val content = session?.database?.content ?: return emptyList()
@@ -694,7 +625,6 @@ class VaultViewModel : ViewModel() {
         )
     }
 
-    /** Moves the entry to the end of [targetUuid] and saves to disk. */
     fun moveEntry(context: Context, entryUuid: String, targetUuid: String, onComplete: (Boolean) -> Unit = {}) {
         commitChange(context, R.string.error_move, onComplete) { database ->
             val root = VaultMove.moveEntry(
@@ -706,7 +636,6 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /** Moves the group, with everything in it, to the end of [targetUuid] and saves to disk. */
     fun moveGroup(context: Context, groupUuid: String, targetUuid: String, onComplete: (Boolean) -> Unit = {}) {
         commitChange(context, R.string.error_move, onComplete) { database ->
             val root = VaultMove.moveGroup(
@@ -718,9 +647,6 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Deletes an entry from its parent group and saves to disk.
-     */
     fun deleteEntry(context: Context, uuidString: String, onComplete: (Boolean) -> Unit = {}) {
         val currentSession = session ?: return
         _isSaving.value = true
@@ -746,9 +672,6 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Deletes a group and all of its contents from its parent group and saves to disk.
-     */
     fun deleteGroup(context: Context, uuidString: String, onComplete: (Boolean) -> Unit = {}) {
         val currentSession = session ?: return
         _isSaving.value = true
@@ -789,17 +712,13 @@ class VaultViewModel : ViewModel() {
         _currentGroup.postValue(mapped)
     }
 
-    /** Ends a save: re-enables saving, reports the result, then applies a lock that waited for it. */
     private fun endSave(success: Boolean, onComplete: (Boolean) -> Unit) {
         _isSaving.value = false
         onComplete(success)
         if (lockPending) lockVault()
     }
 
-    /**
-     * The app left the screen. Locks after [delayMs] (the "Lock after" setting) unless it returns
-     * first. [now] is a reading of a monotonic clock that keeps counting while the device sleeps.
-     */
+    /** Locks after [delayMs] unless the app returns first. [now] is from a clock that counts through sleep. */
     fun onAppBackgrounded(now: Long, delayMs: Long) {
         backgroundedAt = now
         lockDelayMs = delayMs
@@ -814,17 +733,14 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    /**
-     * The app is back on screen. The timer may not have fired if Android paused the app, so the
-     * elapsed time is checked here, before any vault screen is shown.
-     */
+    // The timer may not have fired if Android paused the app, so the elapsed time is checked here,
+    // before any vault screen is shown.
     fun onAppForegrounded(now: Long) {
         autoLockJob?.cancel()
         if (session != null && AutoLock.isDue(backgroundedAt, now, lockDelayMs)) lockWhenIdle()
         backgroundedAt = null
     }
 
-    /** Locks now, or as soon as a save that is being written has finished. */
     private fun lockWhenIdle() {
         if (_isSaving.value == true) lockPending = true else lockVault()
     }
@@ -851,15 +767,13 @@ class VaultViewModel : ViewModel() {
         session?.close()
     }
 
-    // --- Helpers using concrete Kotpass Group & Entry ---
-
     private fun mapGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup =
         mapShallowGroup(group, customIcons).copy(
             entries = group.entries.map { mapEntry(it, customIcons) },
             subGroups = group.groups.map { mapShallowGroup(it, customIcons) },
         )
 
-    /** A group's own fields only; its entries and subgroups are left empty. */
+    // Entries and subgroups are left empty.
     private fun mapShallowGroup(group: Group, customIcons: Map<UUID, ByteArray>): KeePassGroup = KeePassGroup(
         uuid = group.uuid.toString(),
         name = group.name.ifEmpty { "Unnamed Group" },

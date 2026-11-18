@@ -43,16 +43,12 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 private const val GROUP_KEY_PREFIX = "group-"
 private const val ENTRY_KEY_PREFIX = "entry-"
 
-/** The list key of the row for the subgroup with [uuid]. */
 internal fun groupRowKey(uuid: String) = GROUP_KEY_PREFIX + uuid
 
-/** The list key of the row for the entry with [uuid]. */
 internal fun entryRowKey(uuid: String) = ENTRY_KEY_PREFIX + uuid
 
-/** Whether [key] is the key of a subgroup's row rather than an entry's. */
 internal fun isGroupRowKey(key: String) = key.startsWith(GROUP_KEY_PREFIX)
 
-/** A subgroup row's subtitle: how many entries and groups are in it. */
 @Composable
 internal fun groupSubtitle(group: KeePassGroup): String {
     val entries = pluralStringResource(R.plurals.entry_count, group.entryCount, group.entryCount)
@@ -60,12 +56,10 @@ internal fun groupSubtitle(group: KeePassGroup): String {
     return stringResource(R.string.group_subtitle, entries, groups)
 }
 
-/** An entry row's subtitle: its username, or that it has none. */
 @Composable
 internal fun entrySubtitle(entry: KeePassEntry): String =
     entry.username.ifEmpty { stringResource(R.string.no_username) }
 
-/** A group's grey folder, or an entry's (or group's) own icon. */
 @Composable
 private fun NodeIcon(title: String, customIcon: ByteArray?, isGroup: Boolean) {
     if (isGroup && customIcon == null) {
@@ -82,7 +76,6 @@ private fun NodeIcon(title: String, customIcon: ByteArray?, isGroup: Boolean) {
     }
 }
 
-/** The white card every row is drawn on: icon, title and subtitle, and an optional [trailing] slot. */
 @Composable
 private fun NodeCard(
     title: String,
@@ -127,10 +120,7 @@ private fun NodeCard(
     }
 }
 
-/**
- * The ⋮ menu of a row: each action whose callback is not null. With none there is no button.
- * Kept to 40dp, the height of the row's icon, so the button does not make the row taller.
- */
+// The ⋮ menu is 40dp, the height of the row's icon, so the button does not make the row taller.
 @Composable
 private fun RowMenu(
     onCopyUsername: (() -> Unit)?,
@@ -152,11 +142,7 @@ private fun RowMenu(
     OverflowMenu(items = items, modifier = Modifier.size(40.dp), enabled = enabled)
 }
 
-/**
- * A row of the open group. Its ⋮ menu holds Move to…, Delete, which asks for confirmation, and,
- * for an entry, the copy actions whose callback is not null. With [menuEnabled] false the ⋮
- * button is greyed out, as it is while the vault saves.
- */
+/** A row of the open group. Delete asks for confirmation. [menuEnabled] is false while the vault saves. */
 @Composable
 internal fun VaultListRow(
     title: String,
@@ -208,10 +194,6 @@ internal fun VaultListRow(
     }
 }
 
-/**
- * A search result: the same card, with where the match lives as the subtitle. An entry gets the
- * ⋮ menu with the copy actions whose callback is not null.
- */
 @Composable
 internal fun SearchResultRow(
     title: String,
@@ -242,10 +224,8 @@ internal fun SearchResultRow(
 }
 
 /**
- * A row in reorder mode: the same card, but it cannot be opened and has no ⋮ menu. Its drag handle
- * takes [handleModifier] for the drag itself. For TalkBack, which cannot drag, the handle also
- * offers Move up and Move down, each left out when [onMoveUp] or [onMoveDown] is null. [modifier]
- * is where the list puts the lift of a row that is being dragged.
+ * A row in reorder mode. For TalkBack, which cannot drag, the handle offers Move up and Move down,
+ * each left out when [onMoveUp] or [onMoveDown] is null.
  */
 @Composable
 internal fun ReorderRow(

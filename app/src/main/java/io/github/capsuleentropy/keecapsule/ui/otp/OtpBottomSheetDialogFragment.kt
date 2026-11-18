@@ -15,8 +15,7 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsuleentropy.keecapsule.ui.util.applySecureFlag
 
 /**
- * Hosts [OtpSheet]. The fragment only exists to provide the bottom-sheet window; everything
- * visual lives in the composable, and the key lives in [OtpSheetViewModel], which this shares with
+ * Hosts [OtpSheet] in a bottom-sheet window. The key lives in [OtpSheetViewModel], shared with
  * the entry screen so it never passes through saved state.
  */
 class OtpBottomSheetDialogFragment : BottomSheetDialogFragment() {

@@ -20,9 +20,8 @@ object KeeCapsuleTheme {
         get() = LocalAppColors.current
 }
 
-// Material's own components (Button, Switch, DropdownMenu, ...) know nothing of AppColors and
-// colour themselves from Material's roles, so each role they reach for is filled in from the
-// app's colours here. Screens never read these roles; they read KeeCapsuleTheme.colors.
+// Material's own components read Material's roles, so fill in the ones they reach for.
+// Screens read KeeCapsuleTheme.colors instead.
 private fun AppColors.toMaterial(base: ColorScheme): ColorScheme = base.copy(
     primary = brand,
     onPrimary = onBrand,

@@ -25,11 +25,9 @@ data class CustomFieldDraft(
     /** Leaves the value out. */
     override fun toString(): String = "CustomFieldDraft(id=$id, name=$name, isProtected=$isProtected)"
 
-    /** The field to save: the name without the spaces around it. */
     fun toCustomField() = CustomField(name.trim(), ProtectedValue.fromText(value, isProtected))
 }
 
-/** The editable fields of an entry. */
 data class EntryDraft(
     val title: String = "",
     val username: String = "",
@@ -77,12 +75,10 @@ class EntryEditorViewModel : ViewModel() {
      */
     var advancedExpanded by mutableStateOf(false)
 
-    /** The draft's starting point, to tell whether anything was changed. */
     private var original = EntryDraft()
     private var started = false
     private var nextFieldId = 0L
 
-    /** Called when the screen opens. A new entry ([entry] null) starts in edit mode. */
     fun start(entry: KeePassEntry?) {
         if (started) return
         started = true
@@ -96,15 +92,13 @@ class EntryEditorViewModel : ViewModel() {
         isEditing = true
     }
 
-    /** Adds an empty field at the end, protected unless the user turns that off. */
     fun addField() {
         draft = draft.copy(customFields = draft.customFields + CustomFieldDraft(id = nextFieldId++))
     }
 
     /**
-     * Sets up or changes the one-time code. Nothing is written until the entry is saved. The same
-     * settings the entry started with keep the stored code as it was, so Done without a change is
-     * not a change.
+     * Sets up or changes the one-time code. The same settings the entry started with keep the
+     * stored code as it was, so Done without a change is not a change.
      */
     fun setOtp(settings: TotpSettings) {
         val unchanged = settings == original.otp.settingsOrNull()
@@ -120,8 +114,7 @@ class EntryEditorViewModel : ViewModel() {
     }
 
     /**
-     * Ends edit mode, saved or cancelled, and drops the draft with its password and custom
-     * fields. The Advanced section stays as it was.
+     * Ends edit mode and drops the draft with its password and custom fields.
      */
     fun stopEditing() {
         isEditing = false

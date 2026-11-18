@@ -36,10 +36,8 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 enum class PasswordSheetMode { Edit, Generate }
 
 /**
- * Password editor / generator sheet.
- *
- * The passwords and generator settings come from [PasswordSheetViewModel] so they are never
- * written to saved instance state; only the mode and visibility are saved here.
+ * Password editor / generator sheet. The passwords and generator settings come from
+ * [PasswordSheetViewModel], never saved state; only the mode and visibility are saved here.
  */
 @Composable
 fun PasswordSheet(
@@ -67,8 +65,7 @@ fun PasswordSheet(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            // Matches the NestedScrollView the XML version used: on short screens the
-            // generate options stay reachable.
+            // So the generate options stay reachable on short screens.
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
             .padding(bottom = 24.dp),
@@ -151,10 +148,6 @@ private fun SegmentedModeToggle(selected: PasswordSheetMode, onSelect: (Password
     )
 }
 
-/**
- * Renders in the Android Studio design pane (split view, top-right) without an emulator.
- * The preview runs the real composable, so it reflects actual behaviour, not a mockup.
- */
 @Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 380)
 @Composable
 private fun PasswordSheetPreview() {

@@ -18,8 +18,7 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
 /**
  * Rows grouped on one rounded card, tinted unless another [containerColor] is given, with a
- * hairline between each pair. Rows are passed
- * as a list so the dividers go only between them, never above the first or below the last.
+ * hairline between each pair. Rows are passed as a list so the dividers go only between them.
  *
  * The card clips its rows, so a clickable row's ripple keeps the rounded corners.
  */

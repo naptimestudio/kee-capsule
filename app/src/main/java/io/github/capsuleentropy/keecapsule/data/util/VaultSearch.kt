@@ -13,11 +13,8 @@ import java.util.UUID
 data class VaultSearchHit(val group: Group?, val entry: Entry?, val parentUuid: UUID, val path: List<Group>)
 
 /**
- * Whole-vault search over the kotpass group tree.
- *
- * Deliberately searches only names, titles, usernames and URLs. Password fields are never
- * searched: a match would confirm a guessed password to anyone watching. Notes are left out too,
- * as they often hold recovery codes and other secrets.
+ * Whole-vault search over names, titles, usernames and URLs only. Passwords are never searched
+ * (a match would confirm a guess), and notes are left out as they often hold recovery codes.
  */
 object VaultSearch {
 

@@ -24,9 +24,7 @@ import java.util.Arrays
 import java.util.UUID
 
 class KdbxRepository(private val context: Context) {
-    /**
-     * Opens and decrypts a KDBX database using raw password bytes.
-     */
+    /** Wipes [passwordBytes] once the database is open. */
     fun openDatabase(fileUri: Uri, passwordBytes: ByteArray): KeePassDatabase = try {
         val credentials = Credentials.from(EncryptedValue.fromBinary(passwordBytes))
         val stream: InputStream =
@@ -40,17 +38,13 @@ class KdbxRepository(private val context: Context) {
         Arrays.fill(passwordBytes, 0.toByte())
     }
 
-    /**
-     * Saves the modified database atomically to the target Uri.
-     */
     fun saveDatabase(fileUri: Uri, database: KeePassDatabase) {
         try {
-            // 1. Serialize in-memory first to prevent partial/corrupted writes
+            // Serialise in memory first, so a failure cannot leave a partly written file.
             val byteOut = ByteArrayOutputStream()
             database.encode(byteOut)
             val databaseBytes = byteOut.toByteArray()
 
-            // 2. Write to disk only if serialization succeeded 100%
             val stream: OutputStream =
                 context.contentResolver.openOutputStream(fileUri, "wt")
                     ?: throw IllegalStateException("Unable to open output stream for Uri: $fileUri")
@@ -65,9 +59,7 @@ class KdbxRepository(private val context: Context) {
         }
     }
 
-    /**
-     * Creates and initializes a new empty KDBX v4 database with password bytes and custom Argon2 parameters.
-     */
+    /** Wipes [passwordBytes] once the database is created. */
     fun createDatabase(
         fileUri: Uri,
         databaseName: String,

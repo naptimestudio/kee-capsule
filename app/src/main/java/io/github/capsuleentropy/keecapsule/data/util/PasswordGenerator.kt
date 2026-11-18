@@ -35,14 +35,12 @@ object PasswordGenerator {
         val passwordLength = config.length.coerceIn(4, 128)
         val passwordChars = mutableListOf<Char>()
 
-        // Ensure at least one character from each selected pool if length permits
         for (pool in pools) {
             if (passwordChars.size < passwordLength) {
                 passwordChars.add(pool[secureRandom.nextInt(pool.length)])
             }
         }
 
-        // Fill the remaining length with random choices from the combined pool
         while (passwordChars.size < passwordLength) {
             passwordChars.add(allAllowedChars[secureRandom.nextInt(allAllowedChars.length)])
         }

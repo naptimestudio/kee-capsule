@@ -48,7 +48,7 @@ import java.nio.CharBuffer
  */
 @Stable
 internal class SecurePasswordState(context: Context) {
-    /** Whether anything is typed; the only thing about the password that Compose observes. */
+    /** The only thing about the password that Compose observes. */
     var hasText by mutableStateOf(false)
         private set
 
@@ -69,7 +69,6 @@ internal class SecurePasswordState(context: Context) {
 
     fun matches(other: SecurePasswordState): Boolean = input.text.contentEquals(other.input.text)
 
-    /** Moves the cursor here and opens the keyboard. */
     fun focus() {
         input.requestFocus()
         input.post {
@@ -91,9 +90,8 @@ internal fun rememberSecurePasswordState(): SecurePasswordState {
 }
 
 /**
- * A password field that looks like FlatTextField but can be wiped: the same rounded card, white
- * to stand out on a dialog, and show/hide toggle around a classic [EditText]. A Compose text field holds its text in immutable
- * Strings, which stay in memory until the garbage collector gets to them.
+ * A password field that looks like FlatTextField but can be wiped. A Compose text field holds its
+ * text in immutable Strings, which stay in memory until the garbage collector gets to them.
  *
  * @param onImeAction Called for the keyboard's action key. When null the key does its default:
  *  Next moves to the following field and Done closes the keyboard.

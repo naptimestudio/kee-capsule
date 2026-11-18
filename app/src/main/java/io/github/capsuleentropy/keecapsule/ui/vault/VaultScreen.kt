@@ -56,7 +56,6 @@ import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 
-/** What the vault screen asks its host to do. */
 internal interface VaultActions {
     fun onBack()
     fun onLock()
@@ -79,7 +78,6 @@ internal interface VaultActions {
     fun onMoveGroup(group: KeePassGroup, targetUuid: String)
 }
 
-/** The row whose Move to… was chosen, while the dialog for it is open. */
 private class MoveRequest(val uuid: String, val isGroup: Boolean)
 
 // Keeps the open Move dialog through a rotation by the row's uuid alone, so no name from the
@@ -90,10 +88,8 @@ private val MoveRequestSaver = listSaver<MoveRequest?, Any>(
 )
 
 /**
- * The vault: the open group's subgroups and entries, or, while [query] is not empty, the results
- * of searching the whole vault. [clearFocusSignal] changes whenever the host ends a search, so the
- * search field lets go of the keyboard. With a [reorderDraft] the screen is in reorder mode: the
- * rows can only be dragged, and the draft's order is drawn instead of the group's.
+ * The open group, or the search results while [query] is not empty. [clearFocusSignal] changes when
+ * the host ends a search. With a [reorderDraft] the screen is in reorder mode and draws its order.
  */
 @Composable
 internal fun VaultScreen(
@@ -114,8 +110,7 @@ internal fun VaultScreen(
     val focusManager = LocalFocusManager.current
     LaunchedEffect(clearFocusSignal) { focusManager.clearFocus() }
 
-    // Search results have no order of their own, so there is nothing to reorder in them. A group
-    // with fewer than two subgroups and two entries has nothing to put in another order either.
+    // Search results have no order of their own, and a group needs two subgroups or two entries to reorder.
     val canReorder = searchResults == null && query.isEmpty() && group != null &&
         (group.subGroups.size > 1 || group.entries.size > 1)
 
@@ -141,8 +136,6 @@ internal fun VaultScreen(
             )
         }
 
-        // Searches the whole vault, not just the open group. Hidden in reorder mode, where the
-        // list is the open group and nothing else.
         if (reorderDraft != null) {
             Spacer(Modifier.height(8.dp))
         } else {
@@ -152,7 +145,6 @@ internal fun VaultScreen(
                 placeholder = stringResource(R.string.search_vault),
                 containerColor = KeeCapsuleTheme.colors.cardBackground,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                // The results update as the user types; the search key just puts the keyboard away.
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                 leadingContent = {
                     Icon(
@@ -193,11 +185,8 @@ internal fun VaultScreen(
                     },
                 )
             } else if (listGroupUuid != null) {
-                // Each group keeps its own scroll position while it is on the way back: Back or the
-                // end of a search returns to where the list was left. A group that is opened, even
-                // one seen before, forgets its position first and so starts at its top. Reorder
-                // mode shares the position, so it opens where the list was and leaves the list
-                // where it ended.
+                // Each group keeps its scroll position for Back and the end of a search, but a group
+                // that is opened forgets it first and starts at its top. Reorder mode shares it.
                 groupListStates.SaveableStateProvider(listGroupUuid) {
                     val listState = rememberLazyListState()
                     if (reorderDraft != null) {
@@ -226,8 +215,7 @@ internal fun VaultScreen(
     }
 
     moveRequest?.let { request ->
-        // The row, found in the open group for its name and for the move. While it is not there,
-        // as when the group has not been shown again yet after a rotation, there is no dialog.
+        // Until the row is found in the open group (e.g. after a rotation), there is no dialog.
         val movingGroup = group?.subGroups?.firstOrNull { request.isGroup && it.uuid == request.uuid }
         val movingEntry = group?.entries?.firstOrNull { !request.isGroup && it.uuid == request.uuid }
         val name = movingGroup?.name ?: movingEntry?.title ?: return@let
@@ -262,12 +250,8 @@ internal fun VaultScreen(
 // Keeps the last row clear of the bottom bar.
 internal val ListBottomPadding = 88.dp
 
-/**
- * The open group's subgroups, then its entries, scrolled as [listState] says. The rows' ⋮ menus are
- * off while [isSaving]: a delete started then would begin from the vault as it was before that
- * save, and one of the two changes would be lost. [onMove] is told which row asked to move to
- * another group.
- */
+// The rows' menus are off while [isSaving]: a delete started then would begin from the vault as it
+// was before that save, and one of the two changes would be lost.
 @Composable
 private fun GroupList(
     group: KeePassGroup,
@@ -379,11 +363,6 @@ private fun BoxScope.SearchResults(
     }
 }
 
-/**
- * Back (below the root only) and the title on the left; Rename, Lock and a ⋮ menu with Reorder on
- * the right. The menu is left out when there is nothing to reorder ([canReorder] false), and
- * greyed out while the vault saves.
- */
 @Composable
 private fun VaultTopBar(
     title: String,
@@ -436,7 +415,6 @@ private fun VaultTopBar(
     }
 }
 
-/** Reorder mode's top bar: Cancel on the left, the title, Done on the right. */
 @Composable
 private fun ReorderTopBar(enabled: Boolean, onCancel: () -> Unit, onDone: () -> Unit) {
     Box(
@@ -465,7 +443,6 @@ private fun ReorderTopBar(enabled: Boolean, onCancel: () -> Unit, onDone: () -> 
     }
 }
 
-/** Grey icons for the top bar, like the Home screen's row icons. */
 @Composable
 private fun greyIconButtonColors() = IconButtonDefaults.iconButtonColors(contentColor = KeeCapsuleTheme.colors.icon)
 

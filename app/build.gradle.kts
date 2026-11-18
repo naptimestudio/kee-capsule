@@ -55,20 +55,14 @@ configure<ApplicationExtension> {
 
     packaging {
         resources {
-            // Fix for your current error
+            // Licence and metadata files that several dependencies ship, which clash when merged.
             excludes += "META-INF/INDEX.LIST"
-
-            // Fix for the previous error
             excludes += "META-INF/LICENSE.md"
             excludes += "META-INF/NOTICE.md"
-
-            // Broad "catch-all" for other common duplicates
             excludes += "META-INF/LICENSE*"
             excludes += "META-INF/NOTICE*"
             excludes += "META-INF/DEPENDENCIES"
             excludes += "META-INF/MANIFEST.MF"
-
-            // Specifically for the XML/Jakarta libraries
             excludes += "META-INF/{AL2.0,LGPL2.1}"
         }
     }

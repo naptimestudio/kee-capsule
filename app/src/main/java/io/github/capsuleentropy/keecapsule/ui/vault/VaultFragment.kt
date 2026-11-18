@@ -33,7 +33,6 @@ class VaultFragment :
     VaultActions {
     private val viewModel: VaultViewModel by activityViewModels()
 
-    // The view model's LiveData, mirrored as Compose state for the screen.
     private var currentGroup by mutableStateOf<KeePassGroup?>(null)
     private var title by mutableStateOf<String?>(null)
     private var canGoBack by mutableStateOf(false)
@@ -42,7 +41,6 @@ class VaultFragment :
     private var isSaving by mutableStateOf(false)
     private var reorderDraft by mutableStateOf<ReorderDraft?>(null)
 
-    // A counter that tells the screen to drop the search field's focus.
     private var clearFocusSignal by mutableIntStateOf(0)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -74,7 +72,7 @@ class VaultFragment :
             return
         }
 
-        // Seeded now so the first frame already shows the vault, not an empty screen.
+        // Seeded so the first frame already shows the vault.
         query = viewModel.searchQuery.value.orEmpty()
         showGroup(viewModel.currentGroup.value)
         canGoBack = viewModel.canGoBack.value == true
@@ -82,8 +80,6 @@ class VaultFragment :
         isSaving = viewModel.isSaving.value == true
         reorderDraft = viewModel.reorderDraft.value
         viewModel.currentGroup.observe(viewLifecycleOwner, ::showGroup)
-        // No arrow at the root: there is nowhere to go up to, and leaving the vault is done with
-        // Lock, the bottom bar, or the system Back gesture.
         viewModel.canGoBack.observe(viewLifecycleOwner) { canGoBack = it == true }
         viewModel.searchResults.observe(viewLifecycleOwner) { searchResults = it }
         viewModel.searchQuery.observe(viewLifecycleOwner) { query = it }
@@ -95,7 +91,6 @@ class VaultFragment :
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     if (isSaving) return
-                    // Leaves reorder mode without saving, and nothing more.
                     if (reorderDraft != null) {
                         viewModel.cancelReorder()
                         return
@@ -106,11 +101,7 @@ class VaultFragment :
         )
     }
 
-    /**
-     * Shows [group] and its title. The title is worked out again every time the view model
-     * publishes the group, because renaming the database changes the title and nothing in the
-     * group itself.
-     */
+    // The title is recomputed on every publish: renaming the database changes it, not the group.
     private fun showGroup(group: KeePassGroup?) {
         currentGroup = group
         title = group?.let(viewModel::titleFor)
@@ -141,10 +132,7 @@ class VaultFragment :
         findNavController().navigate(R.id.action_vaultFragment_to_entryDetailsFragment)
     }
 
-    /**
-     * Opens a result where it lives: the vault first moves to the result's group, so Back leads
-     * to that group's real parent, and an entry edited from here is saved in the right group.
-     */
+    // Moves to the result's group first, so Back leads to its real parent and edits save in the right group.
     override fun onOpenSearchResult(result: SearchResultItem) {
         endSearch()
         viewModel.revealGroup(result.groupUuid)
@@ -210,13 +198,11 @@ class VaultFragment :
 
     private fun isSearching(): Boolean = viewModel.searchResults.value != null || query.isNotEmpty()
 
-    /** Empties the search field, which returns the list to the open group, and hides the keyboard. */
     private fun endSearch() {
         viewModel.clearSearch()
         clearFocusSignal++
     }
 
-    /** Back and the toolbar arrow: end a search first, otherwise go up a group, or lock at the root. */
     private fun navigateUp() {
         if (isSearching()) {
             endSearch()

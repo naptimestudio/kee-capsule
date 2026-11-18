@@ -1,8 +1,5 @@
 package io.github.capsuleentropy.keecapsule.data.model
 
-/**
- * Represents a single credential "Capsule" within the vault.
- */
 data class KeePassEntry(
     val uuid: String,
     val title: String,

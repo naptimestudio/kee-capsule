@@ -37,13 +37,11 @@ import io.github.capsuleentropy.keecapsule.ui.vault.VaultViewModel
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
-    // Same instance the fragments get through activityViewModels().
     private val vaultViewModel: VaultViewModel by viewModels()
 
     private lateinit var navHost: NavHostFragment
     private val navController: NavController get() = navHost.navController
 
-    // Bottom bar state, read by the compositions below.
     private var barVisible by mutableStateOf(false)
     private var vaultOpen by mutableStateOf(false)
     private var selectedTab by mutableStateOf(BottomBarTab.Main)
@@ -156,7 +154,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBottomBar() {
-        // The screens the bar's tabs lead to. Anything else, such as entry details, hides it.
         val tabDestinations = setOf(R.id.homeFragment, R.id.vaultFragment, R.id.settingsFragment)
 
         // Called immediately with the current destination too, so this also restores the bar
@@ -221,7 +218,6 @@ class MainActivity : AppCompatActivity() {
                                 R.id.vaultFragment -> navController.navigate(
                                     R.id.action_vaultFragment_to_settingsFragment,
                                 )
-                                // Already on Settings: nothing to do.
                             }
                         },
                     )
@@ -273,10 +269,7 @@ class MainActivity : AppCompatActivity() {
     private fun currentLocationLabel(): String =
         if (vaultViewModel.isUnlocked) vaultViewModel.currentLocationLabel() else ""
 
-    /**
-     * Carries out a choice from the create drawer. The drawer can be opened from Settings, so
-     * each action first returns to the screen it belongs to.
-     */
+    // The drawer can be opened from Settings, so each action first returns to the screen it belongs to.
     private fun onCreateAction(action: CreateAction, groupName: String?) {
         val onSettings = navController.currentDestination?.id == R.id.settingsFragment
         when (action) {

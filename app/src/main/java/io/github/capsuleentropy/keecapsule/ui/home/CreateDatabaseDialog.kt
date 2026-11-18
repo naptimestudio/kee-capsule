@@ -57,7 +57,6 @@ internal fun CreateDatabaseDialog(
     var memory by rememberSaveable { mutableStateOf(DEFAULT_MEMORY_MB.toString()) }
     var iterations by rememberSaveable { mutableStateOf(DEFAULT_ITERATIONS.toString()) }
     var parallelism by rememberSaveable { mutableStateOf(DEFAULT_PARALLELISM.toString()) }
-    // What stopped the last attempt, shown above the buttons.
     var errorRes by rememberSaveable { mutableStateOf<Int?>(null) }
 
     val submit = submit@{
@@ -65,7 +64,6 @@ internal fun CreateDatabaseDialog(
             errorRes = R.string.passwords_do_not_match
             return@submit
         }
-        // An empty setting falls back to its default.
         val memoryInMb = memory.toIntOrNull() ?: DEFAULT_MEMORY_MB
         val iterationCount = iterations.toIntOrNull() ?: DEFAULT_ITERATIONS
         val threadCount = parallelism.toIntOrNull() ?: DEFAULT_PARALLELISM

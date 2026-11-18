@@ -311,7 +311,6 @@ private fun SettingsScreen(
     }
 }
 
-/** A section label above a card holding [row]. */
 @Composable
 private fun Section(title: String, row: @Composable () -> Unit) = Section(title, listOf(row))
 
@@ -384,7 +383,6 @@ private fun QuickUnlockSetting(
     }
 }
 
-/** A label, with an optional [description] under it, and a switch on the right. */
 @Composable
 private fun SwitchSettingRow(
     label: String,

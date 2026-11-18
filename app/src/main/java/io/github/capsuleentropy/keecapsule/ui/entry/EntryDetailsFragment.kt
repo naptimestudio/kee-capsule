@@ -47,14 +47,11 @@ class EntryDetailsFragment :
     private val passwordSheet: PasswordSheetViewModel by viewModels()
     private val otpSheet: OtpSheetViewModel by viewModels()
 
-    // The view model's LiveData, mirrored as Compose state for the screen.
     private var entry by mutableStateOf<KeePassEntry?>(null)
     private var isSaving by mutableStateOf(false)
 
-    // True while the "Discard changes?" dialog is up.
     private var confirmingDiscard by mutableStateOf(false)
 
-    // True while the "Delete Entry" dialog is up.
     private var confirmingDelete by mutableStateOf(false)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -104,7 +101,7 @@ class EntryDetailsFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Seeded now so the first frame already shows the entry, not an empty screen.
+        // Seeded so the first frame already shows the entry.
         entry = viewModel.selectedEntry.value
         isSaving = viewModel.isSaving.value == true
         editor.start(entry)
@@ -175,7 +172,6 @@ class EntryDetailsFragment :
         }
     }
 
-    /** Leaves edit mode, asking first if something was changed. A new entry leaves the screen. */
     override fun onCancelEdit() {
         if (isSaving) return
         if (editor.hasChanges) confirmingDiscard = true else leaveEditing()
@@ -185,7 +181,6 @@ class EntryDetailsFragment :
         if (entry == null) findNavController().popBackStack() else editor.stopEditing()
     }
 
-    /** Saves, then shows the saved entry. A new entry is shown too, rather than leaving. */
     override fun onSave() {
         if (!editor.canSave || isSaving) return
         val draft = editor.draft

@@ -10,10 +10,8 @@ data class MoveTarget(val uuid: UUID, val name: String, val depth: Int)
 
 /**
  * Moving an entry or a group to another group. The moved item goes to the end of its new group
- * and records the move as KeePass and KeePassXC do: its location time becomes the time of the move
- * and it remembers the group it came from. Merging two copies of a database relies on the location
- * time to tell which copy has the item in its latest place. Nothing else about the item changes,
- * and what is inside a moved group keeps its own times.
+ * and gets a new location time and previous parent, as in KeePass and KeePassXC, which merging
+ * relies on. Nothing else changes, and what is inside a moved group keeps its own times.
  */
 object VaultMove {
 

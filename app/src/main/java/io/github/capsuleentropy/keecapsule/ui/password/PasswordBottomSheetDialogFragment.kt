@@ -15,9 +15,8 @@ import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.capsuleentropy.keecapsule.ui.util.applySecureFlag
 
 /**
- * Hosts [PasswordSheet]. The fragment only exists to provide the bottom-sheet window; everything
- * visual lives in the composable, and the passwords live in [PasswordSheetViewModel], which this
- * shares with the entry screen so they never pass through saved state.
+ * Hosts [PasswordSheet] in a bottom-sheet window. The passwords live in [PasswordSheetViewModel],
+ * shared with the entry screen so they never pass through saved state.
  */
 class PasswordBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private val viewModel: PasswordSheetViewModel by viewModels(ownerProducer = { requireParentFragment() })
