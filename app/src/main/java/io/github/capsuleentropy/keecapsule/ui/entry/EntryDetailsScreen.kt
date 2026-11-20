@@ -90,7 +90,6 @@ fun EntryDetailsScreen(
             )
         } else {
             ViewTopBar(
-                enabled = !isSaving,
                 onBack = actions::onBack,
                 onEdit = actions::onEdit,
                 onDelete = actions::onDelete,
@@ -134,7 +133,7 @@ fun EntryDetailsScreen(
 }
 
 @Composable
-private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun ViewTopBar(onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -142,18 +141,17 @@ private fun ViewTopBar(enabled: Boolean, onBack: () -> Unit, onEdit: () -> Unit,
             .height(64.dp)
             .padding(horizontal = 4.dp),
     ) {
-        IconButton(onClick = onBack, enabled = enabled, colors = greyIconButtonColors()) {
+        IconButton(onClick = onBack, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = onEdit, enabled = enabled, colors = greyIconButtonColors()) {
+        IconButton(onClick = onEdit, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit))
         }
         OverflowMenu(
             items = listOf(
                 OverflowMenuItem(R.string.delete, R.drawable.ic_delete, destructive = true, onClick = onDelete),
             ),
-            enabled = enabled,
         )
     }
 }

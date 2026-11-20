@@ -95,6 +95,7 @@
     <string name="error_add_group">Couldn\'t add the group</string>
     <string name="error_delete_entry">Couldn\'t delete the entry</string>
     <string name="error_delete_group">Couldn\'t delete the group</string>
+    <string name="error_item_gone">Couldn\'t save the change. It or the group it was in is no longer there.</string>
     <string name="error_move">Couldn\'t move it</string>
     <string name="error_move_unavailable">Couldn\'t move it. It or the group it was going to is no longer there.</string>
     <string name="error_rename">Couldn\'t rename it</string>

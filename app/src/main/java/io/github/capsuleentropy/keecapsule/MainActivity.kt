@@ -166,9 +166,8 @@ class MainActivity : AppCompatActivity() {
             if (!barVisible) closeCreateDrawer()
         }
 
-        // No creating while a save is still being written to the file, or while the order is
-        // being set: an item created then would be missing from the order that is saved.
-        vaultViewModel.isSaving.observe(this) { updateAddEnabled() }
+        // No creating while the order is being set: an item created then would be missing from the
+        // order that is saved.
         vaultViewModel.reorderDraft.observe(this) { updateAddEnabled() }
 
         // A failed save is told to the user wherever they are in the app.
@@ -227,7 +226,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateAddEnabled() {
-        addEnabled = vaultViewModel.isSaving.value != true && vaultViewModel.reorderDraft.value == null
+        addEnabled = vaultViewModel.reorderDraft.value == null
     }
 
     private fun setupCreateDrawer(reopen: Boolean) {

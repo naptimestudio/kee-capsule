@@ -15,10 +15,10 @@ import app.keemobile.kotpass.database.header.KdfParameters
 import app.keemobile.kotpass.models.DatabaseContent
 import app.keemobile.kotpass.models.Group
 import app.keemobile.kotpass.models.Meta
-import java.io.BufferedOutputStream
+import io.github.capsuleentropy.keecapsule.data.util.FileOverwrite
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.security.SecureRandom
 import java.util.Arrays
 import java.util.UUID
@@ -40,23 +40,25 @@ class KdbxRepository(private val context: Context) {
 
     fun saveDatabase(fileUri: Uri, database: KeePassDatabase) {
         try {
-            // Serialise in memory first, so a failure cannot leave a partly written file.
+            // Encoded first: opening with "wt" empties the file.
             val byteOut = ByteArrayOutputStream()
             database.encode(byteOut)
-            val databaseBytes = byteOut.toByteArray()
 
-            val stream: OutputStream =
+            FileOverwrite.write(byteOut.toByteArray(), previous = readOrNull(fileUri)) {
                 context.contentResolver.openOutputStream(fileUri, "wt")
                     ?: throw IllegalStateException("Unable to open output stream for Uri: $fileUri")
-
-            BufferedOutputStream(stream, 64 * 1024).use { outputStream ->
-                outputStream.write(databaseBytes)
-                outputStream.flush()
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to save database: ${e.message}", e)
             throw e
         }
+    }
+
+    // Best effort: it is only used to undo a failed write.
+    private fun readOrNull(fileUri: Uri): ByteArray? = try {
+        context.contentResolver.openInputStream(fileUri)?.use { it.readBytes() }
+    } catch (e: IOException) {
+        null
     }
 
     /** Wipes [passwordBytes] once the database is created. */

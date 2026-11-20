@@ -155,7 +155,7 @@ class EntryDetailsFragment :
     }
 
     override fun onBack() {
-        if (!isSaving) findNavController().popBackStack()
+        findNavController().popBackStack()
     }
 
     override fun onEdit() {

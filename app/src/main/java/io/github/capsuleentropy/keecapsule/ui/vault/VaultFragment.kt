@@ -90,7 +90,6 @@ class VaultFragment :
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (isSaving) return
                     if (reorderDraft != null) {
                         viewModel.cancelReorder()
                         return

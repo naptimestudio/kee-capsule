@@ -127,7 +127,6 @@ private fun RowMenu(
     onCopyPassword: (() -> Unit)?,
     onCopyOneTimeCode: (() -> Unit)?,
     onDelete: (() -> Unit)?,
-    enabled: Boolean = true,
     onMove: (() -> Unit)? = null,
 ) {
     val items = buildList {
@@ -139,10 +138,10 @@ private fun RowMenu(
         onMove?.let { add(OverflowMenuItem(R.string.move_to, R.drawable.ic_drive_file_move, onClick = it)) }
         onDelete?.let { add(OverflowMenuItem(R.string.delete, R.drawable.ic_delete, destructive = true, onClick = it)) }
     }
-    OverflowMenu(items = items, modifier = Modifier.size(40.dp), enabled = enabled)
+    OverflowMenu(items = items, modifier = Modifier.size(40.dp))
 }
 
-/** A row of the open group. Delete asks for confirmation. [menuEnabled] is false while the vault saves. */
+/** A row of the open group. Delete asks for confirmation. */
 @Composable
 internal fun VaultListRow(
     title: String,
@@ -151,7 +150,6 @@ internal fun VaultListRow(
     isGroup: Boolean,
     deleteTitle: String,
     deleteMessage: String,
-    menuEnabled: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onMove: () -> Unit,
@@ -174,7 +172,6 @@ internal fun VaultListRow(
                 onCopyPassword = onCopyPassword,
                 onCopyOneTimeCode = onCopyOneTimeCode,
                 onDelete = { confirmingDelete = true },
-                enabled = menuEnabled,
                 onMove = onMove,
             )
         },
@@ -293,7 +290,6 @@ private fun VaultRowPreview() {
                 isGroup = true,
                 deleteTitle = "Delete Group",
                 deleteMessage = "",
-                menuEnabled = true,
                 onClick = {},
                 onDelete = {},
                 onMove = {},
@@ -305,7 +301,6 @@ private fun VaultRowPreview() {
                 isGroup = false,
                 deleteTitle = "Delete Entry",
                 deleteMessage = "",
-                menuEnabled = true,
                 onClick = {},
                 onDelete = {},
                 onMove = {},

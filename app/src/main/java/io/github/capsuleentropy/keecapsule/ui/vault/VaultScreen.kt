@@ -126,7 +126,7 @@ internal fun VaultScreen(
             VaultTopBar(
                 title = title,
                 canGoBack = canGoBack,
-                enabled = !isSaving,
+                reorderEnabled = !isSaving,
                 canRename = group != null,
                 canReorder = canReorder,
                 onBack = actions::onBack,
@@ -200,7 +200,6 @@ internal fun VaultScreen(
                         GroupList(
                             group = group,
                             listState = listState,
-                            isSaving = isSaving,
                             actions = actions,
                             onOpenGroup = { child ->
                                 groupListStates.removeState(child.uuid)
@@ -250,13 +249,10 @@ internal fun VaultScreen(
 // Keeps the last row clear of the bottom bar.
 internal val ListBottomPadding = 88.dp
 
-// The rows' menus are off while [isSaving]: a delete started then would begin from the vault as it
-// was before that save, and one of the two changes would be lost.
 @Composable
 private fun GroupList(
     group: KeePassGroup,
     listState: LazyListState,
-    isSaving: Boolean,
     actions: VaultActions,
     onOpenGroup: (KeePassGroup) -> Unit,
     onMove: (MoveRequest) -> Unit,
@@ -277,7 +273,6 @@ private fun GroupList(
                 } else {
                     stringResource(R.string.confirm_delete_group, child.name)
                 },
-                menuEnabled = !isSaving,
                 onClick = { onOpenGroup(child) },
                 onDelete = { actions.onDeleteGroup(child) },
                 onMove = { onMove(MoveRequest(child.uuid, isGroup = true)) },
@@ -291,7 +286,6 @@ private fun GroupList(
                 isGroup = false,
                 deleteTitle = stringResource(R.string.delete_entry),
                 deleteMessage = stringResource(R.string.confirm_delete_entry, entry.title),
-                menuEnabled = !isSaving,
                 onClick = { actions.onOpenEntry(entry) },
                 onDelete = { actions.onDeleteEntry(entry) },
                 onMove = { onMove(MoveRequest(entry.uuid, isGroup = false)) },
@@ -367,7 +361,7 @@ private fun BoxScope.SearchResults(
 private fun VaultTopBar(
     title: String,
     canGoBack: Boolean,
-    enabled: Boolean,
+    reorderEnabled: Boolean,
     canRename: Boolean,
     canReorder: Boolean,
     onBack: () -> Unit,
@@ -383,7 +377,7 @@ private fun VaultTopBar(
             .padding(horizontal = 4.dp),
     ) {
         if (canGoBack) {
-            IconButton(onClick = onBack, enabled = enabled, colors = greyIconButtonColors()) {
+            IconButton(onClick = onBack, colors = greyIconButtonColors()) {
                 Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
             }
         }
@@ -398,7 +392,7 @@ private fun VaultTopBar(
                 .weight(1f)
                 .padding(start = if (canGoBack) 4.dp else 12.dp),
         )
-        IconButton(onClick = onRename, enabled = enabled && canRename, colors = greyIconButtonColors()) {
+        IconButton(onClick = onRename, enabled = canRename, colors = greyIconButtonColors()) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.rename))
         }
         IconButton(onClick = onLock, colors = greyIconButtonColors()) {
@@ -410,7 +404,7 @@ private fun VaultTopBar(
             } else {
                 emptyList()
             },
-            enabled = enabled,
+            enabled = reorderEnabled,
         )
     }
 }

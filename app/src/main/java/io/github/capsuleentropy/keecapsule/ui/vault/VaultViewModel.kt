@@ -8,12 +8,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.keemobile.kotpass.database.KeePassDatabase
+import app.keemobile.kotpass.database.getEntryBy
 import app.keemobile.kotpass.database.getGroupBy
 import app.keemobile.kotpass.database.modifiers.modifyContent
-import app.keemobile.kotpass.database.modifiers.modifyEntry
 import app.keemobile.kotpass.database.modifiers.modifyGroup
 import app.keemobile.kotpass.database.modifiers.removeEntry
-import app.keemobile.kotpass.database.modifiers.removeGroup
 import app.keemobile.kotpass.errors.CryptoError
 import app.keemobile.kotpass.models.Entry
 import app.keemobile.kotpass.models.Group
@@ -31,6 +30,8 @@ import io.github.capsuleentropy.keecapsule.data.util.KdbxIconHelper
 import io.github.capsuleentropy.keecapsule.data.util.LockDelay
 import io.github.capsuleentropy.keecapsule.data.util.MoveTarget
 import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
+import io.github.capsuleentropy.keecapsule.data.util.SaveQueue
+import io.github.capsuleentropy.keecapsule.data.util.VaultEdit
 import io.github.capsuleentropy.keecapsule.data.util.VaultMove
 import io.github.capsuleentropy.keecapsule.data.util.VaultOrder
 import io.github.capsuleentropy.keecapsule.data.util.VaultSearch
@@ -83,7 +84,11 @@ class VaultViewModel : ViewModel() {
     val selectedEntry: LiveData<KeePassEntry?> get() = _selectedEntry
 
     private val _isSaving = MutableLiveData(false)
+
+    /** True from the first queued save until the last one has finished. */
     val isSaving: LiveData<Boolean> get() = _isSaving
+
+    private val saveQueue = SaveQueue { _isSaving.value = it }
 
     private val _opening = MutableLiveData<VaultOpening>(VaultOpening.Idle)
 
@@ -110,10 +115,6 @@ class VaultViewModel : ViewModel() {
 
     private var backgroundedAt: Long? = null
     private var lockDelayMs = LockDelay.MINUTE_1.millis
-
-    // A lock that fired during a save and waits for the file to be written. Locking mid-save
-    // would let the save's refresh put the vault back on screen after the lock.
-    private var lockPending = false
 
     private val _locked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -241,7 +242,8 @@ class VaultViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val repository = KdbxRepository(context)
-                val database = repository.openDatabase(uri, passwordBytes)
+                // Saves queued before a lock may still be writing the file.
+                val database = saveQueue.afterQueued { repository.openDatabase(uri, passwordBytes) }
 
                 val customIcons = KdbxIconHelper.getCustomIcons(database)
                 session =
@@ -270,6 +272,8 @@ class VaultViewModel : ViewModel() {
                 }
             } catch (e: Exception) {
                 copy?.fill(0)
+                // openDatabase wipes them, but not if cancelled while waiting for the saves.
+                passwordBytes.fill(0)
                 withContext(Dispatchers.Main) {
                     _opening.value = if (viaQuickUnlock && e is CryptoError.InvalidKey) {
                         VaultOpening.QuickUnlockRejected(uri.toString())
@@ -389,21 +393,35 @@ class VaultViewModel : ViewModel() {
         onComplete: (Boolean) -> Unit = {},
     ) {
         val currentSession = session ?: return
-        val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
+        val groupUuid = UUID.fromString(_currentGroup.value?.uuid ?: return)
+        val entryUuid = if (uuidString.isNullOrEmpty()) UUID.randomUUID() else UUID.fromString(uuidString)
+        val protectedPassword = ProtectedValue.fromText(newPassword)
 
-        _isSaving.value = true
-        viewModelScope.launch(Dispatchers.IO) {
-            var success = false
-            try {
-                val groupUuid = UUID.fromString(currentGroupUuidStr)
-                val entryUuid = if (uuidString.isNullOrEmpty()) UUID.randomUUID() else UUID.fromString(uuidString)
-                val protectedPassword = ProtectedValue.fromText(newPassword)
-
-                val updatedDatabase = if (uuidString.isNullOrEmpty()) {
-                    val newEntry = Entry(
-                        uuid = entryUuid,
+        commitChange(context, R.string.error_save_entry, onComplete, change = { database ->
+            if (uuidString.isNullOrEmpty()) {
+                val newEntry = Entry(
+                    uuid = entryUuid,
+                    fields = CustomFields.write(
+                        existing = null,
+                        title = newTitle,
+                        username = newUsername,
+                        password = protectedPassword,
+                        url = newUrl,
+                        notes = newNotes,
+                        custom = newCustomFields,
+                        otp = newOtp,
+                    ),
+                )
+                database.requireGroup(groupUuid).modifyGroup(groupUuid) {
+                    copy(entries = entries + newEntry)
+                }
+            } else {
+                // Update existing entry. Only the fields change: attachments, the icon and the
+                // rest stay. Fields deleted or renamed in the app are gone from the file.
+                VaultEdit.modifyEntry(database.requireEntry(entryUuid), entryUuid) {
+                    copy(
                         fields = CustomFields.write(
-                            existing = null,
+                            existing = fields,
                             title = newTitle,
                             username = newUsername,
                             password = protectedPassword,
@@ -413,93 +431,34 @@ class VaultViewModel : ViewModel() {
                             otp = newOtp,
                         ),
                     )
-                    currentSession.database.modifyGroup(groupUuid) {
-                        copy(entries = entries + newEntry)
-                    }
-                } else {
-                    // Update existing entry. Only the fields change: attachments, the icon and the
-                    // rest stay. Fields deleted or renamed in the app are gone from the file.
-                    currentSession.database.modifyEntry(entryUuid) {
-                        copy(
-                            fields = CustomFields.write(
-                                existing = fields,
-                                title = newTitle,
-                                username = newUsername,
-                                password = protectedPassword,
-                                url = newUrl,
-                                notes = newNotes,
-                                custom = newCustomFields,
-                                otp = newOtp,
-                            ),
-                        )
-                    }
-                }
-
-                val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, updatedDatabase)
-                currentSession.database = updatedDatabase
-
-                refreshCurrentView()
-                success = true
-                withContext(Dispatchers.Main) {
-                    // Locked while the file was written: nothing may bring the entry back.
-                    if (session !== currentSession) return@withContext
-                    val savedEntry = updatedDatabase.getGroupBy { uuid == groupUuid }
-                        ?.entries?.find { it.uuid == entryUuid }
-                    // Mapped like the list does, so the entry keeps its custom icon.
-                    _selectedEntry.value =
-                        savedEntry?.let { mapEntry(it, currentSession.customIcons) }
-                            ?: KeePassEntry(
-                                uuid = entryUuid.toString(),
-                                title = newTitle,
-                                username = newUsername,
-                                password = protectedPassword,
-                                url = newUrl,
-                                notes = newNotes,
-                                customFields = newCustomFields,
-                                otp = CustomFields.otpValue(newOtp, newTitle, newUsername) ?: ProtectedValue.EMPTY,
-                            )
-                }
-            } catch (e: Exception) {
-                reportError(R.string.error_save_entry, e)
-            } finally {
-                withContext(Dispatchers.Main) {
-                    endSave(success, onComplete)
                 }
             }
-        }
+        }, after = { updatedDatabase ->
+            val savedEntry = updatedDatabase.getGroupBy { uuid == groupUuid }
+                ?.entries?.find { it.uuid == entryUuid }
+            // Mapped like the list does, so the entry keeps its custom icon.
+            _selectedEntry.value =
+                savedEntry?.let { mapEntry(it, currentSession.customIcons) }
+                    ?: KeePassEntry(
+                        uuid = entryUuid.toString(),
+                        title = newTitle,
+                        username = newUsername,
+                        password = protectedPassword,
+                        url = newUrl,
+                        notes = newNotes,
+                        customFields = newCustomFields,
+                        otp = CustomFields.otpValue(newOtp, newTitle, newUsername) ?: ProtectedValue.EMPTY,
+                    )
+        })
     }
 
     fun addGroup(context: Context, name: String, onComplete: (Boolean) -> Unit = {}) {
-        val currentSession = session ?: return
-        val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
+        val parentGroupUuid = UUID.fromString(_currentGroup.value?.uuid ?: return)
+        val newGroup = Group(uuid = UUID.randomUUID(), name = name)
 
-        _isSaving.value = true
-        viewModelScope.launch(Dispatchers.IO) {
-            var success = false
-            try {
-                val parentGroupUuid = UUID.fromString(currentGroupUuidStr)
-                val newGroup = Group(
-                    uuid = UUID.randomUUID(),
-                    name = name,
-                )
-
-                val updatedDatabase = currentSession.database.modifyGroup(parentGroupUuid) {
-                    copy(groups = groups + newGroup)
-                }
-
-                val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, updatedDatabase)
-                currentSession.database = updatedDatabase
-
-                refreshCurrentView()
-                success = true
-            } catch (e: Exception) {
-                reportError(R.string.error_add_group, e)
-            } finally {
-                withContext(Dispatchers.Main) {
-                    endSave(success, onComplete)
-                }
+        commitChange(context, R.string.error_add_group, onComplete) { database ->
+            database.requireGroup(parentGroupUuid).modifyGroup(parentGroupUuid) {
+                copy(groups = groups + newGroup)
             }
         }
     }
@@ -509,7 +468,7 @@ class VaultViewModel : ViewModel() {
         val currentGroupUuidStr = _currentGroup.value?.uuid ?: return
         val groupUuid = UUID.fromString(currentGroupUuidStr)
         commitChange(context, R.string.error_rename, onComplete) { database ->
-            database.modifyGroup(groupUuid) { copy(name = newName) }
+            database.requireGroup(groupUuid).modifyGroup(groupUuid) { copy(name = newName) }
         }
     }
 
@@ -521,38 +480,46 @@ class VaultViewModel : ViewModel() {
     }
 
     /**
-     * Applies [change], saves the file, and refreshes the open group. Does nothing while another
-     * save is running: two quick taps must not write the file twice at once.
+     * Queues [change] and saves the file; each change starts from the previous one's result. A save
+     * still finishes after a lock, but only touches the screen (and runs [after]) if the vault is open.
      */
     private fun commitChange(
         context: Context,
         @StringRes errorRes: Int,
         onComplete: (Boolean) -> Unit,
+        after: (KeePassDatabase) -> Unit = {},
         change: (KeePassDatabase) -> KeePassDatabase,
     ) {
         val currentSession = session ?: return
-        if (_isSaving.value == true) return
-
-        _isSaving.value = true
-        viewModelScope.launch(Dispatchers.IO) {
+        saveQueue.launch(viewModelScope) {
             var success = false
             try {
-                val updatedDatabase = change(currentSession.database)
-
-                val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, updatedDatabase)
-                currentSession.database = updatedDatabase
-
-                refreshCurrentView()
+                val updatedDatabase = withContext(Dispatchers.IO) {
+                    val updated = change(currentSession.database)
+                    KdbxRepository(context).saveDatabase(currentSession.uri, updated)
+                    currentSession.database = updated
+                    updated
+                }
                 success = true
+                // On the main thread, like locking, so a lock can't slip in after this check.
+                if (session === currentSession) {
+                    refreshCurrentView()
+                    after(updatedDatabase)
+                }
             } catch (e: Exception) {
                 reportError(errorRes, e)
-            } finally {
-                withContext(Dispatchers.Main) {
-                    endSave(success, onComplete)
-                }
             }
+            onComplete(success)
         }
+    }
+
+    // A save queued earlier may have deleted it; kotpass would silently change nothing.
+    private fun KeePassDatabase.requireGroup(uuid: UUID): KeePassDatabase = also {
+        if (getGroupBy { this.uuid == uuid } == null) throw ChangeRefusedException(R.string.error_item_gone)
+    }
+
+    private fun KeePassDatabase.requireEntry(uuid: UUID): KeePassDatabase = also {
+        if (getEntryBy { this.uuid == uuid } == null) throw ChangeRefusedException(R.string.error_item_gone)
     }
 
     private fun reportError(@StringRes messageRes: Int, e: Exception) {
@@ -587,6 +554,7 @@ class VaultViewModel : ViewModel() {
      * in the group's own order just leaves the mode, so sync apps get no new version for nothing.
      */
     fun saveReorder(context: Context, onComplete: (Boolean) -> Unit = {}) {
+        if (_isSaving.value == true) return
         val draft = _reorderDraft.value ?: return
         val group = _currentGroup.value
         if (group?.uuid == draft.groupUuid &&
@@ -604,7 +572,9 @@ class VaultViewModel : ViewModel() {
             if (success) _reorderDraft.value = null
             onComplete(success)
         }) { database ->
-            database.modifyGroup(groupUuid) { VaultOrder.applyOrder(this, groupOrder, entryOrder) }
+            database.requireGroup(groupUuid).modifyGroup(groupUuid) {
+                VaultOrder.applyOrder(this, groupOrder, entryOrder)
+            }
         }
     }
 
@@ -648,56 +618,17 @@ class VaultViewModel : ViewModel() {
     }
 
     fun deleteEntry(context: Context, uuidString: String, onComplete: (Boolean) -> Unit = {}) {
-        val currentSession = session ?: return
-        _isSaving.value = true
-        viewModelScope.launch(Dispatchers.IO) {
-            var success = false
-            try {
-                val entryUuid = UUID.fromString(uuidString)
-                val updatedDatabase = currentSession.database.removeEntry(entryUuid)
-
-                val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, updatedDatabase)
-                currentSession.database = updatedDatabase
-
-                refreshCurrentView()
-                success = true
-            } catch (e: Exception) {
-                reportError(R.string.error_delete_entry, e)
-            } finally {
-                withContext(Dispatchers.Main) {
-                    endSave(success, onComplete)
-                }
-            }
+        val entryUuid = UUID.fromString(uuidString)
+        commitChange(context, R.string.error_delete_entry, onComplete) { database ->
+            database.requireEntry(entryUuid).removeEntry(entryUuid)
         }
     }
 
     fun deleteGroup(context: Context, uuidString: String, onComplete: (Boolean) -> Unit = {}) {
-        val currentSession = session ?: return
-        _isSaving.value = true
-        viewModelScope.launch(Dispatchers.IO) {
-            var success = false
-            try {
-                val groupUuid = UUID.fromString(uuidString)
-                if (groupUuid == currentSession.database.content.group.uuid) {
-                    throw IllegalArgumentException("Cannot delete root group")
-                }
-
-                val updatedDatabase = currentSession.database.removeGroup(groupUuid)
-
-                val repository = KdbxRepository(context)
-                repository.saveDatabase(currentSession.uri, updatedDatabase)
-                currentSession.database = updatedDatabase
-
-                refreshCurrentView()
-                success = true
-            } catch (e: Exception) {
-                reportError(R.string.error_delete_group, e)
-            } finally {
-                withContext(Dispatchers.Main) {
-                    endSave(success, onComplete)
-                }
-            }
+        commitChange(context, R.string.error_delete_group, onComplete) { database ->
+            val groupUuid = UUID.fromString(uuidString)
+            if (groupUuid == database.content.group.uuid) throw IllegalArgumentException("Cannot delete root group")
+            VaultEdit.removeGroup(database.requireGroup(groupUuid), groupUuid)
         }
     }
 
@@ -708,14 +639,7 @@ class VaultViewModel : ViewModel() {
             currentSession.database.getGroupBy { uuid.toString() == currentUuid }
                 ?: currentSession.database.content.group
 
-        val mapped = mapGroup(currentGroupNode, currentSession.customIcons)
-        _currentGroup.postValue(mapped)
-    }
-
-    private fun endSave(success: Boolean, onComplete: (Boolean) -> Unit) {
-        _isSaving.value = false
-        onComplete(success)
-        if (lockPending) lockVault()
+        _currentGroup.value = mapGroup(currentGroupNode, currentSession.customIcons)
     }
 
     /** Locks after [delayMs] unless the app returns first. [now] is from a clock that counts through sleep. */
@@ -729,7 +653,7 @@ class VaultViewModel : ViewModel() {
         autoLockJob?.cancel()
         autoLockJob = viewModelScope.launch {
             delay(lockDelayMs)
-            lockWhenIdle()
+            lockVault()
         }
     }
 
@@ -737,17 +661,13 @@ class VaultViewModel : ViewModel() {
     // before any vault screen is shown.
     fun onAppForegrounded(now: Long) {
         autoLockJob?.cancel()
-        if (session != null && AutoLock.isDue(backgroundedAt, now, lockDelayMs)) lockWhenIdle()
+        if (session != null && AutoLock.isDue(backgroundedAt, now, lockDelayMs)) lockVault()
         backgroundedAt = null
     }
 
-    private fun lockWhenIdle() {
-        if (_isSaving.value == true) lockPending = true else lockVault()
-    }
-
+    // Fine during a save: the save finishes without touching the screen.
     fun lockVault() {
         autoLockJob?.cancel()
-        lockPending = false
         session?.close()
         session = null
         discardEnrolmentPassword()
