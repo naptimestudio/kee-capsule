@@ -1,5 +1,6 @@
 package io.github.capsuleentropy.keecapsule.data.util
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,5 +44,15 @@ class AutoLockTest {
     @Test
     fun `an immediate delay is due at once`() {
         assertTrue(AutoLock.isDue(backgroundedAt = 7_000L, now = 7_000L, delayMs = 0L))
+    }
+
+    @Test
+    fun `a held lock waits at least the longest delay`() {
+        assertEquals(LockDelay.MINUTES_5.millis, AutoLock.delayFor(0L, held = true))
+    }
+
+    @Test
+    fun `without a hold the chosen delay stands`() {
+        assertEquals(DELAY, AutoLock.delayFor(DELAY, held = false))
     }
 }

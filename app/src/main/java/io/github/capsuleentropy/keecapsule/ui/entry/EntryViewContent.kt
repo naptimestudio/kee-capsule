@@ -46,7 +46,7 @@ internal fun EntryViewContent(
     onOpenUrl: (String) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        EntryIcon(title = entry.title, customIcon = entry.customIcon, size = 56.dp)
+        EntryIcon(customIcon = entry.customIcon, size = 56.dp)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(

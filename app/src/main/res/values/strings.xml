@@ -64,6 +64,14 @@
     <string name="remove_database_title">Remove from Databases?</string>
     <string name="rename">Rename</string>
     <string name="rename_database">Rename Database</string>
+    <string name="change_icon">Change icon</string>
+    <string name="choose_icon">Choose an icon</string>
+    <string name="icon_from_gallery">Choose from gallery</string>
+    <string name="icon_use_default">Use default icon</string>
+    <string name="icons_in_database">Icons in this database</string>
+    <string name="icon_position">Icon %1$d of %2$d</string>
+    <string name="error_read_image">That image couldn\'t be read</string>
+    <string name="error_change_icon">Couldn\'t change the icon</string>
     <string name="rename_group">Rename Group</string>
     <string name="reset_defaults">Reset to Defaults</string>
     <string name="save">Save</string>

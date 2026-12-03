@@ -12,4 +12,9 @@ object AutoLock {
         if (backgroundedAt == null) return false
         return now < backgroundedAt || now - backgroundedAt >= delayMs
     }
+
+    /** While one of the app's own pickers is open ([held]), coming back from it must not lock. */
+    fun delayFor(delayMs: Long, held: Boolean): Long = if (held) maxOf(delayMs, heldDelayMs) else delayMs
+
+    private val heldDelayMs = LockDelay.entries.maxOf { it.millis }
 }

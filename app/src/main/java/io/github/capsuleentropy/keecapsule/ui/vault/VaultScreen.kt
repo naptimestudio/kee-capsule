@@ -48,18 +48,24 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
 import io.github.capsuleentropy.keecapsule.data.model.SearchResultItem
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.MoveTarget
 import io.github.capsuleentropy.keecapsule.ui.components.ActionIcon
 import io.github.capsuleentropy.keecapsule.ui.components.FlatTextField
+import io.github.capsuleentropy.keecapsule.ui.components.IconPickerDialog
 import io.github.capsuleentropy.keecapsule.ui.components.LoadingBar
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import java.util.UUID
 
 internal interface VaultActions {
     fun onBack()
     fun onLock()
     fun onRename(newName: String)
+    fun availableIcons(): Map<UUID, ByteArray>
+    fun onChooseGroupIcon(choice: IconChoice)
+    fun onPickGroupIconFromGallery()
     fun onQueryChange(query: String)
     fun onOpenGroup(group: KeePassGroup)
     fun onOpenEntry(entry: KeePassEntry)
@@ -105,6 +111,7 @@ internal fun VaultScreen(
     modifier: Modifier = Modifier,
 ) {
     var renaming by rememberSaveable { mutableStateOf(false) }
+    var pickingIcon by rememberSaveable { mutableStateOf(false) }
     var moveRequest by rememberSaveable(stateSaver = MoveRequestSaver) { mutableStateOf<MoveRequest?>(null) }
     val groupListStates = rememberSaveableStateHolder()
     val focusManager = LocalFocusManager.current
@@ -128,9 +135,11 @@ internal fun VaultScreen(
                 canGoBack = canGoBack,
                 reorderEnabled = !isSaving,
                 canRename = group != null,
+                canChangeIcon = group != null,
                 canReorder = canReorder,
                 onBack = actions::onBack,
                 onRename = { renaming = true },
+                onChangeIcon = { pickingIcon = true },
                 onReorder = actions::onStartReorder,
                 onLock = actions::onLock,
             )
@@ -229,6 +238,18 @@ internal fun VaultScreen(
                 movingEntry?.let { actions.onMoveEntry(it, uuid) }
             },
             onCancel = { moveRequest = null },
+        )
+    }
+
+    if (pickingIcon) {
+        // Read each time the dialog opens, as a save can add icons while the screen stays up.
+        val icons = remember { actions.availableIcons() }
+        IconPickerDialog(
+            icons = icons,
+            onChooseExisting = { actions.onChooseGroupIcon(IconChoice.Existing(it)) },
+            onChooseGallery = actions::onPickGroupIconFromGallery,
+            onUseDefault = { actions.onChooseGroupIcon(IconChoice.Default) },
+            onDismiss = { pickingIcon = false },
         )
     }
 
@@ -363,9 +384,11 @@ private fun VaultTopBar(
     canGoBack: Boolean,
     reorderEnabled: Boolean,
     canRename: Boolean,
+    canChangeIcon: Boolean,
     canReorder: Boolean,
     onBack: () -> Unit,
     onRename: () -> Unit,
+    onChangeIcon: () -> Unit,
     onReorder: () -> Unit,
     onLock: () -> Unit,
 ) {
@@ -399,11 +422,12 @@ private fun VaultTopBar(
             Icon(painterResource(R.drawable.ic_lock), contentDescription = stringResource(R.string.lock_vault))
         }
         OverflowMenu(
-            items = if (canReorder) {
-                listOf(OverflowMenuItem(R.string.reorder, R.drawable.ic_swap_vert, onClick = onReorder))
-            } else {
-                emptyList()
-            },
+            items = listOfNotNull(
+                OverflowMenuItem(R.string.change_icon, R.drawable.ic_edit, onClick = onChangeIcon)
+                    .takeIf { canChangeIcon },
+                OverflowMenuItem(R.string.reorder, R.drawable.ic_swap_vert, onClick = onReorder)
+                    .takeIf { canReorder },
+            ),
             enabled = reorderEnabled,
         )
     }
@@ -444,6 +468,9 @@ private val previewActions = object : VaultActions {
     override fun onBack() {}
     override fun onLock() {}
     override fun onRename(newName: String) {}
+    override fun availableIcons(): Map<UUID, ByteArray> = emptyMap()
+    override fun onChooseGroupIcon(choice: IconChoice) {}
+    override fun onPickGroupIconFromGallery() {}
     override fun onQueryChange(query: String) {}
     override fun onOpenGroup(group: KeePassGroup) {}
     override fun onOpenEntry(entry: KeePassEntry) {}

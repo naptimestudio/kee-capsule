@@ -5,7 +5,7 @@ import app.keemobile.kotpass.database.Credentials
 import app.keemobile.kotpass.database.KeePassDatabase
 import java.util.UUID
 
-class VaultSession(val uri: Uri, var database: KeePassDatabase, val customIcons: Map<UUID, ByteArray> = emptyMap()) {
+class VaultSession(val uri: Uri, var database: KeePassDatabase, var customIcons: Map<UUID, ByteArray> = emptyMap()) {
     fun getCredentials(): Credentials = database.credentials
 
     /**

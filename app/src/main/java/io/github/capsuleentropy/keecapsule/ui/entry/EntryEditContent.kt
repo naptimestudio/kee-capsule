@@ -1,10 +1,15 @@
 package io.github.capsuleentropy.keecapsule.ui.entry
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -30,16 +36,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.capsuleentropy.keecapsule.R
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.NameError
 import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
 import io.github.capsuleentropy.keecapsule.ui.components.ActionIcon
 import io.github.capsuleentropy.keecapsule.ui.components.CardGroup
+import io.github.capsuleentropy.keecapsule.ui.components.EntryIcon
 import io.github.capsuleentropy.keecapsule.ui.components.FlatTextField
+import io.github.capsuleentropy.keecapsule.ui.components.IconPickerDialog
 import io.github.capsuleentropy.keecapsule.ui.components.PasswordVisibilityToggle
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import java.util.UUID
 
 @Composable
-internal fun EntryEditContent(
+internal fun ColumnScope.EntryEditContent(
     draft: EntryDraft,
     isNew: Boolean,
     fieldErrors: List<NameError?>,
@@ -51,13 +61,47 @@ internal fun EntryEditContent(
     onSetUpOtp: () -> Unit,
     onEditOtp: () -> Unit,
     onRemoveOtp: () -> Unit,
+    iconBytes: ByteArray?,
+    availableIcons: Map<UUID, ByteArray>,
+    onChooseIcon: (IconChoice) -> Unit,
+    onPickIconFromGallery: () -> Unit,
 ) {
     var passwordRevealed by rememberSaveable { mutableStateOf(false) }
     val titleFocus = remember { FocusRequester() }
     val fieldColour = KeeCapsuleTheme.colors.fieldBackground
     val iconTint = KeeCapsuleTheme.colors.icon
 
+    var pickingIcon by rememberSaveable { mutableStateOf(false) }
+
     if (isNew) LaunchedEffect(Unit) { titleFocus.requestFocus() }
+
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterHorizontally)
+            .padding(top = 8.dp)
+            .clickable(onClickLabel = stringResource(R.string.change_icon)) { pickingIcon = true },
+    ) {
+        EntryIcon(customIcon = iconBytes, size = 72.dp)
+        Icon(
+            painter = painterResource(R.drawable.ic_edit),
+            contentDescription = null,
+            tint = KeeCapsuleTheme.colors.icon,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(24.dp)
+                .background(KeeCapsuleTheme.colors.fieldBackground, CircleShape)
+                .padding(4.dp),
+        )
+    }
+    if (pickingIcon) {
+        IconPickerDialog(
+            icons = availableIcons,
+            onChooseExisting = { onChooseIcon(IconChoice.Existing(it)) },
+            onChooseGallery = onPickIconFromGallery,
+            onUseDefault = { onChooseIcon(IconChoice.Default) },
+            onDismiss = { pickingIcon = false },
+        )
+    }
 
     LabeledField(stringResource(R.string.title)) {
         FlatTextField(

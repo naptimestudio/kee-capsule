@@ -28,8 +28,10 @@ internal class AppLockViewModel(application: Application) : AndroidViewModel(app
     private var leftForHold = false
 
     /**
-     * Set while one of the app's file pickers is open: coming back from it must not lock the app,
-     * even with "Lock after: Immediately", but the user may wander off from there.
+     * Set while one of the app's file or photo pickers is open: coming back from it must not lock
+     * the app or the vault, even with "Lock after: Immediately", but the user may wander off from
+     * there. Cleared by the picker's result, not on return to the app: a photo picker that leaves the
+     * app visible behind it is still open then, and the user may leave again from it.
      */
     var holdLock = false
 
@@ -39,8 +41,7 @@ internal class AppLockViewModel(application: Application) : AndroidViewModel(app
     }
 
     fun onAppForegrounded(now: Long) {
-        var delayMs = AppPreferences.lockDelay(getApplication()).millis
-        if (leftForHold) delayMs = maxOf(delayMs, HELD_DELAY_MS)
+        val delayMs = AutoLock.delayFor(AppPreferences.lockDelay(getApplication()).millis, leftForHold)
         if (AppLockPreferences.isEnabled(getApplication()) && AutoLock.isDue(backgroundedAt, now, delayMs)) {
             _locked.value = true
         }
@@ -87,10 +88,5 @@ internal class AppLockViewModel(application: Application) : AndroidViewModel(app
             val saved = withContext(Dispatchers.Default) { AppLockPreferences.setPin(context, pin) }
             onDone(saved)
         }
-    }
-
-    private companion object {
-        // The longest "Lock after" choice.
-        const val HELD_DELAY_MS = 300_000L
     }
 }

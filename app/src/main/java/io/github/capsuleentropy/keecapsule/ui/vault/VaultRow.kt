@@ -61,7 +61,7 @@ internal fun entrySubtitle(entry: KeePassEntry): String =
     entry.username.ifEmpty { stringResource(R.string.no_username) }
 
 @Composable
-private fun NodeIcon(title: String, customIcon: ByteArray?, isGroup: Boolean) {
+private fun NodeIcon(customIcon: ByteArray?, isGroup: Boolean) {
     if (isGroup && customIcon == null) {
         Icon(
             painter = painterResource(R.drawable.ic_folder),
@@ -72,7 +72,7 @@ private fun NodeIcon(title: String, customIcon: ByteArray?, isGroup: Boolean) {
                 .padding(4.dp),
         )
     } else {
-        EntryIcon(title = title, customIcon = customIcon, size = 40.dp)
+        EntryIcon(customIcon = customIcon, size = 40.dp)
     }
 }
 
@@ -95,7 +95,7 @@ private fun NodeCard(
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(12.dp),
     ) {
-        NodeIcon(title = title, customIcon = customIcon, isGroup = isGroup)
+        NodeIcon(customIcon = customIcon, isGroup = isGroup)
         Column(
             Modifier
                 .weight(1f)

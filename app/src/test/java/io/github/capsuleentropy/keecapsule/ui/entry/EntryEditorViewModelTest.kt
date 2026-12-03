@@ -3,12 +3,14 @@ package io.github.capsuleentropy.keecapsule.ui.entry
 import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
 import io.github.capsuleentropy.keecapsule.data.util.TotpSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class EntryEditorViewModelTest {
 
@@ -270,5 +272,55 @@ class EntryEditorViewModelTest {
         editor.stopEditing()
 
         assertTrue(editor.advancedExpanded)
+    }
+
+    @Test
+    fun `choosing another icon marks the draft as edited`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+        val stored = UUID.randomUUID()
+
+        editor.setIcon(IconChoice.Existing(stored), mapOf(stored to byteArrayOf(1, 2, 3)))
+
+        assertTrue(editor.hasChanges)
+    }
+
+    @Test
+    fun `choosing the icon the entry already has is no change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry.copy(customIcon = byteArrayOf(1, 2, 3)))
+        val stored = UUID.randomUUID()
+
+        editor.setIcon(IconChoice.Existing(stored), mapOf(stored to byteArrayOf(1, 2, 3)))
+
+        assertFalse(editor.hasChanges)
+    }
+
+    @Test
+    fun `choosing the default for an entry without a custom icon is no change`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+
+        editor.setIcon(IconChoice.Default, emptyMap())
+
+        assertFalse(editor.hasChanges)
+    }
+
+    @Test
+    fun `a new draft keeps the icon unchanged`() {
+        val editor = EntryEditorViewModel()
+        editor.beginEditing(entry)
+
+        assertEquals(IconChoice.Unchanged, editor.draft.icon)
+    }
+
+    @Test
+    fun `draft toString leaves out the image bytes`() {
+        val text = EntryDraft(icon = IconChoice.New(byteArrayOf(7, 8, 9))).toString()
+
+        assertFalse(text.contains("[B"))
+        assertFalse(text.contains("7, 8, 9"))
+        assertFalse(text.contains("070809"))
+        assertFalse(text.contains("BwgJ"))
     }
 }

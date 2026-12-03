@@ -26,6 +26,7 @@ import io.github.capsuleentropy.keecapsule.data.model.VaultSession
 import io.github.capsuleentropy.keecapsule.data.repository.KdbxRepository
 import io.github.capsuleentropy.keecapsule.data.util.AutoLock
 import io.github.capsuleentropy.keecapsule.data.util.CustomFields
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.KdbxIconHelper
 import io.github.capsuleentropy.keecapsule.data.util.LockDelay
 import io.github.capsuleentropy.keecapsule.data.util.MoveTarget
@@ -390,6 +391,7 @@ class VaultViewModel : ViewModel() {
         newNotes: String,
         newCustomFields: List<CustomField>,
         newOtp: OtpEdit,
+        newIcon: IconChoice = IconChoice.Unchanged,
         onComplete: (Boolean) -> Unit = {},
     ) {
         val currentSession = session ?: return
@@ -397,10 +399,13 @@ class VaultViewModel : ViewModel() {
         val entryUuid = if (uuidString.isNullOrEmpty()) UUID.randomUUID() else UUID.fromString(uuidString)
         val protectedPassword = ProtectedValue.fromText(newPassword)
 
-        commitChange(context, R.string.error_save_entry, onComplete, change = { database ->
+        commitChange(context, R.string.error_save_entry, onComplete, change = { stored ->
+            val icon = KdbxIconHelper.resolve(stored, newIcon)
+            val database = icon?.database ?: stored
             if (uuidString.isNullOrEmpty()) {
                 val newEntry = Entry(
                     uuid = entryUuid,
+                    customIconUuid = icon?.uuid,
                     fields = CustomFields.write(
                         existing = null,
                         title = newTitle,
@@ -416,10 +421,10 @@ class VaultViewModel : ViewModel() {
                     copy(entries = entries + newEntry)
                 }
             } else {
-                // Update existing entry. Only the fields change: attachments, the icon and the
-                // rest stay. Fields deleted or renamed in the app are gone from the file.
+                // Update existing entry. Only the fields and a chosen icon change: attachments and
+                // the rest stay. Fields deleted or renamed in the app are gone from the file.
                 VaultEdit.modifyEntry(database.requireEntry(entryUuid), entryUuid) {
-                    copy(
+                    (if (icon != null) KdbxIconHelper.setEntryIcon(this, icon.uuid) else this).copy(
                         fields = CustomFields.write(
                             existing = fields,
                             title = newTitle,
@@ -472,6 +477,20 @@ class VaultViewModel : ViewModel() {
         }
     }
 
+    /**
+     * For the root this is the root folder's icon, which KeePass shows for the database. The group is
+     * named rather than taken as the open one, as a picked image arrives later, when the user may
+     * have moved on.
+     */
+    fun setGroupIcon(context: Context, groupUuid: String, choice: IconChoice, onComplete: (Boolean) -> Unit = {}) {
+        val uuid = UUID.fromString(groupUuid)
+        commitChange(context, R.string.error_change_icon, onComplete) { database ->
+            KdbxIconHelper.changeGroupIcon(database.requireGroup(uuid), uuid, choice)
+        }
+    }
+
+    fun availableCustomIcons(): Map<UUID, ByteArray> = session?.customIcons.orEmpty()
+
     /** Renames the database (the name in the file's metadata); the root folder keeps its own name. */
     fun renameDatabase(context: Context, newName: String, onComplete: (Boolean) -> Unit = {}) {
         commitChange(context, R.string.error_rename, onComplete) { database ->
@@ -496,8 +515,12 @@ class VaultViewModel : ViewModel() {
             try {
                 val updatedDatabase = withContext(Dispatchers.IO) {
                     val updated = change(currentSession.database)
-                    KdbxRepository(context).saveDatabase(currentSession.uri, updated)
-                    currentSession.database = updated
+                    // An unchanged database isn't saved, so sync apps get no new version for nothing.
+                    if (updated !== currentSession.database) {
+                        KdbxRepository(context).saveDatabase(currentSession.uri, updated)
+                        currentSession.database = updated
+                        currentSession.customIcons = KdbxIconHelper.getCustomIcons(updated)
+                    }
                     updated
                 }
                 success = true

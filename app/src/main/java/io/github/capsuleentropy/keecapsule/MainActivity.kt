@@ -24,6 +24,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import io.github.capsuleentropy.keecapsule.data.util.AppPreferences
+import io.github.capsuleentropy.keecapsule.data.util.AutoLock
 import io.github.capsuleentropy.keecapsule.ui.applock.AppLockScreen
 import io.github.capsuleentropy.keecapsule.ui.applock.AppLockViewModel
 import io.github.capsuleentropy.keecapsule.ui.bottombar.AppBottomBar
@@ -134,8 +135,9 @@ class MainActivity : AppCompatActivity() {
         // A rotation recreates the activity; it is not a trip to the background.
         if (!isChangingConfigurations) {
             val now = SystemClock.elapsedRealtime()
+            val delayMs = AutoLock.delayFor(AppPreferences.lockDelay(this).millis, appLockViewModel.holdLock)
             appLockViewModel.onAppBackgrounded(now)
-            vaultViewModel.onAppBackgrounded(now, AppPreferences.lockDelay(this).millis)
+            vaultViewModel.onAppBackgrounded(now, delayMs)
         }
     }
 
@@ -150,6 +152,8 @@ class MainActivity : AppCompatActivity() {
         val current = navController.currentDestination?.id
         if (current == R.id.settingsFragment || current == R.id.homeFragment) return
         closeCreateDrawer()
+        // A picker opened from the screens closed here can no longer deliver the result that ends the hold.
+        appLockViewModel.holdLock = false
         navController.popBackStack(R.id.homeFragment, false)
     }
 

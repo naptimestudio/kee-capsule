@@ -24,6 +24,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.TotpSettings
 import io.github.capsuleentropy.keecapsule.ui.components.ConfirmDialog
 import io.github.capsuleentropy.keecapsule.ui.otp.OtpBottomSheetDialogFragment
@@ -31,9 +32,11 @@ import io.github.capsuleentropy.keecapsule.ui.otp.OtpSheetViewModel
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordBottomSheetDialogFragment
 import io.github.capsuleentropy.keecapsule.ui.password.PasswordSheetViewModel
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import io.github.capsuleentropy.keecapsule.ui.util.IconImagePicker
 import io.github.capsuleentropy.keecapsule.ui.util.copyToClipboard
 import io.github.capsuleentropy.keecapsule.ui.vault.VaultViewModel
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /**
  * Hosts [EntryDetailsScreen] for the selected entry, or for a new one when none is selected.
@@ -53,6 +56,8 @@ class EntryDetailsFragment :
     private var confirmingDiscard by mutableStateOf(false)
 
     private var confirmingDelete by mutableStateOf(false)
+
+    private val iconPicker = IconImagePicker(this) { bytes -> onChooseIcon(IconChoice.New(bytes)) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
@@ -194,6 +199,7 @@ class EntryDetailsFragment :
             newNotes = draft.notes,
             newCustomFields = draft.customFields.map { it.toCustomField() },
             newOtp = draft.otp,
+            newIcon = draft.icon,
             onComplete = { success -> if (success) editor.stopEditing() },
         )
     }
@@ -217,6 +223,12 @@ class EntryDetailsFragment :
         PasswordBottomSheetDialogFragment()
             .show(childFragmentManager, "PasswordBottomSheetDialogFragment")
     }
+
+    override fun availableIcons(): Map<UUID, ByteArray> = viewModel.availableCustomIcons()
+
+    override fun onChooseIcon(choice: IconChoice) = editor.setIcon(choice, viewModel.availableCustomIcons())
+
+    override fun onPickIconFromGallery() = iconPicker.launch()
 
     override fun onSetUpOtp() = openOtpSheet(null)
 

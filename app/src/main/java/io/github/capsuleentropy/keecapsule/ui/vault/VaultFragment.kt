@@ -19,10 +19,13 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.KeePassGroup
 import io.github.capsuleentropy.keecapsule.data.model.SearchResultItem
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
 import io.github.capsuleentropy.keecapsule.data.util.Totp
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import io.github.capsuleentropy.keecapsule.ui.util.IconImagePicker
 import io.github.capsuleentropy.keecapsule.ui.util.copyToClipboard
+import java.util.UUID
 
 /**
  * Hosts [VaultScreen]. The screen only draws; this fragment carries out what it asks for,
@@ -42,6 +45,23 @@ class VaultFragment :
     private var reorderDraft by mutableStateOf<ReorderDraft?>(null)
 
     private var clearFocusSignal by mutableIntStateOf(0)
+
+    // Saved, as Android may recreate the activity while the picker is open.
+    private var iconGroupUuid: String? = null
+
+    private val iconPicker = IconImagePicker(this) { bytes ->
+        iconGroupUuid?.let { viewModel.setGroupIcon(requireContext(), it, IconChoice.New(bytes)) }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        iconGroupUuid = savedInstanceState?.getString(STATE_ICON_GROUP)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_ICON_GROUP, iconGroupUuid)
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
@@ -120,6 +140,18 @@ class VaultFragment :
         } else {
             viewModel.renameCurrentGroup(requireContext(), trimmed)
         }
+    }
+
+    override fun availableIcons(): Map<UUID, ByteArray> = viewModel.availableCustomIcons()
+
+    override fun onChooseGroupIcon(choice: IconChoice) {
+        val group = currentGroup ?: return
+        viewModel.setGroupIcon(requireContext(), group.uuid, choice)
+    }
+
+    override fun onPickGroupIconFromGallery() {
+        iconGroupUuid = currentGroup?.uuid ?: return
+        iconPicker.launch()
     }
 
     override fun onQueryChange(query: String) = viewModel.search(query)
@@ -208,5 +240,9 @@ class VaultFragment :
         } else if (!viewModel.goBack()) {
             lockAndExit()
         }
+    }
+
+    private companion object {
+        const val STATE_ICON_GROUP = "icon_group"
     }
 }

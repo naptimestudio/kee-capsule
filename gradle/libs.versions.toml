@@ -13,6 +13,7 @@ biometric = "1.1.0"
 # Real org.json for unit tests; the android.jar one is a stub.
 json = "20260814"
 constraintlayout = "2.2.2"
+exifinterface = "1.4.1"
 kotpass = "0.13.0"
 ktlint = "1.8.0"
 material = "1.14.0"
@@ -36,6 +37,7 @@ json = { group = "org.json", name = "json", version.ref = "json" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
+androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 kotpass = { group = "app.keemobile", name = "kotpass", version.ref = "kotpass" }
 ktlint-cli = { group = "com.pinterest.ktlint", name = "ktlint-cli", version.ref = "ktlint" }

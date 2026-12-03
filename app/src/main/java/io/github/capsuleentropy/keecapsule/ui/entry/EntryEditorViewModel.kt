@@ -4,13 +4,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import app.keemobile.kotpass.constants.PredefinedIcon
 import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
 import io.github.capsuleentropy.keecapsule.data.util.CustomFields
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.NameError
 import io.github.capsuleentropy.keecapsule.data.util.OtpEdit
 import io.github.capsuleentropy.keecapsule.data.util.TotpSettings
+import io.github.capsuleentropy.keecapsule.data.util.unlessSameAs
+import java.util.UUID
 
 /**
  * An extra field as typed so far. [id] is a stable key for its row and its reveal state, as the
@@ -36,10 +40,11 @@ data class EntryDraft(
     val notes: String = "",
     val customFields: List<CustomFieldDraft> = emptyList(),
     val otp: OtpEdit = OtpEdit.Unchanged(ProtectedValue.EMPTY),
+    val icon: IconChoice = IconChoice.Unchanged,
 ) {
     /** Leaves the password, notes, the custom fields' values and the one-time code's key out. */
     override fun toString(): String =
-        "EntryDraft(title=$title, username=$username, url=$url, customFields=$customFields, otp=$otp)"
+        "EntryDraft(title=$title, username=$username, url=$url, customFields=$customFields, otp=$otp, icon=$icon)"
 
     companion object {
         fun from(entry: KeePassEntry) = EntryDraft(
@@ -76,6 +81,8 @@ class EntryEditorViewModel : ViewModel() {
     var advancedExpanded by mutableStateOf(false)
 
     private var original = EntryDraft()
+    private var originalIcon: ByteArray? = null
+    private var hasDefaultIcon = true
     private var started = false
     private var nextFieldId = 0L
 
@@ -87,9 +94,16 @@ class EntryEditorViewModel : ViewModel() {
 
     fun beginEditing(entry: KeePassEntry?) {
         original = entry?.let(EntryDraft::from) ?: EntryDraft()
+        originalIcon = entry?.customIcon
+        hasDefaultIcon = entry == null || (entry.customIcon == null && entry.iconIndex == PredefinedIcon.Key.ordinal)
         draft = original
         nextFieldId = original.customFields.size.toLong()
         isEditing = true
+    }
+
+    /** Picking the icon the entry already has is not a change, so Save stays as it was. */
+    fun setIcon(choice: IconChoice, icons: Map<UUID, ByteArray>) {
+        draft = draft.copy(icon = choice.unlessSameAs(originalIcon, hasDefaultIcon, icons))
     }
 
     fun addField() {
@@ -119,6 +133,8 @@ class EntryEditorViewModel : ViewModel() {
     fun stopEditing() {
         isEditing = false
         original = EntryDraft()
+        originalIcon = null
+        hasDefaultIcon = true
         draft = original
         nextFieldId = 0L
     }

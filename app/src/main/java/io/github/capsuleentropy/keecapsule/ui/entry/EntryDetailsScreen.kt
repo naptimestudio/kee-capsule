@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,11 +34,14 @@ import io.github.capsuleentropy.keecapsule.R
 import io.github.capsuleentropy.keecapsule.data.model.CustomField
 import io.github.capsuleentropy.keecapsule.data.model.KeePassEntry
 import io.github.capsuleentropy.keecapsule.data.model.ProtectedValue
+import io.github.capsuleentropy.keecapsule.data.util.IconChoice
 import io.github.capsuleentropy.keecapsule.data.util.NameError
+import io.github.capsuleentropy.keecapsule.data.util.bytesOrNull
 import io.github.capsuleentropy.keecapsule.ui.components.LoadingBar
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenu
 import io.github.capsuleentropy.keecapsule.ui.components.OverflowMenuItem
 import io.github.capsuleentropy.keecapsule.ui.theme.KeeCapsuleTheme
+import java.util.UUID
 
 interface EntryDetailsActions {
     fun onBack()
@@ -54,6 +58,9 @@ interface EntryDetailsActions {
     fun onRemoveOtp()
     fun onToggleAdvanced()
     fun onAddField()
+    fun availableIcons(): Map<UUID, ByteArray>
+    fun onChooseIcon(choice: IconChoice)
+    fun onPickIconFromGallery()
 }
 
 /**
@@ -73,6 +80,9 @@ fun EntryDetailsScreen(
     advancedExpanded: Boolean = false,
     fieldErrors: List<NameError?> = emptyList(),
 ) {
+    // The icons stored in the database only change on save, so reading them once per edit is enough.
+    val availableIcons = remember(isEditing) { if (isEditing) actions.availableIcons() else emptyMap() }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -118,6 +128,10 @@ fun EntryDetailsScreen(
                     onSetUpOtp = actions::onSetUpOtp,
                     onEditOtp = actions::onEditOtp,
                     onRemoveOtp = actions::onRemoveOtp,
+                    iconBytes = draft.icon.bytesOrNull(entry?.customIcon, availableIcons),
+                    availableIcons = availableIcons,
+                    onChooseIcon = actions::onChooseIcon,
+                    onPickIconFromGallery = actions::onPickIconFromGallery,
                 )
             } else if (entry != null) {
                 EntryViewContent(
@@ -208,6 +222,9 @@ private val previewActions = object : EntryDetailsActions {
     override fun onRemoveOtp() {}
     override fun onToggleAdvanced() {}
     override fun onAddField() {}
+    override fun availableIcons(): Map<UUID, ByteArray> = emptyMap()
+    override fun onChooseIcon(choice: IconChoice) {}
+    override fun onPickIconFromGallery() {}
 }
 
 private val previewEntry = KeePassEntry(
