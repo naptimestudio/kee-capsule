@@ -69,6 +69,22 @@ The app holds passwords, so these are not optional:
 - Search must never match passwords or notes.
 - Do not add the `INTERNET` permission, or any library that does.
 
+## Releasing
+
+Releases are signed APKs on GitHub Releases, and F-Droid builds its own copy from the tag.
+
+1. In `app/build.gradle.kts`, raise `versionCode` and set `versionName`.
+2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters at most).
+3. Commit, then tag `v<versionName>` (for example `v1.0.0`) and push the tag. The release workflow
+   refuses a tag that does not match `versionName`.
+
+The workflow reads these repository secrets: `RELEASE_KEYSTORE_BASE64` (the keystore, base64
+encoded), `RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_ALIAS`.
+
+To build a signed APK locally, set `KEECAPSULE_KEYSTORE_PATH`, `KEECAPSULE_KEYSTORE_PASSWORD` and
+`KEECAPSULE_KEY_ALIAS`, then run `./gradlew :app:assembleRelease`.
+Without them the APK is unsigned. Never commit a keystore or a password.
+
 ## Pull requests
 
 - Use the pull request template (Description, Changes, How to Test, Notes).

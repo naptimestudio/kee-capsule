@@ -13,6 +13,7 @@ about trade names and product names).
 These files are examples of what is covered, not a complete list:
 
 - `app/src/main/ic_launcher-playstore.png`
+- `fastlane/metadata/android/*/images/icon.png`: the store listing icon (fastlane fixes this name)
 - `app/src/main/res/**/ic_launcher*`: all densities and variants, including any future
   monochrome icon
 - `app/src/main/res/**/img_logo*`: including dark versions in `-night` resource folders

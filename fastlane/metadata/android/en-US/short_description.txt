@@ -1,0 +1,1 @@
+Open and edit KeePass password databases, with no internet access

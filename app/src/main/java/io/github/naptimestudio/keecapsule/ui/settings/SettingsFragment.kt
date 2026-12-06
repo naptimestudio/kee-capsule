@@ -501,7 +501,7 @@ private fun SettingsScreenPreview() {
             quickUnlock = previewQuickUnlock,
             onQuickUnlockEnabledChange = {},
             onQuickUnlockChange = { _, _ -> },
-            versionName = "1.0",
+            versionName = "1.0.0",
         )
     }
 }
@@ -524,7 +524,7 @@ private fun SettingsScreenDarkPreview() {
             quickUnlock = previewQuickUnlock,
             onQuickUnlockEnabledChange = {},
             onQuickUnlockChange = { _, _ -> },
-            versionName = "1.0",
+            versionName = "1.0.0",
         )
     }
 }

@@ -1,5 +1,5 @@
 name: Set up Java
-description: Installs the JDK that runs Gradle. The app's Java 11 toolchain is downloaded by the Foojay resolver in settings.gradle.kts if the runner doesn't have it.
+description: Installs the JDK that runs Gradle and compiles the app.
 
 inputs:
   java-distribution:

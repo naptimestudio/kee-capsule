@@ -1,0 +1,26 @@
+Kee Capsule opens and edits KeePass (.kdbx) password databases. It has no internet access: your database stays wherever you keep it, and the app never sends it anywhere.
+
+<b>Features</b>
+<ul>
+<li>Create a new database or open an existing one through Android's file picker</li>
+<li>Browse, add, edit, rename and delete entries and groups, with KeePass icons and custom icons</li>
+<li>Search entry titles, usernames, websites and group names (never passwords or notes)</li>
+<li>Quick copy of a username, password or any field</li>
+<li>Password generator with a strength rating</li>
+<li>Quick unlock with your fingerprint, face or the phone's own lock</li>
+<li>Automatic locking when the app is in the background, and an optional app PIN</li>
+<li>Light and dark themes</li>
+</ul>
+
+Databases are unlocked with a master password; key files are not supported yet.
+
+<b>Privacy and security</b>
+<ul>
+<li>No internet permission</li>
+<li>No screenshots or screen recording: every window the app controls is marked secure</li>
+<li>Copied passwords and notes are marked sensitive and the clipboard is cleared after 15 seconds</li>
+<li>Quick unlock keys stay in the phone's secure hardware (Android Keystore)</li>
+<li>Backups are switched off, so nothing is copied to the cloud</li>
+</ul>
+
+Requires Android 8.0 or newer.

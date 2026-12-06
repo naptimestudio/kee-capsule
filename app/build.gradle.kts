@@ -7,7 +7,6 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(11)
     compilerOptions {
         allWarningsAsErrors = true
     }
@@ -24,11 +23,33 @@ configure<ApplicationExtension> {
         //noinspection OldTargetApi
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
+    }
+
+    // F-Droid rejects the encrypted dependency blob that Android Gradle Plugin adds by default.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    // F-Droid and CI build without these variables, so the release build stays unsigned then.
+    val keystorePath = providers.environmentVariable("KEECAPSULE_KEYSTORE_PATH").orNull
+    if (keystorePath != null) {
+        signingConfigs {
+            create("release") {
+                // PKCS12 keystores, keytool's default, have a single password for the store and the key.
+                val keystorePassword = providers.environmentVariable("KEECAPSULE_KEYSTORE_PASSWORD").get()
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = providers.environmentVariable("KEECAPSULE_KEY_ALIAS").get()
+                keyPassword = keystorePassword
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -1,0 +1,5 @@
+First release.
+- Open, create and edit KeePass (KDBX) databases
+- Search, password generator and quick copy
+- Quick unlock and automatic locking
+- No internet permission

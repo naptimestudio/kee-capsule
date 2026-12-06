@@ -50,4 +50,4 @@ body:
     id: out-of-scope
     attributes:
       label: Out of scope
-      description: Optional. Anything Claude should leave alone.
+      description: Optional. Anything that should stay as it is.
