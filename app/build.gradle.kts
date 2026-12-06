@@ -14,12 +14,12 @@ kotlin {
 }
 
 configure<ApplicationExtension> {
-    namespace = "io.github.capsuleentropy.keecapsule"
+    namespace = "io.github.naptimestudio.keecapsule"
     //noinspection GradleDependency
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.capsuleentropy.keecapsule"
+        applicationId = "io.github.naptimestudio.keecapsule"
         minSdk = 26
         //noinspection OldTargetApi
         targetSdk = 36

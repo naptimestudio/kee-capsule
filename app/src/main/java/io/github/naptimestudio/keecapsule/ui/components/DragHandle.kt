@@ -1,0 +1,44 @@
+package io.github.naptimestudio.keecapsule.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.naptimestudio.keecapsule.ui.theme.KeeCapsuleTheme
+
+/**
+ * The grey pill that marks a bottom sheet as draggable, at the Material 3 size of 32x4dp.
+ */
+@Composable
+internal fun DragHandle(modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(32.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 32.dp, height = 4.dp)
+                .background(
+                    KeeCapsuleTheme.colors.icon.copy(alpha = 0.4f),
+                    CircleShape,
+                ),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 360)
+@Composable
+private fun DragHandlePreview() {
+    KeeCapsuleTheme {
+        DragHandle()
+    }
+}

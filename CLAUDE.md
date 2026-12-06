@@ -20,7 +20,7 @@ above on every pull request.
 
 ## Code layout
 
-`app/src/main/java/io/github/capsuleentropy/keecapsule/`
+`app/src/main/java/io/github/naptimestudio/keecapsule/`
 
 - `data/`: models, the KDBX repository, and pure logic (`data/util`), which is where unit tests go.
 - `ui/<feature>/`: one folder per feature: `home`, `vault`, `entry`, `password`, `otp`,

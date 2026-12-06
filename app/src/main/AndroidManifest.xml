@@ -19,7 +19,7 @@
         android:theme="@style/Theme.AndroidKeepassLite">
         <!-- adjustResize: the screens move clear of the keyboard themselves (imePadding), so the window must not pan. -->
         <activity
-            android:name="io.github.capsuleentropy.keecapsule.MainActivity"
+            android:name="io.github.naptimestudio.keecapsule.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.AndroidKeepassLite"
             android:windowSoftInputMode="adjustResize">

@@ -78,5 +78,5 @@ Kee Capsule reads and writes databases with [kotpass](https://github.com/keemobi
 ## Licence
 
 The code is licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). The names
-"Kee Capsule" and "Capsule Entropy" and the app's logos and icons are not covered by that licence: see
+"Kee Capsule" and "Naptime Studio" and the app's logos and icons are not covered by that licence: see
 [TRADEMARKS.md](TRADEMARKS.md).

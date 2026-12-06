@@ -6,7 +6,7 @@
 
     <fragment
         android:id="@+id/homeFragment"
-        android:name="io.github.capsuleentropy.keecapsule.ui.home.HomeFragment"
+        android:name="io.github.naptimestudio.keecapsule.ui.home.HomeFragment"
         android:label="KeeCapsule">
         <action
             android:id="@+id/action_homeFragment_to_vaultFragment"
@@ -26,7 +26,7 @@
 
     <fragment
         android:id="@+id/vaultFragment"
-        android:name="io.github.capsuleentropy.keecapsule.ui.vault.VaultFragment"
+        android:name="io.github.naptimestudio.keecapsule.ui.vault.VaultFragment"
         android:label="Vault"
         tools:layout="@layout/fragment_vault" >
         <action
@@ -47,12 +47,12 @@
 
     <fragment
         android:id="@+id/entryDetailsFragment"
-        android:name="io.github.capsuleentropy.keecapsule.ui.entry.EntryDetailsFragment"
+        android:name="io.github.naptimestudio.keecapsule.ui.entry.EntryDetailsFragment"
         android:label="Entry Details" />
 
     <fragment
         android:id="@+id/settingsFragment"
-        android:name="io.github.capsuleentropy.keecapsule.ui.settings.SettingsFragment"
+        android:name="io.github.naptimestudio.keecapsule.ui.settings.SettingsFragment"
         android:label="Settings" />
 
 </navigation>
