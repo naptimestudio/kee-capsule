@@ -5,7 +5,14 @@ access: your database stays wherever you keep it, and the app never sends it any
 
 ## Screenshots
 
-<!-- Screenshots go here. -->
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Kee Capsule home">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Vault list with search, a group and an entry">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="Entry details with copy buttons and a hidden password">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="200" alt="Password generator with a strength rating">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="200" alt="Setting up a one-time code">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" width="200" alt="Kee Capsule settings">
+</p>
 
 ## Features
 
