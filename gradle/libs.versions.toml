@@ -5,11 +5,11 @@ coreKtx = "1.19.1"
 junit = "4.13.2"
 lifecycleRuntimeKtx = "2.10.0"
 activityCompose = "1.13.0"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 # Added mannualy
 activity = "1.13.0"
 appcompat = "1.8.0"
-biometric = "1.1.0"
+biometric = "1.4.0"
 # Real org.json for unit tests; the android.jar one is a stub.
 json = "20260814"
 constraintlayout = "2.2.2"
