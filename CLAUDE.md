@@ -33,7 +33,7 @@ above on every pull request.
 ## Conventions
 
 - **British English** in comments, KDoc, strings and commit messages (grey, colour, centre).
-- **Commits** follow Conventional Commits with a capitalised, imperative subject:
+- **Commits** follow Conventional Commits with an imperative subject:
   `feat: Add search to the vault`, `fix: Keep the custom icon after saving`.
 - **New UI in Compose.** A component starts private in its feature folder; it moves to
   `ui/components/` only when a second feature needs it.

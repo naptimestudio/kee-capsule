@@ -46,7 +46,7 @@ The full list is in [CLAUDE.md](CLAUDE.md), which applies to people as much as t
 used on this project. In short:
 
 - **British English** in comments, KDoc, strings and commit messages (grey, colour, centre).
-- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org) with a capitalised,
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org) with an
   imperative subject: `feat: Add search to the vault`, `fix: Keep the custom icon after saving`.
   At most 72 characters, with no full stop at the end. The types are `feat`, `fix`, `security`,
   `refactor`, `test`, `docs`, `ci`, `deps` and `chore`. Pull request titles follow the same format.
