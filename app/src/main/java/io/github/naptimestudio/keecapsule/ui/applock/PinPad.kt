@@ -38,6 +38,8 @@ import io.github.naptimestudio.keecapsule.data.util.PIN_MIN_LENGTH
 import io.github.naptimestudio.keecapsule.ui.theme.KeeCapsuleTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import java.security.SecureRandom
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The typed digits, in an array that can be wiped, never a String or saved state: create it with
@@ -86,7 +88,7 @@ internal class PinWaitState(initialMs: Long) {
     suspend fun run() {
         snapshotFlow { deadline }.collectLatest {
             while (now < it) {
-                delay(TICK_MS)
+                delay(TICK_MS.milliseconds)
                 now = SystemClock.elapsedRealtime()
             }
         }
@@ -105,11 +107,12 @@ internal fun rememberPinWait(initialMs: Long = 0L): PinWaitState {
 }
 
 @Composable
-internal fun PinEntry(state: PinEntryState, enabled: Boolean, modifier: Modifier = Modifier) {
+internal fun PinEntry(state: PinEntryState, shuffle: Boolean, enabled: Boolean, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         PinDots(length = state.length)
         Spacer(Modifier.height(24.dp))
         PinPad(
+            shuffle = shuffle,
             enabled = enabled,
             onDigit = state::append,
             onDelete = state::deleteLast,
@@ -138,16 +141,21 @@ private fun PinDots(length: Int) {
 }
 
 @Composable
-private fun PinPad(enabled: Boolean, onDigit: (Char) -> Unit, onDelete: () -> Unit) {
+private fun PinPad(shuffle: Boolean, enabled: Boolean, onDigit: (Char) -> Unit, onDelete: () -> Unit) {
+    val digits = remember {
+        val order = if (shuffle) ('0'..'9').shuffled(SecureRandom()) else "1234567890".toList()
+        order.chunked(3)
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        listOf("123", "456", "789").forEach { row ->
+        digits.take(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 row.forEach { digit -> PinKey(label = digit.toString(), enabled = enabled) { onDigit(digit) } }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Spacer(Modifier.size(KeySize))
-            PinKey(label = "0", enabled = enabled) { onDigit('0') }
+            PinKey(label = digits[3][0].toString(), enabled = enabled) { onDigit(digits[3][0]) }
             PinKey(
                 label = "⌫",
                 description = stringResource(R.string.app_lock_delete_digit),
@@ -189,6 +197,6 @@ private fun PinEntryPreview() {
                 append('2')
             }
         }
-        PinEntry(state = state, enabled = true)
+        PinEntry(state = state, shuffle = false, enabled = true)
     }
 }

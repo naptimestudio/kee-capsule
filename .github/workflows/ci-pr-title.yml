@@ -1,0 +1,35 @@
+name: CI PR title
+
+on:
+  pull_request:
+    # synchronize too: as a required check, it has to report on every push.
+    types: [opened, edited, reopened, synchronize]
+
+# Least privilege: only reads the hook script.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Dependabot writes its own titles ("Bump ..."), which don't follow the format.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: Check PR title
+        # The title comes in through env, never as ${{ }} inside the script: anyone opening a PR
+        # controls the title, and inlining it would let them inject shell commands.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title"
+          bash scripts/commit-msg.sh "$RUNNER_TEMP/pr-title"

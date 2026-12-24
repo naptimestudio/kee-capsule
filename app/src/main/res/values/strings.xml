@@ -198,6 +198,7 @@
     <string name="app_lock_pin_failed">The PIN could not be saved. Try again.</string>
     <string name="app_lock_pin_length">Use 6 to 10 digits</string>
     <string name="app_lock_pin_mismatch">The PINs don\'t match. Try again.</string>
+    <string name="app_lock_shuffle_pin_pad">Shuffle PIN keypad</string>
     <string name="app_lock_wait">Too many attempts. Try again in %1$s.</string>
     <string name="app_lock_wrong_pin">Wrong PIN</string>
     <string name="next">Next</string>

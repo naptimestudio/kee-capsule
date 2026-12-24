@@ -42,7 +42,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var navHost: NavHostFragment
     private val navController: NavController get() = navHost.navController
-
     private var barVisible by mutableStateOf(false)
     private var vaultOpen by mutableStateOf(false)
     private var selectedTab by mutableStateOf(BottomBarTab.Main)
@@ -82,9 +81,11 @@ class MainActivity : AppCompatActivity() {
             KeeCapsuleTheme {
                 val locked by appLockViewModel.locked.collectAsState()
                 if (locked) {
+                    val shufflePinPad = remember { AppPreferences.shufflePinPad(this@MainActivity) }
                     val waitMs = remember { appLockViewModel.remainingWaitMs() }
                     AppLockScreen(
                         initialWaitMs = waitMs,
+                        shufflePinPad = shufflePinPad,
                         onSubmitPin = { pin, onResult ->
                             appLockViewModel.checkPin(pin, unlockOnSuccess = true, onResult = onResult)
                         },
