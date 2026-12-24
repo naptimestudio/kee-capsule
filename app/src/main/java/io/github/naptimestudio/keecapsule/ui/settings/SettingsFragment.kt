@@ -64,10 +64,6 @@ import io.github.naptimestudio.keecapsule.ui.components.FlatSwitch
 import io.github.naptimestudio.keecapsule.ui.theme.KeeCapsuleTheme
 import io.github.naptimestudio.keecapsule.ui.util.QuickUnlockAvailability
 
-/**
- * App-wide settings. Reachable from the bottom bar both on Home and inside a vault, so it must
- * not depend on a vault being open.
- */
 class SettingsFragment : Fragment() {
     private val appLockViewModel: AppLockViewModel by activityViewModels()
 
@@ -79,7 +75,6 @@ class SettingsFragment : Fragment() {
         appLockOn = AppLockPreferences.isEnabled(requireContext())
     }
 
-    /** The quick unlock rows, or null when the phone cannot do quick unlock. */
     private fun loadQuickUnlock(context: Context): QuickUnlockSettings? {
         if (!QuickUnlockAvailability.isAvailable(context)) return null
         return QuickUnlockSettings(
@@ -99,6 +94,7 @@ class SettingsFragment : Fragment() {
                     val context = LocalContext.current
                     var themeMode by remember { mutableStateOf(AppPreferences.themeMode(context)) }
                     var lockDelay by remember { mutableStateOf(AppPreferences.lockDelay(context)) }
+                    var shufflePinPad by remember { mutableStateOf(AppPreferences.shufflePinPad(context)) }
                     var quickUnlock by remember { mutableStateOf(loadQuickUnlock(context)) }
                     val locked by appLockViewModel.locked.collectAsState()
                     // Not even a dialog, which the lock screen would not cover.
@@ -106,6 +102,7 @@ class SettingsFragment : Fragment() {
                     SettingsScreen(
                         themeMode = themeMode,
                         lockDelay = lockDelay,
+                        shufflePinPad = shufflePinPad,
                         appLockOn = appLockOn,
                         onCheckPin = { pin, onResult -> appLockViewModel.checkPin(pin, false, onResult) },
                         onSavePin = { pin, onDone ->
@@ -123,6 +120,8 @@ class SettingsFragment : Fragment() {
                         onAppLockOff = {
                             AppLockPreferences.turnOff(context)
                             appLockOn = false
+                            shufflePinPad = false
+                            AppPreferences.setShufflePinPad(context, false)
                         },
                         quickUnlock = quickUnlock,
                         onQuickUnlockEnabledChange = {
@@ -147,6 +146,10 @@ class SettingsFragment : Fragment() {
                             lockDelay = it
                             AppPreferences.setLockDelay(context, it)
                         },
+                        onShufflePinPadChange = {
+                            shufflePinPad = it
+                            AppPreferences.setShufflePinPad(context, it)
+                        },
                     )
                 }
             }
@@ -157,6 +160,7 @@ class SettingsFragment : Fragment() {
 private fun SettingsScreen(
     themeMode: ThemeMode,
     lockDelay: LockDelay,
+    shufflePinPad: Boolean,
     appLockOn: Boolean,
     onCheckPin: (pin: CharArray, onResult: (PinCheck) -> Unit) -> Unit,
     onSavePin: (pin: CharArray, onDone: () -> Unit) -> Unit,
@@ -165,6 +169,7 @@ private fun SettingsScreen(
     onAppLockOff: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onLockDelayChange: (LockDelay) -> Unit,
+    onShufflePinPadChange: (Boolean) -> Unit,
     quickUnlock: QuickUnlockSettings?,
     onQuickUnlockEnabledChange: (Boolean) -> Unit,
     onQuickUnlockChange: (uriString: String, on: Boolean) -> Unit,
@@ -230,6 +235,8 @@ private fun SettingsScreen(
                             onPinStepChange(if (on) PinStep.NewPin else PinStep.CurrentPin(turningOff = true))
                         },
                         onChangePin = { onPinStepChange(PinStep.CurrentPin(turningOff = false)) },
+                        shufflePinPad = shufflePinPad,
+                        onShufflePinPadChange = onShufflePinPadChange,
                     )
                 }
                 // Nothing about quick unlock shows on a phone that cannot do it.
@@ -265,6 +272,7 @@ private fun SettingsScreen(
     }
     PinDialogs(
         step = pinStep,
+        shufflePinPad = shufflePinPad,
         checkPin = onCheckPin,
         savePin = onSavePin,
         onCurrentPinCorrect = { turningOff ->
@@ -314,7 +322,6 @@ private fun SettingsScreen(
 @Composable
 private fun Section(title: String, row: @Composable () -> Unit) = Section(title, listOf(row))
 
-/** A section label above a card holding [rows]. */
 @Composable
 private fun Section(title: String, rows: List<@Composable () -> Unit>) {
     Column {
@@ -323,7 +330,6 @@ private fun Section(title: String, rows: List<@Composable () -> Unit>) {
     }
 }
 
-/** What Settings shows for quick unlock: whether it is on, and the known databases. */
 private data class QuickUnlockSettings(
     val enabled: Boolean,
     val items: List<QuickUnlockItem>,
@@ -336,10 +342,6 @@ private data class QuickUnlockItem(val uriString: String, val name: String, val 
 // How far the rows under quick unlock are indented, so they read as part of it.
 private val NestedIndent = 32.dp
 
-/**
- * Quick unlock as one setting: its own switch and, while that is on, the known databases indented
- * under it. One row of the card, so no dividers split it up.
- */
 @Composable
 private fun QuickUnlockSetting(
     settings: QuickUnlockSettings,
@@ -418,7 +420,13 @@ private fun SwitchSettingRow(
 }
 
 @Composable
-private fun AppLockSetting(on: Boolean, onCheckedChange: (Boolean) -> Unit, onChangePin: () -> Unit) {
+private fun AppLockSetting(
+    on: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    onChangePin: () -> Unit,
+    shufflePinPad: Boolean,
+    onShufflePinPadChange: (Boolean) -> Unit,
+) {
     Column {
         SwitchSettingRow(
             label = stringResource(R.string.app_lock),
@@ -427,6 +435,12 @@ private fun AppLockSetting(on: Boolean, onCheckedChange: (Boolean) -> Unit, onCh
             onCheckedChange = onCheckedChange,
         )
         if (on) {
+            SwitchSettingRow(
+                label = stringResource(R.string.app_lock_shuffle_pin_pad),
+                checked = shufflePinPad,
+                onCheckedChange = onShufflePinPadChange,
+                startPadding = NestedIndent,
+            )
             SettingRow(
                 label = stringResource(R.string.app_lock_change_pin),
                 value = "",
@@ -437,7 +451,6 @@ private fun AppLockSetting(on: Boolean, onCheckedChange: (Boolean) -> Unit, onCh
     }
 }
 
-/** A label on the left and its current value on the right; the row is clickable when [onClick] is given. */
 @Composable
 private fun SettingRow(label: String, value: String, onClick: (() -> Unit)? = null, startPadding: Dp = 16.dp) {
     Row(
@@ -490,12 +503,14 @@ private fun SettingsScreenPreview() {
         SettingsScreen(
             themeMode = ThemeMode.SYSTEM,
             lockDelay = LockDelay.MINUTE_1,
+            shufflePinPad = false,
             appLockOn = false,
             onCheckPin = { _, _ -> },
             onSavePin = { _, _ -> },
             pinStep = null,
             onPinStepChange = {},
             onAppLockOff = {},
+            onShufflePinPadChange = {},
             onThemeModeChange = {},
             onLockDelayChange = {},
             quickUnlock = previewQuickUnlock,
@@ -513,12 +528,14 @@ private fun SettingsScreenDarkPreview() {
         SettingsScreen(
             themeMode = ThemeMode.DARK,
             lockDelay = LockDelay.MINUTE_1,
+            shufflePinPad = true,
             appLockOn = true,
             onCheckPin = { _, _ -> },
             onSavePin = { _, _ -> },
             pinStep = null,
             onPinStepChange = {},
             onAppLockOff = {},
+            onShufflePinPadChange = {},
             onThemeModeChange = {},
             onLockDelayChange = {},
             quickUnlock = previewQuickUnlock,

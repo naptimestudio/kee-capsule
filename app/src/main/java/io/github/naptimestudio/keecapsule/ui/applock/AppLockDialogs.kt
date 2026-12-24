@@ -33,6 +33,7 @@ internal sealed interface PinStep {
 @Composable
 internal fun PinDialogs(
     step: PinStep?,
+    shufflePinPad: Boolean,
     checkPin: (pin: CharArray, onResult: (PinCheck) -> Unit) -> Unit,
     savePin: (pin: CharArray, onDone: () -> Unit) -> Unit,
     onCurrentPinCorrect: (turningOff: Boolean) -> Unit,
@@ -41,12 +42,18 @@ internal fun PinDialogs(
 ) {
     when (step) {
         is PinStep.CurrentPin -> CurrentPinDialog(
+            shufflePinPad = shufflePinPad,
             checkPin = checkPin,
             onCorrect = { onCurrentPinCorrect(step.turningOff) },
             onCancel = onDismiss,
         )
 
-        PinStep.NewPin -> ChoosePinDialog(savePin = savePin, onSaved = onPinSaved, onCancel = onDismiss)
+        PinStep.NewPin -> ChoosePinDialog(
+            shufflePinPad = shufflePinPad,
+            savePin = savePin,
+            onSaved = onPinSaved,
+            onCancel = onDismiss,
+        )
 
         null -> Unit
     }
@@ -54,6 +61,7 @@ internal fun PinDialogs(
 
 @Composable
 private fun CurrentPinDialog(
+    shufflePinPad: Boolean,
     checkPin: (CharArray, (PinCheck) -> Unit) -> Unit,
     onCorrect: () -> Unit,
     onCancel: () -> Unit,
@@ -65,7 +73,12 @@ private fun CurrentPinDialog(
     DisposableEffect(Unit) { onDispose { entry.clear() } }
 
     DialogCard(title = stringResource(R.string.app_lock_current_pin), onDismiss = onCancel, dismissible = !checking) {
-        PinEntry(state = entry, enabled = !checking && !wait.isWaiting, modifier = Modifier.fillMaxWidth())
+        PinEntry(
+            state = entry,
+            shuffle = shufflePinPad,
+            enabled = !checking && !wait.isWaiting,
+            modifier = Modifier.fillMaxWidth(),
+        )
         PinMessage(
             when {
                 wait.isWaiting -> stringResource(R.string.app_lock_wait, wait.leftText)
@@ -104,7 +117,12 @@ private fun CurrentPinDialog(
 }
 
 @Composable
-private fun ChoosePinDialog(savePin: (CharArray, () -> Unit) -> Unit, onSaved: () -> Unit, onCancel: () -> Unit) {
+private fun ChoosePinDialog(
+    shufflePinPad: Boolean,
+    savePin: (CharArray, () -> Unit) -> Unit,
+    onSaved: () -> Unit,
+    onCancel: () -> Unit,
+) {
     val entry = remember { PinEntryState() }
     var first by remember { mutableStateOf<CharArray?>(null) }
     var mismatch by remember { mutableStateOf(false) }
@@ -122,7 +140,7 @@ private fun ChoosePinDialog(savePin: (CharArray, () -> Unit) -> Unit, onSaved: (
         onDismiss = onCancel,
         dismissible = !saving,
     ) {
-        PinEntry(state = entry, enabled = !saving, modifier = Modifier.fillMaxWidth())
+        PinEntry(state = entry, shuffle = shufflePinPad, enabled = !saving, modifier = Modifier.fillMaxWidth())
         PinMessage(
             when {
                 mismatch -> stringResource(R.string.app_lock_pin_mismatch)
@@ -179,6 +197,6 @@ private fun PinMessage(text: String) {
 @Composable
 private fun ChoosePinDialogPreview() {
     KeeCapsuleTheme {
-        ChoosePinDialog(savePin = { _, _ -> }, onSaved = {}, onCancel = {})
+        ChoosePinDialog(shufflePinPad = false, savePin = { _, _ -> }, onSaved = {}, onCancel = {})
     }
 }

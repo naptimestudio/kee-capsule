@@ -33,10 +33,12 @@ Run the same checks as CI before opening a pull request:
 
 Kotlin warnings fail the build, so fix them rather than ignore them.
 
-A Gradle sync installs a pre-commit hook (`scripts/pre-commit.sh`) that runs ktlint and the unit
-tests before each commit. You can also install it with `./gradlew copyPreCommitHook`. The hook
-runs Gradle outside Android Studio, so it needs `JAVA_HOME` set to a JDK, such as Android Studio's
-`jbr` folder.
+A Gradle sync installs two git hooks, or you can install them with `./gradlew copyGitHooks`:
+
+- `scripts/pre-commit.sh` runs ktlint and the unit tests before each commit. It runs Gradle outside
+  Android Studio, so it needs `JAVA_HOME` set to a JDK, such as Android Studio's `jbr` folder.
+- `scripts/commit-msg.sh` checks the commit message against the format below. CI runs the same script
+  on pull request titles.
 
 ## Conventions
 
@@ -46,6 +48,8 @@ used on this project. In short:
 - **British English** in comments, KDoc, strings and commit messages (grey, colour, centre).
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org) with a capitalised,
   imperative subject: `feat: Add search to the vault`, `fix: Keep the custom icon after saving`.
+  At most 72 characters, with no full stop at the end. The types are `feat`, `fix`, `security`,
+  `refactor`, `test`, `docs`, `ci`, `deps` and `chore`. Pull request titles follow the same format.
 - **New UI is written in Jetpack Compose.** A component starts private in its feature folder
   (`ui/<feature>/`) and moves to `ui/components/` only when a second feature needs it. Every
   component in `ui/components/` has a private `@Preview` at the bottom of its file.

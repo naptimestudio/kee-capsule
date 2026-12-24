@@ -39,6 +39,7 @@ import io.github.naptimestudio.keecapsule.ui.theme.KeeCapsuleTheme
 @Composable
 internal fun AppLockScreen(
     initialWaitMs: Long,
+    shufflePinPad: Boolean,
     onSubmitPin: (pin: CharArray, onResult: (PinCheck) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -60,12 +61,12 @@ internal fun AppLockScreen(
                 .clip(RoundedCornerShape(28.dp)),
         )
         Spacer(Modifier.height(32.dp))
-        PinLock(initialWaitMs = initialWaitMs, onSubmitPin = onSubmitPin)
+        PinLock(initialWaitMs = initialWaitMs, shufflePinPad = shufflePinPad, onSubmitPin = onSubmitPin)
     }
 }
 
 @Composable
-private fun PinLock(initialWaitMs: Long, onSubmitPin: (CharArray, (PinCheck) -> Unit) -> Unit) {
+private fun PinLock(initialWaitMs: Long, shufflePinPad: Boolean, onSubmitPin: (CharArray, (PinCheck) -> Unit) -> Unit) {
     // Not saveable: a PIN must never reach the saved state.
     val entry = remember { PinEntryState() }
     var checking by remember { mutableStateOf(false) }
@@ -80,7 +81,7 @@ private fun PinLock(initialWaitMs: Long, onSubmitPin: (CharArray, (PinCheck) -> 
         color = KeeCapsuleTheme.colors.textSecondary,
     )
     Spacer(Modifier.height(16.dp))
-    PinEntry(state = entry, enabled = !checking && !wait.isWaiting)
+    PinEntry(state = entry, shuffle = shufflePinPad, enabled = !checking && !wait.isWaiting)
     Spacer(Modifier.height(6.dp))
     LoadingBar(visible = checking, modifier = Modifier.width(160.dp))
     Spacer(Modifier.height(6.dp))
@@ -130,6 +131,14 @@ private fun PinLock(initialWaitMs: Long, onSubmitPin: (CharArray, (PinCheck) -> 
 @Composable
 private fun AppLockScreenPreview() {
     KeeCapsuleTheme {
-        AppLockScreen(initialWaitMs = 0, onSubmitPin = { _, _ -> })
+        AppLockScreen(initialWaitMs = 0, shufflePinPad = true, onSubmitPin = { _, _ -> })
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 780)
+@Composable
+private fun AppLockScreenDarkPreview() {
+    KeeCapsuleTheme(darkTheme = true) {
+        AppLockScreen(initialWaitMs = 0, shufflePinPad = false, onSubmitPin = { _, _ -> })
     }
 }

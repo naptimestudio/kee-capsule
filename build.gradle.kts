@@ -30,16 +30,16 @@ tasks.register<JavaExec>("ktlintFormat") {
     args(ktlintSources)
 }
 
-tasks.register<Copy>("copyPreCommitHook") {
-    description = "Copy pre-commit git hook from the scripts to the .git/hooks folder."
+tasks.register<Copy>("copyGitHooks") {
+    description = "Copy the git hooks from the scripts to the .git/hooks folder."
     group = "git hooks"
-    from(file("${rootProject.rootDir}/scripts/pre-commit.sh"))
+    from(file("${rootProject.rootDir}/scripts")) { include("pre-commit.sh", "commit-msg.sh") }
     into(file("${rootProject.rootDir}/.git/hooks"))
-    rename("pre-commit.sh", "pre-commit")
+    rename { it.removeSuffix(".sh") }
     filePermissions { unix("rwxr-xr-x") }
 }
 
 // Ensure hooks are installed every time you build
 tasks.named("prepareKotlinBuildScriptModel") {
-    dependsOn("copyPreCommitHook")
+    dependsOn("copyGitHooks")
 }

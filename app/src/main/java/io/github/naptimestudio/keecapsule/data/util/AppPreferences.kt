@@ -5,7 +5,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import io.github.naptimestudio.keecapsule.R
 
-/** Which colours the app uses. Stored by [key], so renaming a constant never loses a choice. */
 enum class ThemeMode(val key: String, val nightMode: Int, val labelResId: Int) {
     SYSTEM("system", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, R.string.theme_system),
     LIGHT("light", AppCompatDelegate.MODE_NIGHT_NO, R.string.theme_light),
@@ -13,12 +12,10 @@ enum class ThemeMode(val key: String, val nightMode: Int, val labelResId: Int) {
     ;
 
     companion object {
-        /** The mode saved under [key]; a missing or unknown key gives [SYSTEM]. */
         fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.key == key } ?: SYSTEM
     }
 }
 
-/** How long the app may stay in the background before the vault locks. Stored by [key]. */
 enum class LockDelay(val key: String, val millis: Long, val labelResId: Int) {
     IMMEDIATELY("immediately", 0L, R.string.lock_immediately),
     SECONDS_30("30_seconds", 30_000L, R.string.lock_30_seconds),
@@ -27,7 +24,6 @@ enum class LockDelay(val key: String, val millis: Long, val labelResId: Int) {
     ;
 
     companion object {
-        /** The delay saved under [key]; a missing or unknown key gives [MINUTE_1]. */
         fun fromKey(key: String?): LockDelay = entries.firstOrNull { it.key == key } ?: MINUTE_1
     }
 }
@@ -37,6 +33,8 @@ object AppPreferences {
     private const val PREFS_NAME = "keecapsule_prefs"
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_LOCK_DELAY = "lock_delay"
+
+    private const val KEY_SHUFFLE_PIN_PAD = "shuffle_pin_pad"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -50,5 +48,11 @@ object AppPreferences {
 
     fun setLockDelay(context: Context, delay: LockDelay) {
         prefs(context).edit { putString(KEY_LOCK_DELAY, delay.key) }
+    }
+
+    fun shufflePinPad(context: Context): Boolean = prefs(context).getBoolean(KEY_SHUFFLE_PIN_PAD, false)
+
+    fun setShufflePinPad(context: Context, shuffle: Boolean) {
+        prefs(context).edit { putBoolean(KEY_SHUFFLE_PIN_PAD, shuffle) }
     }
 }
